@@ -1,15 +1,138 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://pagekit-studio.dev/spec/document.schema.json",
-  "title": "Pagekit Studio Document",
+  "title": "Pagekit Studio Document Schema v2.0",
   "type": "object",
   "required": ["schema_version", "kind", "channel", "layout", "sections", "order"],
+  "additionalProperties": false,
   "properties": {
-    "schema_version": { "type": "string" },
-    "kind": { "type": "string" },
-    "channel": { "type": "string" },
-    "layout": { "type": "string" },
-    "sections": { "type": "object" },
-    "order": { "type": "array", "items": { "type": "string" } }
-  }
+    "schema_version": {
+      "type": "string",
+      "const": "2.0"
+    },
+    "kind": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "channel": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "layout": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "sections": {
+      "type": "object",
+      "maxProperties": 25,
+      "propertyNames": {
+        "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/section"
+      }
+    },
+    "order": {
+      "type": "array",
+      "maxItems": 25,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+      }
+    }
+  },
+  "$defs": {
+    "section": {
+      "type": "object",
+      "required": ["type", "settings"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "settings": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "blocks": {
+          "type": "object",
+          "maxProperties": 500,
+          "propertyNames": {
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/block"
+          }
+        },
+        "block_order": {
+          "type": "array",
+          "maxItems": 500,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+          }
+        }
+      }
+    },
+    "block": {
+      "type": "object",
+      "required": ["type", "settings"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "settings": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    }
+  },
+  "x-limits": {
+    "max_sections": 25,
+    "max_blocks_per_section": 50,
+    "max_blocks_hard_cap": 500,
+    "max_document_bytes": 524288
+  },
+  "x-setting-types": [
+    "text",
+    "textarea",
+    "richtext",
+    "inline_richtext",
+    "number",
+    "range",
+    "checkbox",
+    "select",
+    "text_alignment",
+    "typography_preset",
+    "color",
+    "palette_color",
+    "color_palette",
+    "gradient",
+    "image",
+    "video",
+    "url",
+    "link_list",
+    "entity",
+    "font",
+    "spacing",
+    "header",
+    "paragraph"
+  ]
 }

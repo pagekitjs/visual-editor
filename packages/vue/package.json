@@ -4,7 +4,11 @@
     "description": "Reusable visual theme & document studio for Vue 3, built on @pagekitjs/editor.",
     "license": "MIT",
     "type": "module",
-    "files": ["dist", "LICENSE.md", "README.md"],
+    "files": [
+        "dist",
+        "LICENSE.md",
+        "README.md"
+    ],
     "main": "./dist/index.js",
     "module": "./dist/index.js",
     "types": "./dist/index.d.ts",
@@ -19,14 +23,37 @@
             "source": "./src/plugins/index.ts",
             "import": "./dist/plugins.js"
         },
+        "./editor": {
+            "types": "./dist/editor.d.ts",
+            "source": "./src/editor.ts",
+            "import": "./dist/editor.js"
+        },
+        "./preview-runtime": {
+            "types": "./dist/preview-runtime.d.ts",
+            "source": "./src/preview-runtime.ts",
+            "import": "./dist/preview-runtime.js"
+        },
         "./preview-runtime.iife.js": "./dist/preview-runtime.iife.js"
+    },
+    "publishConfig": {
+        "access": "public"
     },
     "scripts": {
         "build:preview": "bun build ./src/preview/iife.ts --outfile=./dist/preview-runtime.iife.js --target=browser --format=iife --minify",
-        "build:lib": "vp build",
-        "build": "bun run build:lib && bun run build:preview",
+        "build:lib": "vite build",
+        "build:types": "vue-tsc --noEmit false --emitDeclarationOnly --declaration --outDir dist",
+        "build": "bun run build:lib && bun run build:types && bun run build:preview",
         "types:check": "vue-tsc --noEmit",
         "test": "bun test src"
+    },
+    "dependencies": {
+        "@pagekitjs/core": "^1.4.1",
+        "@pagekitjs/editor": "^1.4.1",
+        "@pagekitjs/plugin-common-properties": "^1.4.1",
+        "@pagekitjs/preview-client": "^1.4.1",
+        "@pagekitjs/preview-client-html": "^1.4.1",
+        "@pagekitjs/types": "^1.4.1",
+        "morphdom": "^2.7.5"
     },
     "peerDependencies": {
         "vue": "^3.5.0"

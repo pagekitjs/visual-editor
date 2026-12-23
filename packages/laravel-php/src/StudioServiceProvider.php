@@ -2,23 +2,190 @@
 
 namespace PagekitStudio\Laravel;
 
+use Illuminate\Contracts\Cache\Repository as CacheRepository;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
+use PagekitStudio\Laravel\Blocks\BlockRegistry;
+use PagekitStudio\Laravel\Blocks\Sources\ConfigBlockSource;
+use PagekitStudio\Laravel\Blocks\Sources\ThemeStorageBlockSource;
+use PagekitStudio\Laravel\Contracts\Renderer;
+use PagekitStudio\Laravel\Contracts\SectionSchemaRepository;
+use PagekitStudio\Laravel\Documents\PatchEngine;
+use PagekitStudio\Laravel\Documents\DocumentValidator;
+use PagekitStudio\Laravel\Documents\InMemorySectionSchemaRepository;
+use PagekitStudio\Laravel\Documents\RichTextSanitizer;
+use PagekitStudio\Laravel\Documents\UrlSettingValidator;
+use PagekitStudio\Laravel\Http\Controllers\StudioController;
+use PagekitStudio\Laravel\Http\Controllers\ThemeAssetController;
+use PagekitStudio\Laravel\Liquid\Drops\DropCatalog;
+use PagekitStudio\Laravel\Liquid\PlatformBlockRegistry;
+use PagekitStudio\Laravel\Liquid\ThemeLiquidEnvironmentFactory;
+use PagekitStudio\Laravel\Liquid\WebLiquidRenderer;
+use PagekitStudio\Laravel\Services\PreviewFrameResponseBuilder;
+use PagekitStudio\Laravel\Services\SectionEffectsResponseBuilder;
+use PagekitStudio\Laravel\Settings\SettingTypeRegistry;
+use PagekitStudio\Laravel\Storage\Contracts\ThemeStorage;
+use PagekitStudio\Laravel\Storage\Drivers\FilesystemThemeStorage;
+use PagekitStudio\Laravel\Themes\Compiler\FragmentExpander;
+use PagekitStudio\Laravel\Themes\Compiler\ThemeCompiler;
+use PagekitStudio\Laravel\Themes\ThemeLinter;
+use PagekitStudio\Laravel\Themes\ThemePackageLoader;
+use PagekitStudio\Laravel\Themes\ThemeTokenCssGenerator;
+use PagekitStudio\Laravel\Themes\ThemeTokenResolver;
 
 class StudioServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->mergeConfigFrom(__DIR__.'/../config/studio.php', 'pagekit-studio');
+        $this->mergeConfigFrom(__DIR__.'/../config/pagekit-studio.php', 'pagekit-studio');
+
+        $this->app->singleton(PreviewFrameResponseBuilder::class);
+        $this->app->singleton(SectionEffectsResponseBuilder::class);
+
+        $this->app->singleton(SettingTypeRegistry::class);
+        $this->app->singleton(FragmentExpander::class);
+        $this->app->singleton(ThemeCompiler::class);
+
+        // Domain-agnostic Document Engine
+        if (! $this->app->bound(SectionSchemaRepository::class)) {
+            $this->app->singleton(SectionSchemaRepository::class, InMemorySectionSchemaRepository::class);
+        }
+        $this->app->singleton(UrlSettingValidator::class);
+        $this->app->singleton(RichTextSanitizer::class);
+        $this->app->singleton(DocumentValidator::class);
+        $this->app->singleton(PatchEngine::class);
+
+        // Domain-agnostic Theme & Liquid Engine
+        $this->app->singleton(ThemePackageLoader::class);
+        $this->app->singleton(ThemeTokenResolver::class);
+        $this->app->singleton(ThemeTokenCssGenerator::class);
+        $this->app->singleton(ThemeLinter::class);
+        $this->app->singleton(DropCatalog::class);
+        $this->app->singleton(ThemeLiquidEnvironmentFactory::class);
+        $this->app->singleton(PlatformBlockRegistry::class);
+        $this->app->singleton(WebLiquidRenderer::class);
+        if (! $this->app->bound(Renderer::class)) {
+            $this->app->singleton(Renderer::class, WebLiquidRenderer::class);
+        }
+
+        $this->app->singleton(ConfigBlockSource::class, static function (): ConfigBlockSource {
+            /** @var array<int, mixed> $configured */
+            $configured = (array) config('pagekit-studio.blocks', []);
+
+            return new ConfigBlockSource($configured);
+        });
+
+        $this->app->singleton(FilesystemThemeStorage::class, static function (): FilesystemThemeStorage {
+            $diskName = config('pagekit-studio.theme_storage.disk');
+            $disk = is_string($diskName) && $diskName !== ''
+                ? Storage::disk($diskName)
+                : Storage::disk();
+
+            return new FilesystemThemeStorage(
+                disk: $disk,
+                root: (string) config('pagekit-studio.theme_storage.root', 'studio'),
+                tenantsPrefix: (string) config('pagekit-studio.theme_storage.tenants_prefix', 'tenants'),
+                sharedPrefix: (string) config('pagekit-studio.theme_storage.shared_prefix', 'shared'),
+            );
+        });
+
+        if (! $this->app->bound(ThemeStorage::class)) {
+            $this->app->singleton(ThemeStorage::class, FilesystemThemeStorage::class);
+        }
+
+        $this->app->singleton(ThemeStorageBlockSource::class, function (): ThemeStorageBlockSource {
+            return new ThemeStorageBlockSource($this->app->make(ThemeStorage::class));
+        });
+
+        $this->app->singleton(BlockRegistry::class, function (): BlockRegistry {
+            $cacheStore = config('pagekit-studio.manifest_cache.store');
+            $cacheEnabled = (bool) config('pagekit-studio.manifest_cache.enabled', true);
+
+            /** @var CacheRepository|null $cache */
+            $cache = null;
+
+            if ($cacheEnabled && $this->app->bound('cache')) {
+                $cache = is_string($cacheStore) && $cacheStore !== ''
+                    ? $this->app->make('cache')->store($cacheStore)
+                    : $this->app->make('cache')->store();
+            }
+
+            $registry = new BlockRegistry(
+                cache: $cache,
+                strictCollisions: (bool) config('app.debug', false),
+                cacheTtlSeconds: (int) config('pagekit-studio.manifest_cache.ttl', 3600),
+            );
+
+            $registry->register($this->app->make(ConfigBlockSource::class));
+
+            if (config('pagekit-studio.theme_storage.register_block_source', true)) {
+                $registry->register($this->app->make(ThemeStorageBlockSource::class));
+            }
+
+            return $registry;
+        });
+
+        $this->app->singleton(StudioManager::class, function (): StudioManager {
+            return new StudioManager(
+                registry: $this->app->make(BlockRegistry::class),
+                configSource: $this->app->make(ConfigBlockSource::class),
+            );
+        });
     }
 
     public function boot(): void
     {
-        $this->publishes([
-            __DIR__.'/../config/studio.php' => config_path('pagekit-studio.php'),
-        ], 'pagekit-studio-config');
+        if ($this->app->runningInConsole()) {
+            $this->publishes([
+                __DIR__.'/../config/pagekit-studio.php' => config_path('pagekit-studio.php'),
+            ], 'pagekit-studio-config');
 
-        $this->publishes([
-            __DIR__.'/../resources/dist' => public_path('vendor/pagekit-studio'),
-        ], 'pagekit-studio-assets');
+            $previewBundle = __DIR__.'/../resources/dist/preview-runtime.iife.js';
+
+            if (is_file($previewBundle)) {
+                $this->publishes([
+                    $previewBundle => public_path((string) config('pagekit-studio.preview_script_path', 'vendor/pagekit-studio/preview-client.js')),
+                ], 'pagekit-studio-assets');
+            }
+        }
+
+        Route::get('/_theme/{digest}/assets/{path}', [ThemeAssetController::class, 'show'])
+            ->where('digest', '[a-zA-Z0-9_-]+')
+            ->where('path', '[a-zA-Z0-9._\/-]+')
+            ->name('studio.theme-asset');
+
+        if (! Route::hasMacro('studio')) {
+            Route::macro('studio', function (
+                string $prefix = 'studio',
+                array $middleware = ['web', 'auth'],
+                string $namePrefix = 'studio.',
+            ): void {
+                $throttle = (string) config('pagekit-studio.throttle', '120,1');
+
+                Route::prefix($prefix)
+                    ->middleware($middleware)
+                    ->name($namePrefix)
+                    ->group(function () use ($throttle): void {
+                        Route::get('{documentId}/manifest', [StudioController::class, 'manifest'])
+                            ->middleware("throttle:{$throttle}")
+                            ->name('manifest');
+                        Route::get('{documentId}/preview-frame', [StudioController::class, 'previewFrame'])
+                            ->middleware("throttle:{$throttle}")
+                            ->name('preview-frame');
+                        Route::post('{documentId}/render-sections', [StudioController::class, 'renderSections'])
+                            ->middleware("throttle:{$throttle}")
+                            ->name('render-sections');
+                        Route::get('{documentId}/state', [StudioController::class, 'state'])
+                            ->name('state');
+                        Route::post('{documentId}/ops', [StudioController::class, 'applyOps'])
+                            ->name('ops');
+                        Route::post('{documentId}/publish', [StudioController::class, 'publish'])
+                            ->name('publish');
+                        Route::patch('theme-settings', [StudioController::class, 'updateThemeSettings'])
+                            ->name('theme-settings');
+                    });
+            });
+        }
     }
 }

@@ -1,0 +1,80 @@
+<?php
+
+namespace PagekitStudio\Laravel\Themes\Compiler;
+
+final readonly class CompiledTheme
+{
+    /**
+     * @param  array<string, mixed>  $manifest
+     * @param  array<string, mixed>  $settingsSchema
+     * @param  array<string, 'css'|'markup'>  $settingAffects
+     * @param  array<string, array{schema: array<string, mixed>, web: ?string, private: bool}>  $blocks
+     * @param  array<string, array{schema: array<string, mixed>, web: ?string, email: ?string, style: ?string, accepts: list<string>}>  $sections
+     * @param  array<string, string>  $layouts
+     * @param  array<string, array<string, mixed>>  $templates
+     * @param  array<string, array<string, mixed>>  $bundles
+     * @param  array<string, string>  $snippets
+     * @param  array<string, string>  $assets
+     */
+    public function __construct(
+        public string $digest,
+        public array $manifest,
+        public array $settingsSchema,
+        public array $settingAffects,
+        public array $blocks,
+        public array $sections,
+        public array $layouts,
+        public array $templates,
+        public array $bundles,
+        public array $snippets,
+        public array $assets,
+    ) {}
+
+    /**
+     * Export compiled section schemas keyed by section type (for DocumentValidator and BlockRegistry).
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function sectionSchemas(): array
+    {
+        $out = [];
+
+        foreach ($this->sections as $type => $data) {
+            $out[$type] = $data['schema'];
+        }
+
+        return $out;
+    }
+
+    /**
+     * Export compiled shared block schemas keyed by global block type.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function blockSchemas(): array
+    {
+        $out = [];
+
+        foreach ($this->blocks as $type => $data) {
+            $out[$type] = $data['schema'];
+        }
+
+        return $out;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function publicBlockTypes(): array
+    {
+        $out = [];
+
+        foreach ($this->blocks as $type => $data) {
+            if (! $data['private']) {
+                $out[] = $type;
+            }
+        }
+
+        return $out;
+    }
+}

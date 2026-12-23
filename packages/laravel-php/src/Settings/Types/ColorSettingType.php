@@ -1,0 +1,153 @@
+<?php
+
+namespace PagekitStudio\Laravel\Settings\Types;
+
+use PagekitStudio\Laravel\Data\ValidationIssue;
+use PagekitStudio\Laravel\Settings\AbstractSettingType;
+use PagekitStudio\Laravel\Settings\SettingContext;
+
+final class ColorSettingType extends AbstractSettingType
+{
+    public const HEX_PATTERN = '/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/';
+
+    public const HEX_NO_ALPHA_PATTERN = '/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/';
+
+    public const PALETTE_KEY_PATTERN = '/^[a-z][a-z0-9_]*$/';
+
+    public function __construct(
+        private readonly string $typeName,
+    ) {}
+
+    public function name(): string
+    {
+        return $this->typeName;
+    }
+
+    public function normalise(array $definition): array
+    {
+        $out = parent::normalise($definition);
+
+        if ($this->typeName === 'color_palette') {
+            $out['min'] = isset($definition['min']) && is_numeric($definition['min']) ? (int) $definition['min'] : 2;
+            $out['max'] = isset($definition['max']) && is_numeric($definition['max']) ? (int) $definition['max'] : 8;
+        }
+
+        return $out;
+    }
+
+    public function validate(mixed $value, array $definition, string $path, SettingContext $context): array
+    {
+        if ($this->typeName === 'color_palette') {
+            if (! is_array($value)) {
+                return [new ValidationIssue($path, 'type', 'color_palette setting must be a map of named hex colors.')];
+            }
+
+            $min = isset($definition['min']) && is_numeric($definition['min']) ? (int) $definition['min'] : 2;
+            $max = isset($definition['max']) && is_numeric($definition['max']) ? (int) $definition['max'] : 8;
+            $issues = [];
+
+            if (count($value) < $min || count($value) > $max) {
+                $issues[] = new ValidationIssue($path, 'range', "Color palette must contain between {$min} and {$max} colors.");
+            }
+
+            foreach ($value as $key => $hex) {
+                if (! is_string($key) || preg_match(self::PALETTE_KEY_PATTERN, $key) !== 1) {
+                    $issues[] = new ValidationIssue("{$path}/{$key}", 'key_format', 'Palette keys must start with a lowercase letter and contain only a-z, 0-9, or _.');
+                }
+
+                if (! is_string($hex) || preg_match(self::HEX_NO_ALPHA_PATTERN, $hex) !== 1) {
+                    $issues[] = new ValidationIssue("{$path}/{$key}", 'color_format', 'Palette colors must be 3- or 6-digit hex values without alpha.');
+                }
+            }
+
+            return $issues;
+        }
+
+        if ($this->typeName === 'palette_color') {
+            if (is_array($value)) {
+                $key = $value['palette'] ?? null;
+
+                if (! is_string($key) || preg_match(self::PALETTE_KEY_PATTERN, $key) !== 1) {
+                    return [new ValidationIssue($path, 'palette_ref', 'Palette color reference must specify a valid palette key.')];
+                }
+
+                return [];
+            }
+
+            if (is_string($value) && ($value === '' || $value === 'transparent' || preg_match(self::HEX_PATTERN, $value) === 1)) {
+                return [];
+            }
+
+            return [new ValidationIssue($path, 'color_format', 'Palette color must be a palette reference {"palette":"key"}, hex color, or transparent.')];
+        }
+
+        if ($this->typeName === 'gradient') {
+            if (! is_string($value) && ! is_array($value)) {
+                return [new ValidationIssue($path, 'type', "Setting of type 'gradient' must be a string or gradient object.")];
+            }
+
+            return [];
+        }
+
+        if (! is_string($value)) {
+            return [new ValidationIssue($path, 'type', "Setting of type 'color' must be a string.")];
+        }
+
+        if ($value !== '' && preg_match('/^(#[0-9a-fA-F]{3,8}|var\(--yp-[a-z0-9-]+\)|transparent)$/', $value) !== 1) {
+            return [
+                new ValidationIssue(
+                    path: $path,
+                    rule: 'color_format',
+                    message: "Color '{$value}' must be a hex code, transparent, or a var(--yp-*) CSS token.",
+                    suggestion: 'Use a hex color like #111827 or a design token like var(--yp-color-primary).',
+                ),
+            ];
+        }
+
+        return [];
+    }
+
+    public function toCss(mixed $value, array $definition): ?string
+    {
+        if ($this->typeName === 'palette_color') {
+            if (is_array($value) && is_string($value['palette'] ?? null) && preg_match(self::PALETTE_KEY_PATTERN, $value['palette']) === 1) {
+                return "var(--yp-palette-{$value['palette']})";
+            }
+
+            if (is_string($value) && ($value === 'transparent' || preg_match(self::HEX_PATTERN, $value) === 1)) {
+                return $value;
+            }
+
+            return null;
+        }
+
+        if ($this->typeName === 'color' && is_string($value) && $value !== '') {
+            return preg_match('/^(#[0-9a-fA-F]{3,8}|var\(--yp-[a-z0-9-]+\)|transparent)$/', $value) === 1
+                ? $value
+                : null;
+        }
+
+        return null;
+    }
+
+    public function validationRules(array $definition): array
+    {
+        $req = ($definition['required'] ?? false) === true ? 'required' : 'nullable';
+
+        return match ($this->typeName) {
+            'color_palette' => [$req, 'array'],
+            'palette_color', 'gradient' => [$req],
+            default => [$req, 'string'],
+        };
+    }
+
+    public function ui(): array
+    {
+        return match ($this->typeName) {
+            'palette_color' => ['field' => 'palette-color', 'props' => []],
+            'color_palette' => ['field' => 'color-palette', 'props' => ['min', 'max']],
+            'gradient' => ['field' => 'gradient', 'props' => []],
+            default => ['field' => 'color', 'props' => []],
+        };
+    }
+}

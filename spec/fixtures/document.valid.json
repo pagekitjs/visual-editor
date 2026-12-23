@@ -1,0 +1,40 @@
+{
+  "schema_version": "2.0",
+  "kind": "page",
+  "channel": "web",
+  "layout": "theme",
+  "sections": {
+    "hero_1": {
+      "type": "section:hero",
+      "settings": {
+        "heading": "Welcome to Pagekit Studio",
+        "subheading": "Visual themes powered by JSON Schemas and Liquid."
+      },
+      "blocks": {
+        "cta_1": {
+          "type": "button",
+          "settings": {
+            "label": "Get started",
+            "url": "https://pagekit-studio.dev"
+          }
+        },
+        "note_1": {
+          "type": "text",
+          "disabled": true,
+          "settings": {
+            "content": "Draft announcement"
+          }
+        }
+      },
+      "block_order": ["cta_1", "note_1"]
+    },
+    "footer_1": {
+      "type": "section:footer",
+      "disabled": false,
+      "settings": {
+        "copyright": "2026 Pagekit Studio"
+      }
+    }
+  },
+  "order": ["hero_1", "footer_1"]
+}

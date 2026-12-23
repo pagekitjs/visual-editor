@@ -1,0 +1,22 @@
+{
+  "html_payloads": [
+    {
+      "input": "<p>Hello</p><script>alert(1)</script>",
+      "must_not_contain": ["<script", "alert(1)"]
+    },
+    {
+      "input": "<img src=\"x\" onerror=\"alert(1)\">",
+      "must_not_contain": ["onerror"]
+    },
+    {
+      "input": "<a href=\"javascript:alert(1)\">Click</a>",
+      "must_not_contain": ["javascript:"]
+    }
+  ],
+  "css_payloads": [
+    {
+      "input": "red; }</style><script>alert(1)</script>",
+      "must_not_contain": ["</style>", "<script"]
+    }
+  ]
+}

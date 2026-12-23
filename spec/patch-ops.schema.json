@@ -4,19 +4,106 @@
   "title": "Pagekit Studio Patch Operations",
   "type": "array",
   "items": {
-    "type": "object",
-    "required": ["op"],
-    "properties": {
-      "op": {
-        "enum": [
-          "set",
-          "add_section",
-          "add_block",
-          "move",
-          "remove",
-          "toggle_disabled",
-          "replace_all"
-        ]
+    "oneOf": [
+      { "$ref": "#/$defs/set" },
+      { "$ref": "#/$defs/add_section" },
+      { "$ref": "#/$defs/add_block" },
+      { "$ref": "#/$defs/move" },
+      { "$ref": "#/$defs/remove" },
+      { "$ref": "#/$defs/toggle_disabled" },
+      { "$ref": "#/$defs/replace_all" }
+    ]
+  },
+  "$defs": {
+    "nodeId": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+    },
+    "set": {
+      "type": "object",
+      "required": ["op", "path", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "op": { "const": "set" },
+        "path": { "type": "string", "pattern": "^/.+" },
+        "value": {},
+        "unset_on_null": { "type": "boolean" }
+      }
+    },
+    "add_section": {
+      "type": "object",
+      "required": ["op", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "op": { "const": "add_section" },
+        "id": { "$ref": "#/$defs/nodeId" },
+        "type": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "settings": { "type": "object", "additionalProperties": true },
+        "disabled": { "type": "boolean" },
+        "blocks": { "type": "object", "additionalProperties": true },
+        "block_order": { "type": "array", "items": { "$ref": "#/$defs/nodeId" } },
+        "after": { "$ref": "#/$defs/nodeId" },
+        "before": { "$ref": "#/$defs/nodeId" },
+        "index": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "add_block": {
+      "type": "object",
+      "required": ["op", "section", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "op": { "const": "add_block" },
+        "section": { "$ref": "#/$defs/nodeId" },
+        "id": { "$ref": "#/$defs/nodeId" },
+        "type": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "settings": { "type": "object", "additionalProperties": true },
+        "disabled": { "type": "boolean" },
+        "after": { "$ref": "#/$defs/nodeId" },
+        "before": { "$ref": "#/$defs/nodeId" },
+        "index": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "move": {
+      "type": "object",
+      "required": ["op", "section"],
+      "additionalProperties": false,
+      "properties": {
+        "op": { "const": "move" },
+        "section": { "$ref": "#/$defs/nodeId" },
+        "block": { "$ref": "#/$defs/nodeId" },
+        "after": { "$ref": "#/$defs/nodeId" },
+        "before": { "$ref": "#/$defs/nodeId" },
+        "index": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "remove": {
+      "type": "object",
+      "required": ["op", "section"],
+      "additionalProperties": false,
+      "properties": {
+        "op": { "const": "remove" },
+        "section": { "$ref": "#/$defs/nodeId" },
+        "block": { "$ref": "#/$defs/nodeId" }
+      }
+    },
+    "toggle_disabled": {
+      "type": "object",
+      "required": ["op", "section", "disabled"],
+      "additionalProperties": false,
+      "properties": {
+        "op": { "const": "toggle_disabled" },
+        "section": { "$ref": "#/$defs/nodeId" },
+        "block": { "$ref": "#/$defs/nodeId" },
+        "disabled": { "type": "boolean" }
+      }
+    },
+    "replace_all": {
+      "type": "object",
+      "required": ["op", "document"],
+      "additionalProperties": false,
+      "properties": {
+        "op": { "const": "replace_all" },
+        "document": { "$ref": "https://pagekit-studio.dev/spec/document.schema.json" }
       }
     }
   }

@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "digest": "sha256:0123456789abcdef",
+  "blocks": [
+    {
+      "type": "section:hero",
+      "kind": "section",
+      "name": "Hero",
+      "settings": [
+        {
+          "id": "heading",
+          "type": "text",
+          "label": "Heading",
+          "default": "Hello",
+          "required": true
+        },
+        {
+          "id": "align",
+          "type": "select",
+          "label": "Alignment",
+          "options": [
+            { "label": "Left", "value": "left" },
+            { "label": "Center", "value": "center" }
+          ],
+          "default": "center"
+        }
+      ],
+      "accepts": ["button", "text"],
+      "rejects": [],
+      "private": false,
+      "static": false,
+      "ghost": false,
+      "repeated": false,
+      "limit": 1,
+      "max_blocks": 10,
+      "channels": ["web"],
+      "presets": [
+        {
+          "name": "Default Hero",
+          "settings": { "heading": "Welcome" },
+          "blocks": [
+            { "type": "button", "settings": { "label": "Explore" } }
+          ]
+        }
+      ],
+      "icon": "sparkles",
+      "category": "layout",
+      "preview_image": null,
+      "meta": {}
+    }
+  ],
+  "issues": [
+    {
+      "block_type": "section:legacy",
+      "code": "deprecated_setting",
+      "message": "Setting 'bg' is deprecated.",
+      "severity": "warning"
+    }
+  ]
+}

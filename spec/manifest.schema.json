@@ -4,10 +4,136 @@
   "title": "Pagekit Studio Block Manifest",
   "type": "object",
   "required": ["version", "digest", "blocks"],
+  "additionalProperties": false,
   "properties": {
-    "version": { "type": "integer", "minimum": 1 },
-    "digest": { "type": "string" },
-    "blocks": { "type": "array", "items": { "type": "object" } },
-    "issues": { "type": "array", "items": { "type": "object" } }
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "digest": {
+      "type": "string",
+      "minLength": 1
+    },
+    "blocks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/blockDescriptor"
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/manifestIssue"
+      }
+    }
+  },
+  "$defs": {
+    "settingOption": {
+      "oneOf": [
+        { "type": "string" },
+        {
+          "type": "object",
+          "required": ["label", "value"],
+          "additionalProperties": false,
+          "properties": {
+            "label": { "type": "string" },
+            "value": { "type": "string" }
+          }
+        }
+      ]
+    },
+    "settingSchema": {
+      "type": "object",
+      "required": ["id", "type"],
+      "additionalProperties": true,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": { "type": "string", "minLength": 1 },
+        "label": { "type": "string" },
+        "default": {},
+        "options": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/settingOption" }
+        },
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "step": { "type": "number" },
+        "unit": { "type": "string" },
+        "required": { "type": "boolean" },
+        "group": { "type": "string" },
+        "placeholder": { "type": "string" },
+        "visible_if": {},
+        "css_var": { "type": "string" },
+        "info": { "type": "string" },
+        "variant": { "type": "string" },
+        "rows": { "type": "integer", "minimum": 1 },
+        "responsive": { "type": "boolean" },
+        "entity_kind": { "type": "string" },
+        "inline": { "type": "boolean" },
+        "multiline": { "type": "boolean" }
+      }
+    },
+    "sectionPreset": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": true,
+      "properties": {
+        "name": { "type": "string" },
+        "settings": { "type": "object", "additionalProperties": true },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["type"],
+            "properties": {
+              "type": { "type": "string" },
+              "settings": { "type": "object", "additionalProperties": true }
+            }
+          }
+        }
+      }
+    },
+    "blockDescriptor": {
+      "type": "object",
+      "required": ["type", "kind", "name", "settings"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "kind": { "enum": ["section", "block", "platform"] },
+        "name": { "type": "string", "minLength": 1 },
+        "settings": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/settingSchema" }
+        },
+        "accepts": { "type": "array", "items": { "type": "string" } },
+        "rejects": { "type": "array", "items": { "type": "string" } },
+        "private": { "type": "boolean" },
+        "static": { "type": "boolean" },
+        "ghost": { "type": "boolean" },
+        "repeated": { "type": "boolean" },
+        "limit": { "type": ["integer", "null"], "minimum": 1 },
+        "max_blocks": { "type": ["integer", "null"], "minimum": 0 },
+        "channels": { "type": "array", "items": { "type": "string" } },
+        "presets": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/sectionPreset" }
+        },
+        "icon": { "type": ["string", "null"] },
+        "category": { "type": ["string", "null"] },
+        "preview_image": { "type": ["string", "null"] },
+        "meta": { "type": "object", "additionalProperties": true }
+      }
+    },
+    "manifestIssue": {
+      "type": "object",
+      "required": ["block_type", "code", "message", "severity"],
+      "additionalProperties": false,
+      "properties": {
+        "block_type": { "type": "string" },
+        "code": { "type": "string" },
+        "message": { "type": "string" },
+        "severity": { "type": "string" }
+      }
+    }
   }
 }

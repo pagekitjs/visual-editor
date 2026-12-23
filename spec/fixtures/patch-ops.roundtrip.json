@@ -1,0 +1,55 @@
+{
+  "base_document": {
+    "schema_version": "2.0",
+    "kind": "page",
+    "channel": "web",
+    "layout": "theme",
+    "sections": {},
+    "order": []
+  },
+  "ops": [
+    {
+      "op": "add_section",
+      "id": "hero_1",
+      "type": "section:hero",
+      "settings": { "heading": "Initial" },
+      "index": 0
+    },
+    {
+      "op": "add_block",
+      "section": "hero_1",
+      "id": "cta_1",
+      "type": "button",
+      "settings": { "label": "Click" }
+    },
+    {
+      "op": "set",
+      "path": "/sections/hero_1/settings/heading",
+      "value": "Updated"
+    },
+    {
+      "op": "toggle_disabled",
+      "section": "hero_1",
+      "block": "cta_1",
+      "disabled": true
+    },
+    {
+      "op": "add_section",
+      "id": "footer_1",
+      "type": "section:footer",
+      "settings": {}
+    },
+    {
+      "op": "move",
+      "section": "footer_1",
+      "index": 0
+    },
+    {
+      "op": "remove",
+      "section": "footer_1"
+    }
+  ],
+  "expected_order": ["hero_1"],
+  "expected_heading": "Updated",
+  "expected_block_disabled": true
+}
