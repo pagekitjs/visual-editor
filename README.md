@@ -1,0 +1,40 @@
+# Pagekit Studio
+
+Multi-framework monorepo for **Pagekit Studio** — a reusable, section-based visual theme & document studio for the **Laravel ecosystem**: **Laravel PHP**, **Laravel Go**, and **Laravel Rust**, paired with a shared **Vue 3** studio UI and language-agnostic JSON Schema contract.
+
+## Structure
+
+```text
+pagekit-studio/
+├── AGENTS.md              # Agentic instructions, conventions & verification rules
+├── spec/                  # Shared JSON Schemas & cross-language contract fixtures
+├── packages/
+│   ├── vue/               # npm: @pagekit-studio/vue
+│   ├── laravel-php/       # Composer: pagekit-studio/laravel-php
+│   ├── laravel-go/        # Go module: github.com/pagekit-studio/pagekit-studio/packages/laravel-go
+│   └── laravel-rust/      # Cargo crate: pagekit-studio-laravel
+├── docs/                  # Shared architecture & protocol documentation
+├── scripts/               # Monorepo automation (preview runtime sync)
+└── .github/workflows/     # CI & optional Packagist subtree-split workflow
+```
+
+## Packages
+
+| Package | Registry / Module | Framework | Install Mechanism |
+| --- | --- | --- | --- |
+| [`packages/vue`](packages/vue) | `@pagekit-studio/vue` | Vue 3.5+ | `bun add @pagekit-studio/vue` |
+| [`packages/laravel-php`](packages/laravel-php) | `pagekit-studio/laravel-php` | [Laravel PHP](https://laravel.com/php) | `composer require pagekit-studio/laravel-php` (auto-discovered `StudioServiceProvider`) |
+| [`packages/laravel-go`](packages/laravel-go) | `github.com/pagekit-studio/pagekit-studio/packages/laravel-go` | [Laravel Go](https://laravel.com/go) (`github.com/laravel/go-framework`) | `go get` + register `studio.New()` in `laravel.Options.Packages` (`bootstrap/app.go`) |
+| [`packages/laravel-rust`](packages/laravel-rust) | `pagekit-studio-laravel` | [Laravel Rust](https://laravel.com/rust) (`laravel-rust`) | `cargo add pagekit-studio-laravel` + register `StudioServiceProvider` |
+
+## Conventions
+
+- Directories use `kebab-case`.
+- All three Laravel backend packages implement the exact same contract defined in [`spec/`](spec/).
+- Built `preview-runtime.iife.js` from `packages/vue` is synced into all three backend packages via `bun run sync:preview`.
+- **Publishing:** npm, Cargo, and Go work directly from this monorepo (tag Go releases as `packages/laravel-go/vX.Y.Z`). For Packagist/Composer, enable `.github/workflows/split-laravel.yml` to mirror `packages/laravel-php/` to a read-only repo.
+
+## Docs & Agents
+
+- Architecture: [`docs/architecture.md`](docs/architecture.md)
+- Agentic workflow & strict rules: [`AGENTS.md`](AGENTS.md)

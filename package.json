@@ -1,0 +1,13 @@
+{
+    "name": "pagekit-studio",
+    "private": true,
+    "workspaces": [
+        "packages/vue"
+    ],
+    "scripts": {
+        "build:vue": "bun --cwd packages/vue run build",
+        "test:vue": "bun --cwd packages/vue run test",
+        "types:vue": "bun --cwd packages/vue run types:check",
+        "sync:preview": "bun run scripts/sync-preview.mjs"
+    }
+}

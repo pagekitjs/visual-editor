@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pagekit-studio.dev/spec/manifest.schema.json",
+  "title": "Pagekit Studio Block Manifest",
+  "type": "object",
+  "required": ["version", "digest", "blocks"],
+  "properties": {
+    "version": { "type": "integer", "minimum": 1 },
+    "digest": { "type": "string" },
+    "blocks": { "type": "array", "items": { "type": "object" } },
+    "issues": { "type": "array", "items": { "type": "object" } }
+  }
+}

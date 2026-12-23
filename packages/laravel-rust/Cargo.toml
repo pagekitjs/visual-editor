@@ -1,0 +1,17 @@
+[package]
+name = "pagekit-studio-laravel"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Laravel Rust integration crate for Pagekit Studio."
+
+[features]
+default = []
+inertia = ["laravel-rust/inertia"]
+minijinja = ["laravel-rust/minijinja"]
+database = ["laravel-rust/database"]
+
+[dependencies]
+# Keep default-features = false per Laravel Rust package development guidelines
+# so host apps aren't forced into Inertia or MiniJinja unless enabled.
+laravel-rust = { version = "0.1", default-features = false }

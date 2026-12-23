@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pagekit-studio.dev/spec/document.schema.json",
+  "title": "Pagekit Studio Document",
+  "type": "object",
+  "required": ["schema_version", "kind", "channel", "layout", "sections", "order"],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "kind": { "type": "string" },
+    "channel": { "type": "string" },
+    "layout": { "type": "string" },
+    "sections": { "type": "object" },
+    "order": { "type": "array", "items": { "type": "string" } }
+  }
+}

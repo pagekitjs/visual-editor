@@ -1,0 +1,29 @@
+{
+    "name": "pagekit-studio/laravel-php",
+    "description": "Laravel PHP integration for Pagekit Studio (documents, patch engine, block registry, theme storage, Liquid rendering).",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "illuminate/support": "^11.0 || ^12.0 || ^13.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "PagekitStudio\\Laravel\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "PagekitStudio\\Laravel\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "PagekitStudio\\Laravel\\StudioServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

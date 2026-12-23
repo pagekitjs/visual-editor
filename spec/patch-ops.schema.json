@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pagekit-studio.dev/spec/patch-ops.schema.json",
+  "title": "Pagekit Studio Patch Operations",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["op"],
+    "properties": {
+      "op": {
+        "enum": [
+          "set",
+          "add_section",
+          "add_block",
+          "move",
+          "remove",
+          "toggle_disabled",
+          "replace_all"
+        ]
+      }
+    }
+  }
+}

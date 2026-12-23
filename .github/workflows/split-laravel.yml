@@ -1,0 +1,21 @@
+# Optional read-only subtree split for Packagist/Composer publishing.
+# Enable once you create the read-only mirror repo and set LARAVEL_SPLIT_TOKEN.
+name: Split Laravel PHP package
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  split:
+    if: ${{ false }} # Flip to true after configuring LARAVEL_SPLIT_TOKEN & mirror repo
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Split packages/laravel-php
+        run: |
+          echo "Configure splitsh-lite or symplify/monorepo-builder for packages/laravel-php here."

@@ -1,0 +1,11 @@
+node_modules/
+vendor/
+target/
+dist/
+docs/plan/
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
+!.env.example
