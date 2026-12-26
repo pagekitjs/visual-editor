@@ -1,0 +1,18 @@
+{
+    "schema_version": "2.0",
+    "kind": "page",
+    "channel": "web",
+    "layout": "page",
+    "sections": {
+        "checkout1": {
+            "type": "checkout",
+            "settings": {
+                "product_id": "",
+                "show_order_bumps": true,
+                "allow_coupons": true,
+                "button_label": "Complete Purchase"
+            }
+        }
+    },
+    "order": ["checkout1"]
+}

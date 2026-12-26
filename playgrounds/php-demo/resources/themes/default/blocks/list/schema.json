@@ -1,0 +1,50 @@
+{
+    "type": "list",
+    "name": "List",
+    "category": "Content",
+    "settings": [
+        {
+            "id": "items",
+            "type": "textarea",
+            "label": "Items (one per line)",
+            "group": "Content",
+            "required": true,
+            "default": "First key benefit\nSecond key benefit\nThird key benefit"
+        },
+        {
+            "id": "list_style",
+            "type": "select",
+            "variant": "segment",
+            "label": "Style",
+            "group": "Appearance",
+            "default": "check",
+            "options": [
+                { "label": "Check", "value": "check" },
+                { "label": "Bullet", "value": "bullet" },
+                { "label": "Number", "value": "numbered" }
+            ]
+        },
+        {
+            "id": "icon_color",
+            "type": "palette_color",
+            "label": "Marker color",
+            "group": "Appearance"
+        },
+        {
+            "id": "gap",
+            "type": "range",
+            "label": "Item gap",
+            "group": "Layout",
+            "min": 4,
+            "max": 32,
+            "step": 2,
+            "unit": "px",
+            "default": 10
+        },
+        {
+            "$include": "fragments/typography",
+            "defaults": { "typography_preset": "p" }
+        },
+        { "$include": "fragments/block-spacing" }
+    ]
+}

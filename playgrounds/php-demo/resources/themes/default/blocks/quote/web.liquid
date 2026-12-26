@@ -1,0 +1,17 @@
+<blockquote
+  style="margin: 0; padding: 20px 24px; border-left: 3px solid {{ block.settings.accent_color | default: 'var(--yp-color-color1, #4f46e5)' }}; text-align: {{ block.settings.alignment | default: 'left' }}; {% render 'block-appearance-style', settings: block.settings %}{% render 'spacing-style', spacing: block.settings.spacing %}"
+  {{ block.editor_attributes }}
+>
+  <div class="yp-type-{{ block.settings.typography_preset | default: 'p' }}" data-edit="quote" style="{% render 'typography-style', settings: block.settings %}">{{ block.settings.quote }}</div>
+  {%- if block.settings.author != blank or block.settings.author_role != blank -%}
+    <footer style="display: flex; align-items: center; gap: 12px; margin-top: 14px; justify-content: {% if block.settings.alignment == 'center' %}center{% elsif block.settings.alignment == 'right' %}flex-end{% else %}flex-start{% endif %};">
+      {%- if block.settings.avatar != blank -%}
+        <img src="{{ block.settings.avatar | image_url: 120 }}" alt="{{ block.settings.author | escape }}" style="width: 36px; height: 36px; border-radius: 9999px; object-fit: cover;">
+      {%- endif -%}
+      <div>
+        {%- if block.settings.author != blank -%}<div data-edit="author" style="font-weight: 600; font-size: 0.9rem;">{{ block.settings.author | escape }}</div>{%- endif -%}
+        {%- if block.settings.author_role != blank -%}<div data-edit="author_role" style="font-size: 0.8rem; opacity: 0.72;">{{ block.settings.author_role | escape }}</div>{%- endif -%}
+      </div>
+    </footer>
+  {%- endif -%}
+</blockquote>

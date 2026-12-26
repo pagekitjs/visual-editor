@@ -1,0 +1,197 @@
+{
+    "type": "content",
+    "name": "Content Stack",
+    "channels": ["web"],
+    "max_blocks": 20,
+    "ai": {
+        "purpose": "Flexible vertical stack of headings, rich text, images, videos, buttons, and dividers",
+        "use_when": "Long-form story, benefits breakdown, lesson content, or editorial sections"
+    },
+    "settings": [
+        {
+            "id": "align",
+            "type": "text_alignment",
+            "variant": "text",
+            "label": "Alignment",
+            "default": "left",
+            "group": "layout"
+        },
+        {
+            "id": "flex",
+            "type": "select",
+            "options": ["column", "row"],
+            "variant": "container",
+            "label": "Flex Layout",
+            "group": "layout"
+        },
+        {
+            "id": "max_width",
+            "type": "select",
+            "label": "Max Width",
+            "options": ["640px", "768px", "960px", "1120px"],
+            "default": "768px",
+            "group": "layout"
+        },
+        {
+            "id": "spacing",
+            "type": "spacing",
+            "label": "Spacing",
+            "group": "spacing",
+            "default": {
+                "margin": {
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 0,
+                    "left": 0
+                },
+                "padding": {
+                    "top": 48,
+                    "right": 24,
+                    "bottom": 48,
+                    "left": 24
+                },
+                "unit": "px"
+            }
+        },
+        {
+            "id": "background_color",
+            "type": "color",
+            "label": "Background Color",
+            "group": "appearance"
+        }
+    ],
+    "blocks": [
+        {
+            "type": "heading",
+            "name": "Heading",
+            "settings": [
+                {
+                    "id": "text",
+                    "type": "text",
+                    "label": "Text",
+                    "required": true,
+                    "max_length": 140,
+                    "default": "Text"
+                },
+                {
+                    "id": "level",
+                    "type": "select",
+                    "label": "Level",
+                    "options": ["h2", "h3", "h4"],
+                    "default": "h2"
+                }
+            ]
+        },
+        {
+            "type": "text",
+            "name": "Rich Text",
+            "settings": [
+                {
+                    "id": "content",
+                    "type": "richtext",
+                    "label": "Content",
+                    "required": true,
+                    "default": "<p>Content</p>"
+                }
+            ]
+        },
+        {
+            "type": "image",
+            "name": "Image",
+            "settings": [
+                {
+                    "id": "src",
+                    "type": "image",
+                    "label": "Image URL",
+                    "required": true,
+                    "default": "Image URL"
+                },
+                {
+                    "id": "alt",
+                    "type": "text",
+                    "label": "Alt Text",
+                    "required": true,
+                    "max_length": 140,
+                    "default": "Alt Text"
+                },
+                {
+                    "id": "caption",
+                    "type": "text",
+                    "label": "Caption",
+                    "max_length": 160
+                }
+            ]
+        },
+        {
+            "type": "video",
+            "name": "Video",
+            "settings": [
+                {
+                    "id": "url",
+                    "type": "video",
+                    "label": "Video URL",
+                    "required": true,
+                    "default": "Video URL"
+                },
+                {
+                    "id": "poster_url",
+                    "type": "image",
+                    "label": "Poster Image"
+                }
+            ]
+        },
+        {
+            "type": "button",
+            "name": "Button",
+            "settings": [
+                {
+                    "id": "label",
+                    "type": "text",
+                    "label": "Label",
+                    "required": true,
+                    "max_length": 50,
+                    "default": "Label"
+                },
+                {
+                    "id": "href",
+                    "type": "url",
+                    "label": "URL",
+                    "required": true,
+                    "default": "#"
+                }
+            ]
+        },
+        {
+            "type": "divider",
+            "name": "Divider",
+            "settings": [
+                {
+                    "id": "style",
+                    "type": "select",
+                    "label": "Style",
+                    "options": ["solid", "dashed", "spacer"],
+                    "default": "solid"
+                }
+            ]
+        }
+    ],
+    "presets": [
+        {
+            "name": "Rich Content Block",
+            "blocks": [
+                {
+                    "type": "heading",
+                    "settings": {
+                        "text": "Why this works"
+                    }
+                },
+                {
+                    "type": "text",
+                    "settings": {
+                        "content": "<p>Share your story here.</p>"
+                    }
+                }
+            ]
+        }
+    ]
+}

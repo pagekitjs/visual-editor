@@ -1,0 +1,16 @@
+{
+    "schema_version": "2.0",
+    "kind": "form",
+    "channel": "form",
+    "layout": "form",
+    "sections": {
+        "form1": {
+            "type": "form",
+            "settings": {
+                "heading": "Get the free starter guide",
+                "submit_label": "Send it to me"
+            }
+        }
+    },
+    "order": ["form1"]
+}

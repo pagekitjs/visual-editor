@@ -1,0 +1,36 @@
+{
+    "type": "rich_text",
+    "name": "Rich Text",
+    "channels": ["web"],
+    "category": "Sections",
+    "ai": {
+        "purpose": "Focused text and storytelling section with headings, copy, buttons, and dividers",
+        "use_when": "About sections, manifestos, or editorial blocks"
+    },
+    "settings": [
+        { "$include": "fragments/section-appearance" },
+        { "$include": "fragments/section-layout" }
+    ],
+    "blocks": [{ "type": "@theme" }],
+    "presets": [
+        {
+            "name": "Rich Text",
+            "blocks": [
+                {
+                    "type": "heading",
+                    "settings": {
+                        "text": "Why we built this",
+                        "heading_tag": "h2",
+                        "typography_preset": "h2"
+                    }
+                },
+                {
+                    "type": "text",
+                    "settings": {
+                        "content": "<p>Share your story and connect with your readers.</p>"
+                    }
+                }
+            ]
+        }
+    ]
+}

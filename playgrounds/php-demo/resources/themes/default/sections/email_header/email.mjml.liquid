@@ -1,0 +1,9 @@
+<mj-section background-color="{{ theme.settings.color_bg | default: '#ffffff' }}" padding="24px 24px 12px">
+  <mj-column>
+    {% if section.settings.logo_url != blank %}
+      <mj-image src="{{ section.settings.logo_url }}" alt="{{ section.settings.brand_label | default: workspace.name }}" width="140px" align="{{ section.settings.align | default: 'left' }}" />
+    {% else %}
+      <mj-text align="{{ section.settings.align | default: 'left' }}" font-size="18px" font-weight="700" color="{{ theme.settings.color_text | default: '#0f172a' }}">{{ section.settings.brand_label | default: workspace.name }}</mj-text>
+    {% endif %}
+  </mj-column>
+</mj-section>

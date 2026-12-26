@@ -1,0 +1,15 @@
+{%- assign tag = 'h2' -%}
+{%- if block.settings.heading_tag == 'h1' or block.settings.heading_tag == 'h2' or block.settings.heading_tag == 'h3' or block.settings.heading_tag == 'h4' or block.settings.heading_tag == 'h5' or block.settings.heading_tag == 'h6' -%}
+  {%- assign tag = block.settings.heading_tag -%}
+{%- endif -%}
+<{{ tag }}
+  class="yp-type-{{ block.settings.typography_preset | default: tag }}"
+  style="margin-inline: {% if block.settings.alignment == 'center' %}auto{% elsif block.settings.alignment == 'right' %}auto 0{% else %}0{% endif %}; max-width: {{ block.settings.max_width | default: 840 }}px; text-align: {{ block.settings.alignment | default: 'center' }}; {% render 'typography-style', settings: block.settings %}{% render 'spacing-style', spacing: block.settings.spacing %}"
+  {{ block.editor_attributes }}
+>
+  {%- if block.settings.link_url != blank -%}
+    <a href="{{ block.settings.link_url }}" data-edit="text" style="color: inherit; text-decoration: none;">{{ block.settings.text | escape }}</a>
+  {%- else -%}
+    <span data-edit="text">{{ block.settings.text | escape }}</span>
+  {%- endif -%}
+</{{ tag }}>

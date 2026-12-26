@@ -1,0 +1,65 @@
+{
+    "type": "heading",
+    "name": "Heading",
+    "category": "Content",
+    "settings": [
+        {
+            "id": "text",
+            "type": "text",
+            "label": "Heading",
+            "group": "Content",
+            "required": true,
+            "inline": true,
+            "placeholder": "Enter heading...",
+            "default": "Your headline here",
+            "max_length": 160
+        },
+        {
+            "id": "heading_tag",
+            "type": "select",
+            "variant": "select",
+            "label": "Heading level",
+            "group": "Content",
+            "default": "h2",
+            "options": [
+                { "label": "Heading 1 (H1)", "value": "h1" },
+                { "label": "Heading 2 (H2)", "value": "h2" },
+                { "label": "Heading 3 (H3)", "value": "h3" },
+                { "label": "Heading 4 (H4)", "value": "h4" },
+                { "label": "Heading 5 (H5)", "value": "h5" },
+                { "label": "Heading 6 (H6)", "value": "h6" }
+            ]
+        },
+        {
+            "id": "link_url",
+            "type": "url",
+            "label": "Link (optional)",
+            "group": "Content",
+            "default": ""
+        },
+        {
+            "id": "alignment",
+            "type": "text_alignment",
+            "variant": "text",
+            "label": "Alignment",
+            "group": "Layout",
+            "default": "center"
+        },
+        {
+            "id": "max_width",
+            "type": "range",
+            "label": "Max width",
+            "group": "Layout",
+            "min": 240,
+            "max": 1200,
+            "step": 20,
+            "unit": "px",
+            "default": 840
+        },
+        {
+            "$include": "fragments/typography",
+            "defaults": { "typography_preset": "h2" }
+        },
+        { "$include": "fragments/block-spacing" }
+    ]
+}

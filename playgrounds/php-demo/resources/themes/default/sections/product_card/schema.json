@@ -1,0 +1,43 @@
+{
+    "type": "product_card",
+    "name": "Product Card",
+    "channels": ["web"],
+    "ai": {
+        "purpose": "Showcase a single workspace product with live price and buy CTA",
+        "use_when": "Featuring a course, digital download, or membership on a page"
+    },
+    "settings": [
+        {
+            "id": "product_id",
+            "type": "entity",
+            "entity_kind": "product",
+            "label": "Product",
+            "required": true,
+            "default": "Product"
+        },
+        {
+            "id": "cta_label",
+            "type": "text",
+            "label": "CTA Label",
+            "max_length": 40,
+            "default": "Buy Now"
+        },
+        {
+            "id": "show_price",
+            "type": "checkbox",
+            "label": "Show Price",
+            "default": true
+        },
+        {
+            "id": "show_description",
+            "type": "checkbox",
+            "label": "Show Description",
+            "default": true
+        }
+    ],
+    "presets": [
+        {
+            "name": "Product Showcase"
+        }
+    ]
+}

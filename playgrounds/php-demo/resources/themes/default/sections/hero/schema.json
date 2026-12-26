@@ -1,0 +1,57 @@
+{
+    "type": "hero",
+    "name": "Hero",
+    "channels": ["web"],
+    "category": "Sections",
+    "ai": {
+        "purpose": "Composable opening hero section built from shared blocks (badge, heading, text, buttons, image, spacer)",
+        "use_when": "First section of a landing, sales, or launch page",
+        "copy_hints": {
+            "heading": "6 to 12 words, one concrete promise (set heading_tag to h1)",
+            "text": "1 to 2 sentences clarifying who this is for and what they get"
+        }
+    },
+    "settings": [
+        { "$include": "fragments/section-appearance" },
+        { "$include": "fragments/section-layout" }
+    ],
+    "blocks": [{ "type": "@theme" }],
+    "presets": [
+        {
+            "name": "Hero",
+            "settings": {
+                "section_width": "page",
+                "layout_direction": "column",
+                "layout_align_x": "center",
+                "layout_gap": 20
+            },
+            "blocks": [
+                { "type": "badge", "settings": { "text": "New Release" } },
+                {
+                    "type": "heading",
+                    "settings": {
+                        "text": "Launch your next offer in a weekend",
+                        "heading_tag": "h1",
+                        "typography_preset": "h1",
+                        "alignment": "center"
+                    }
+                },
+                {
+                    "type": "text",
+                    "settings": {
+                        "content": "<p>Everything you need to package your expertise, build an audience, and start selling today.</p>",
+                        "alignment": "center"
+                    }
+                },
+                {
+                    "type": "button",
+                    "settings": {
+                        "label": "Get Started",
+                        "url": "#pricing",
+                        "style": "primary"
+                    }
+                }
+            ]
+        }
+    ]
+}

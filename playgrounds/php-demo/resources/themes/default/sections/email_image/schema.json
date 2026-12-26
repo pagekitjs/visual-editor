@@ -1,0 +1,36 @@
+{
+    "type": "email_image",
+    "name": "Email Image",
+    "channels": ["email"],
+    "ai": {
+        "purpose": "Responsive email image with required alt text",
+        "use_when": "Illustrating a launch announcement or tutorial step"
+    },
+    "settings": [
+        {
+            "id": "src",
+            "type": "image",
+            "label": "Image URL",
+            "required": true,
+            "default": "Image URL"
+        },
+        {
+            "id": "alt",
+            "type": "text",
+            "label": "Alt Text",
+            "required": true,
+            "max_length": 140,
+            "default": "Alt Text"
+        },
+        {
+            "id": "href",
+            "type": "url",
+            "label": "Optional Link URL"
+        }
+    ],
+    "presets": [
+        {
+            "name": "Full-Width Image"
+        }
+    ]
+}

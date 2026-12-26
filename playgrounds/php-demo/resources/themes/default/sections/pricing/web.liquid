@@ -1,0 +1,14 @@
+{%- capture children -%}
+  {%- if section.settings.heading_text != blank -%}
+    <div style="text-align: {{ section.settings.heading_alignment | default: 'center' }}; width: 100%; margin-bottom: 1.5rem;">
+      <h2 class="yp-type-h2">{{ section.settings.heading_text | escape }}</h2>
+      {%- if section.settings.heading_subheading != blank -%}
+        <p class="yp-type-p" style="margin-top: 0.75rem; opacity: 0.8;">{{ section.settings.heading_subheading | escape }}</p>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+  <div class="yp-grid" style="--yp-grid-cols: {{ section.blocks.size | at_least: 1 | at_most: 3 }};">
+    {%- blocks -%}
+  </div>
+{%- endcapture -%}
+{% render 'section-shell', section: section, theme: theme, children: children %}

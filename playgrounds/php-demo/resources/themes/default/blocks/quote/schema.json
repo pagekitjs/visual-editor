@@ -1,0 +1,59 @@
+{
+    "type": "quote",
+    "name": "Quote",
+    "category": "Content",
+    "settings": [
+        {
+            "id": "quote",
+            "type": "richtext",
+            "label": "Quote",
+            "group": "Content",
+            "required": true,
+            "inline": true,
+            "multiline": true,
+            "default": "<p>This transformed how we launch and sell online.</p>"
+        },
+        {
+            "id": "author",
+            "type": "text",
+            "label": "Author",
+            "group": "Content",
+            "inline": true,
+            "default": "Alex Morgan"
+        },
+        {
+            "id": "author_role",
+            "type": "text",
+            "label": "Role / Company",
+            "group": "Content",
+            "inline": true,
+            "default": "Creator & Founder"
+        },
+        {
+            "id": "avatar",
+            "type": "image",
+            "label": "Author avatar",
+            "group": "Content"
+        },
+        {
+            "id": "alignment",
+            "type": "text_alignment",
+            "variant": "text",
+            "label": "Alignment",
+            "group": "Layout",
+            "default": "left"
+        },
+        {
+            "id": "accent_color",
+            "type": "palette_color",
+            "label": "Accent bar color",
+            "group": "Appearance"
+        },
+        {
+            "$include": "fragments/typography",
+            "defaults": { "typography_preset": "p" }
+        },
+        { "$include": "fragments/block-appearance" },
+        { "$include": "fragments/block-spacing" }
+    ]
+}

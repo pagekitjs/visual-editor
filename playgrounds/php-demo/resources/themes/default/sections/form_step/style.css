@@ -1,0 +1,25 @@
+.yp-form-step__card {
+    max-width: 34rem;
+    margin-inline: auto;
+    background-color: var(--yp-color-surface, #f8fafc);
+    border: 1px solid var(--yp-color-border, #e2e8f0);
+    border-radius: var(--yp-radius-card, 12px);
+    padding: 2rem;
+}
+.yp-form-step__desc {
+    color: var(--yp-color-text-muted, #475569);
+    margin-bottom: 1.5rem;
+}
+.yp-form-step__check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.yp-form-step__fields textarea,
+.yp-form-step__fields select {
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--yp-color-border, #e2e8f0);
+    border-radius: var(--yp-radius-md, 8px);
+    background-color: var(--yp-color-bg, #ffffff);
+    color: var(--yp-color-text, #0f172a);
+}

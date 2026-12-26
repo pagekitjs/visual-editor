@@ -1,0 +1,6 @@
+<div
+  class="yp-type-{{ block.settings.typography_preset | default: 'p' }}"
+  data-edit="content"
+  style="margin-inline: {% if block.settings.alignment == 'center' %}auto{% elsif block.settings.alignment == 'right' %}auto 0{% else %}0{% endif %}; text-align: {{ block.settings.alignment | default: 'center' }}; max-width: {{ block.settings.max_width | default: 680 }}px; {% render 'typography-style', settings: block.settings %}{% render 'spacing-style', spacing: block.settings.spacing %}"
+  {{ block.editor_attributes }}
+>{{ block.settings.content }}</div>

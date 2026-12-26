@@ -1,0 +1,99 @@
+{
+    "type": "video",
+    "name": "Video",
+    "category": "Media",
+    "settings": [
+        {
+            "id": "video",
+            "type": "video",
+            "label": "Video URL",
+            "group": "Content"
+        },
+        {
+            "id": "poster_image",
+            "type": "image",
+            "label": "Poster image",
+            "group": "Content"
+        },
+        {
+            "id": "caption",
+            "type": "text",
+            "label": "Caption",
+            "group": "Content",
+            "inline": true,
+            "default": ""
+        },
+        {
+            "id": "aspect_ratio",
+            "type": "select",
+            "label": "Aspect ratio",
+            "group": "Layout",
+            "default": "16 / 9",
+            "options": [
+                { "label": "16:9", "value": "16 / 9" },
+                { "label": "4:3", "value": "4 / 3" },
+                { "label": "1:1 (Square)", "value": "1 / 1" },
+                { "label": "9:16 (Vertical)", "value": "9 / 16" }
+            ]
+        },
+        {
+            "id": "max_width",
+            "type": "range",
+            "label": "Max width",
+            "group": "Layout",
+            "min": 240,
+            "max": 1200,
+            "step": 20,
+            "unit": "px",
+            "default": 840
+        },
+        {
+            "id": "alignment",
+            "type": "text_alignment",
+            "variant": "text",
+            "label": "Alignment",
+            "group": "Layout",
+            "default": "center"
+        },
+        {
+            "id": "controls",
+            "type": "checkbox",
+            "label": "Show controls",
+            "group": "Playback",
+            "default": true
+        },
+        {
+            "id": "autoplay",
+            "type": "checkbox",
+            "label": "Autoplay",
+            "group": "Playback",
+            "default": false
+        },
+        {
+            "id": "muted",
+            "type": "checkbox",
+            "label": "Muted",
+            "group": "Playback",
+            "default": false
+        },
+        {
+            "id": "loop",
+            "type": "checkbox",
+            "label": "Loop",
+            "group": "Playback",
+            "default": false
+        },
+        {
+            "id": "border_radius",
+            "type": "range",
+            "label": "Corner radius",
+            "group": "Appearance",
+            "min": 0,
+            "max": 48,
+            "step": 2,
+            "unit": "px",
+            "default": 12
+        },
+        { "$include": "fragments/block-spacing" }
+    ]
+}

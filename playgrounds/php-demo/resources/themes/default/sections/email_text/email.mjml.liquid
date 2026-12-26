@@ -1,0 +1,8 @@
+<mj-section background-color="{{ theme.settings.color_bg | default: '#ffffff' }}" padding="12px 24px">
+  <mj-column>
+    {% if section.settings.heading != blank %}
+      <mj-text font-size="22px" font-weight="700" padding-bottom="8px">{{ section.settings.heading }}</mj-text>
+    {% endif %}
+    <mj-text>{{ section.settings.body }}</mj-text>
+  </mj-column>
+</mj-section>

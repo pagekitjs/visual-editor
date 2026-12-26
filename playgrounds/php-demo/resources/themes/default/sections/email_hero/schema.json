@@ -1,0 +1,41 @@
+{
+    "type": "email_hero",
+    "name": "Email Hero",
+    "channels": ["email"],
+    "category": "Email",
+    "ai": {
+        "purpose": "Opening hero banner for email campaigns",
+        "use_when": "Top section of a welcome or broadcast email"
+    },
+    "settings": [
+        {
+            "id": "headline",
+            "type": "text",
+            "label": "Headline",
+            "required": true,
+            "default": "Welcome aboard",
+            "max_length": 90
+        },
+        {
+            "id": "subheadline",
+            "type": "textarea",
+            "label": "Subheadline",
+            "default": "",
+            "max_length": 280
+        },
+        {
+            "id": "cta_label",
+            "type": "text",
+            "label": "Button label",
+            "default": "Read more",
+            "max_length": 40
+        },
+        {
+            "id": "cta_url",
+            "type": "url",
+            "label": "Button URL",
+            "default": "#"
+        }
+    ],
+    "blocks": []
+}

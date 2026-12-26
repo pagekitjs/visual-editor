@@ -1,0 +1,51 @@
+{
+    "settings": [
+        {
+            "id": "background_color",
+            "type": "palette_color",
+            "label": "Background color",
+            "group": "Appearance"
+        },
+        {
+            "id": "border_width",
+            "type": "range",
+            "label": "Border width",
+            "group": "Appearance",
+            "min": 0,
+            "max": 8,
+            "step": 1,
+            "unit": "px",
+            "default": 0
+        },
+        {
+            "id": "border_color",
+            "type": "palette_color",
+            "label": "Border color",
+            "group": "Appearance"
+        },
+        {
+            "id": "border_radius",
+            "type": "range",
+            "label": "Corner radius",
+            "group": "Appearance",
+            "min": 0,
+            "max": 48,
+            "step": 2,
+            "unit": "px",
+            "default": 0
+        },
+        {
+            "id": "shadow",
+            "type": "select",
+            "label": "Shadow",
+            "group": "Appearance",
+            "default": "none",
+            "options": [
+                { "label": "None", "value": "none" },
+                { "label": "Small", "value": "sm" },
+                { "label": "Medium", "value": "md" },
+                { "label": "Large", "value": "lg" }
+            ]
+        }
+    ]
+}

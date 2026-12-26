@@ -1,0 +1,16 @@
+.yp-faq__inner {
+    max-width: 48rem;
+}
+.yp-faq__item {
+    border-bottom: 1px solid var(--yp-color-border, #e2e8f0);
+    padding-block: 1rem;
+}
+.yp-faq__q {
+    font-weight: 600;
+    cursor: pointer;
+}
+.yp-faq__a {
+    color: var(--yp-color-text-muted, #475569);
+    margin-top: 0.75rem;
+    margin-bottom: 0;
+}

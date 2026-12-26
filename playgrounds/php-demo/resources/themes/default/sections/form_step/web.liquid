@@ -1,0 +1,35 @@
+<section class="yp-section yp-form-step" data-form-step="{{ section.id }}" {{ section.editor_attributes }}>
+  <div class="yp-container yp-form-step__card">
+    {% if section.settings.title != blank %}<h2 class="yp-form-step__title">{{ section.settings.title | escape }}</h2>{% endif %}
+    {% if section.settings.description != blank %}<p class="yp-form-step__desc">{{ section.settings.description | escape }}</p>{% endif %}
+    <div class="yp-form-step__fields">
+      {% for block in section.blocks %}
+        <div class="yp-platform-field" data-field-type="{{ block.type }}" {{ block.editor_attributes }}>
+          {% if block.type == 'field_hidden' %}
+            <input type="hidden" name="{{ block.settings.key }}" value="{{ block.settings.default_value }}">
+          {% elsif block.type == 'field_checkbox' or block.type == 'field_consent' %}
+            <label class="yp-form-step__check">
+              <input type="checkbox" name="{{ block.settings.key }}" value="1"{% if block.settings.required %} required{% endif %}>
+              <span>{{ block.settings.label }}</span>
+            </label>
+          {% elsif block.type == 'field_textarea' %}
+            <label for="yp-f-{{ block.id }}">{{ block.settings.label }}</label>
+            <textarea id="yp-f-{{ block.id }}" name="{{ block.settings.key }}" rows="3"{% if block.settings.required %} required{% endif %}></textarea>
+          {% elsif block.type == 'field_select' %}
+            <label for="yp-f-{{ block.id }}">{{ block.settings.label }}</label>
+            <select id="yp-f-{{ block.id }}" name="{{ block.settings.key }}"{% if block.settings.required %} required{% endif %}>
+              {% assign opts = block.settings.options_csv | split: ',' %}
+              {% for opt in opts %}
+                <option value="{{ opt | strip }}">{{ opt | strip }}</option>
+              {% endfor %}
+            </select>
+          {% else %}
+            <label for="yp-f-{{ block.id }}">{{ block.settings.label }}</label>
+            <input id="yp-f-{{ block.id }}" name="{{ block.settings.key }}" type="{% if block.type == 'field_email' %}email{% elsif block.type == 'field_phone' %}tel{% elsif block.type == 'field_date' %}date{% else %}text{% endif %}" placeholder="{{ block.settings.placeholder }}"{% if block.settings.required %} required{% endif %}>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    <button type="submit" class="yp-btn">{{ section.settings.submit_label | default: 'Submit' }}</button>
+  </div>
+</section>

@@ -1,0 +1,14 @@
+<mjml>
+  <mj-head>
+    <mj-title>{{ document.title | default: workspace.name }}</mj-title>
+    <mj-attributes>
+      <mj-all font-family="{{ theme.settings.font_body | default: 'Inter, Arial, sans-serif' }}" />
+      <mj-text color="{{ theme.settings.color_text | default: '#0f172a' }}" font-size="16px" line-height="1.6" />
+      <mj-button background-color="{{ theme.settings.color_primary | default: '#171717' }}" color="{{ theme.settings.color_primary_foreground | default: '#ffffff' }}" border-radius="{{ theme.settings.radius_button | default: '8' }}px" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body background-color="{{ theme.settings.color_surface | default: '#f8fafc' }}">
+    {% content_for_sections %}
+    {% platform_slot 'email_footer' %}
+  </mj-body>
+</mjml>

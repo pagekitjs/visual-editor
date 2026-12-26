@@ -1,0 +1,31 @@
+{
+    "type": "email_product_card",
+    "name": "Email Product Card",
+    "channels": ["email"],
+    "ai": {
+        "purpose": "Highlight a workspace product with price and buy button inside an email",
+        "use_when": "Promoting a course, download, or offer in a broadcast or sequence"
+    },
+    "settings": [
+        {
+            "id": "product_id",
+            "type": "entity",
+            "entity_kind": "product",
+            "label": "Product",
+            "required": true,
+            "default": "Product"
+        },
+        {
+            "id": "cta_label",
+            "type": "text",
+            "label": "CTA Label",
+            "max_length": 40,
+            "default": "Get Instant Access"
+        }
+    ],
+    "presets": [
+        {
+            "name": "Product Spotlight"
+        }
+    ]
+}

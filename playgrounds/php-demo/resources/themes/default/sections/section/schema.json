@@ -1,0 +1,44 @@
+{
+    "type": "section",
+    "name": "Custom Section",
+    "category": "Layout",
+    "channels": ["web"],
+    "max_blocks": 40,
+    "ai": {
+        "purpose": "Flexible composable container accepting any public theme block",
+        "use_when": "Creator wants to assemble a custom layout from heading, text, button, image, video, quote, callout, list, icon, divider, or spacer blocks"
+    },
+    "settings": [
+        { "$include": "fragments/section-appearance" },
+        { "$include": "fragments/section-layout" }
+    ],
+    "blocks": [{ "type": "@theme" }],
+    "presets": [
+        {
+            "name": "Custom Section",
+            "settings": {
+                "section_width": "page",
+                "layout_direction": "column",
+                "layout_align_x": "center",
+                "layout_gap": 20
+            },
+            "blocks": [
+                {
+                    "type": "heading",
+                    "settings": {
+                        "text": "Section heading",
+                        "heading_tag": "h2",
+                        "typography_preset": "h2"
+                    }
+                },
+                {
+                    "type": "text",
+                    "settings": {
+                        "content": "<p>Add any blocks you need inside this section.</p>",
+                        "typography_preset": "p"
+                    }
+                }
+            ]
+        }
+    ]
+}

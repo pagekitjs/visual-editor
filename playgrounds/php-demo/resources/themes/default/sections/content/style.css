@@ -1,0 +1,29 @@
+.yp-content__block + .yp-content__block {
+    margin-top: 1.25rem;
+}
+.yp-content--center {
+    text-align: center;
+}
+.yp-figure {
+    margin: 0;
+}
+.yp-figure img {
+    max-width: 100%;
+    border-radius: var(--yp-radius-md, 8px);
+}
+.yp-figure figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--yp-color-text-muted, #475569);
+}
+.yp-divider {
+    border: 0;
+    border-top: 1px solid var(--yp-color-border, #e2e8f0);
+    margin-block: 1.5rem;
+}
+.yp-divider--dashed {
+    border-top-style: dashed;
+}
+.yp-divider--spacer {
+    border-top-color: transparent;
+}

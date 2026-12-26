@@ -1,0 +1,16 @@
+.yp-testimonials__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+}
+.yp-testimonial__card {
+    margin: 0;
+    padding: 1.5rem;
+    background-color: var(--yp-color-surface, #f8fafc);
+    border: 1px solid var(--yp-color-border, #e2e8f0);
+    border-radius: var(--yp-radius-card, 12px);
+}
+.yp-testimonial__card footer {
+    color: var(--yp-color-text-muted, #475569);
+    font-size: 0.875rem;
+}

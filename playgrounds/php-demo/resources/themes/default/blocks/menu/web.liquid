@@ -1,0 +1,15 @@
+<nav aria-label="{{ block.settings.heading | default: block.settings.menu.title | default: 'Navigation' | escape }}" {{ block.editor_attributes }}>
+  {%- if block.settings.heading != blank -%}
+    <h3 class="yp-type-h6" style="margin-bottom: 0.75rem;">{{ block.settings.heading | escape }}</h3>
+  {%- endif -%}
+  {%- if block.settings.layout == 'drawer' -%}
+    <details class="yp-menu__drawer">
+      <summary aria-label="Open menu">☰</summary>
+      <div class="yp-menu__drawer-panel">
+        {% render 'menu-items', menu: block.settings.menu %}
+      </div>
+    </details>
+  {%- else -%}
+    {% render 'menu-items', menu: block.settings.menu %}
+  {%- endif -%}
+</nav>

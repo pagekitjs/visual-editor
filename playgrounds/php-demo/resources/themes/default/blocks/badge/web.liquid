@@ -1,0 +1,12 @@
+<div style="text-align: {{ block.settings.alignment | default: 'center' }}; {% render 'spacing-style', spacing: block.settings.spacing %}" {{ block.editor_attributes }}>
+  {%- capture badge_style -%}
+    display: inline-flex; align-items: center; border-radius: {{ block.settings.border_radius | default: 99 }}px; font-weight: 600; text-decoration: none;
+    {%- if block.settings.size == 'sm' %} padding: 2px 10px; font-size: 0.72rem;{% else %} padding: 4px 12px; font-size: 0.8rem;{% endif -%}
+    {%- if block.settings.variant == 'outline' %} border: 1px solid {{ block.settings.text_color | default: 'currentColor' }}; background: transparent;{% elsif block.settings.variant == 'solid' %} background: {{ block.settings.background_color | default: 'var(--yp-color-color1, #111827)' }}; color: {{ block.settings.text_color | default: '#ffffff' }};{% else %} background: {{ block.settings.background_color | default: 'rgba(127,127,127,0.12)' }}; color: {{ block.settings.text_color | default: 'inherit' }};{% endif -%}
+  {%- endcapture -%}
+  {%- if block.settings.link_url != blank -%}
+    <a href="{{ block.settings.link_url }}" data-edit="text" style="{{ badge_style }}">{{ block.settings.text | escape }}</a>
+  {%- else -%}
+    <span data-edit="text" style="{{ badge_style }}">{{ block.settings.text | escape }}</span>
+  {%- endif -%}
+</div>

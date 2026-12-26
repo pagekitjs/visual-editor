@@ -1,0 +1,28 @@
+{
+    "settings": [
+        {
+            "id": "heading_text",
+            "type": "text",
+            "label": "Heading",
+            "group": "Header",
+            "max_length": 120,
+            "default": ""
+        },
+        {
+            "id": "heading_subheading",
+            "type": "textarea",
+            "label": "Subheading",
+            "group": "Header",
+            "max_length": 280,
+            "default": ""
+        },
+        {
+            "id": "heading_alignment",
+            "type": "text_alignment",
+            "variant": "text",
+            "label": "Alignment",
+            "group": "Header",
+            "default": "center"
+        }
+    ]
+}

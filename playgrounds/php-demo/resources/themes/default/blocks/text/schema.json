@@ -1,0 +1,42 @@
+{
+    "type": "text",
+    "name": "Text",
+    "category": "Content",
+    "settings": [
+        {
+            "id": "content",
+            "type": "richtext",
+            "label": "Content",
+            "group": "Content",
+            "required": true,
+            "inline": true,
+            "multiline": true,
+            "placeholder": "Write something...",
+            "default": "<p>Tell your audience why this matters.</p>"
+        },
+        {
+            "id": "alignment",
+            "type": "text_alignment",
+            "variant": "text",
+            "label": "Alignment",
+            "group": "Layout",
+            "default": "center"
+        },
+        {
+            "id": "max_width",
+            "type": "range",
+            "label": "Max width",
+            "group": "Layout",
+            "min": 240,
+            "max": 1000,
+            "step": 20,
+            "unit": "px",
+            "default": 680
+        },
+        {
+            "$include": "fragments/typography",
+            "defaults": { "typography_preset": "p" }
+        },
+        { "$include": "fragments/block-spacing" }
+    ]
+}
