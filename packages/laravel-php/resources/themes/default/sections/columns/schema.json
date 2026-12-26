@@ -1,0 +1,62 @@
+{
+    "type": "columns",
+    "name": "Columns",
+    "channels": ["web"],
+    "max_blocks": 12,
+    "ai": {
+        "purpose": "Responsive multi-column feature or benefit grid",
+        "use_when": "Highlighting 2 to 4 features, steps, or outcomes side by side"
+    },
+    "settings": [
+        {
+            "id": "heading",
+            "type": "text",
+            "label": "Heading",
+            "max_length": 90,
+            "default": ""
+        },
+        {
+            "id": "column_count",
+            "type": "range",
+            "label": "Columns",
+            "min": 2,
+            "max": 4,
+            "default": 3
+        },
+        {
+            "id": "background_color",
+            "type": "color",
+            "label": "Background Color"
+        }
+    ],
+    "blocks": [
+        {
+            "type": "column",
+            "name": "Column",
+            "settings": [
+                {
+                    "id": "title",
+                    "type": "text",
+                    "label": "Title",
+                    "required": true,
+                    "max_length": 80,
+                    "default": "Title"
+                },
+                {
+                    "id": "body",
+                    "type": "textarea",
+                    "label": "Body",
+                    "max_length": 300
+                }
+            ]
+        }
+    ],
+    "presets": [
+        {
+            "name": "3-Column Features",
+            "settings": {
+                "column_count": 3
+            }
+        }
+    ]
+}

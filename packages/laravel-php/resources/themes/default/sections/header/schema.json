@@ -1,0 +1,64 @@
+{
+    "type": "header",
+    "name": "Header",
+    "channels": ["web"],
+    "limit": 1,
+    "max_blocks": 8,
+    "ai": {
+        "purpose": "Top site navigation bar with logo, real navigation menu, and optional CTA button",
+        "use_when": "Included automatically by the page layout"
+    },
+    "settings": [
+        {
+            "id": "sticky",
+            "type": "checkbox",
+            "label": "Sticky header",
+            "default": true
+        },
+        {
+            "id": "transparent",
+            "type": "checkbox",
+            "label": "Transparent over hero",
+            "default": false
+        },
+        {
+            "id": "section_width",
+            "type": "select",
+            "variant": "segment",
+            "label": "Width",
+            "default": "page",
+            "options": ["page", "wide", "full"]
+        },
+        {
+            "id": "section_background_color",
+            "type": "palette_color",
+            "label": "Background color",
+            "default": { "palette": "background" }
+        }
+    ],
+    "blocks": [
+        { "type": "logo", "limit": 1 },
+        { "type": "menu", "limit": 2 },
+        { "type": "button", "limit": 2 }
+    ],
+    "presets": [
+        {
+            "name": "Default Header",
+            "blocks": [
+                { "type": "logo" },
+                {
+                    "type": "menu",
+                    "settings": { "menu": "main-menu", "layout": "inline" }
+                },
+                {
+                    "type": "button",
+                    "settings": {
+                        "label": "Get Started",
+                        "url": "#pricing",
+                        "style": "primary"
+                    }
+                }
+            ]
+        }
+    ]
+}

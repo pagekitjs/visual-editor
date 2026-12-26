@@ -1,0 +1,73 @@
+{
+    "type": "icon",
+    "name": "Icon",
+    "category": "Content",
+    "settings": [
+        {
+            "id": "icon",
+            "type": "select",
+            "label": "Icon",
+            "group": "Content",
+            "default": "sparkles",
+            "options": [
+                { "label": "Sparkles", "value": "sparkles" },
+                { "label": "Check circle", "value": "check" },
+                { "label": "Star", "value": "star" },
+                { "label": "Bolt", "value": "bolt" },
+                { "label": "Shield", "value": "shield" },
+                { "label": "Globe", "value": "globe" },
+                { "label": "Heart", "value": "heart" }
+            ]
+        },
+        {
+            "id": "label",
+            "type": "text",
+            "label": "Accessible label",
+            "group": "Content",
+            "default": ""
+        },
+        {
+            "id": "size",
+            "type": "range",
+            "label": "Size",
+            "group": "Layout",
+            "min": 16,
+            "max": 96,
+            "step": 4,
+            "unit": "px",
+            "default": 32
+        },
+        {
+            "id": "alignment",
+            "type": "text_alignment",
+            "variant": "text",
+            "label": "Alignment",
+            "group": "Layout",
+            "default": "center"
+        },
+        {
+            "id": "color",
+            "type": "palette_color",
+            "label": "Icon color",
+            "group": "Appearance"
+        },
+        {
+            "id": "background_color",
+            "type": "palette_color",
+            "label": "Background color",
+            "group": "Appearance"
+        },
+        {
+            "id": "border_radius",
+            "type": "range",
+            "label": "Corner radius",
+            "group": "Appearance",
+            "min": 0,
+            "max": 99,
+            "step": 2,
+            "unit": "px",
+            "default": 12
+        },
+        { "$include": "fragments/block-spacing" }
+    ]
+}

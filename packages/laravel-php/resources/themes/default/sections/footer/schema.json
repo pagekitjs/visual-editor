@@ -1,0 +1,42 @@
+{
+    "type": "footer",
+    "name": "Footer",
+    "channels": ["web"],
+    "limit": 1,
+    "max_blocks": 10,
+    "ai": {
+        "purpose": "Site footer with multi-column menu blocks, logo, social links, and copyright line",
+        "use_when": "Included automatically by the page layout"
+    },
+    "settings": [
+        {
+            "id": "copyright",
+            "type": "text",
+            "label": "Copyright notice",
+            "default": "© {{ year }} All rights reserved."
+        },
+        {
+            "$include": "fragments/section-appearance",
+            "defaults": { "section_background_color": { "palette": "surface" } }
+        }
+    ],
+    "blocks": [
+        { "type": "logo", "limit": 1 },
+        { "type": "menu" },
+        { "type": "text" },
+        { "type": "social_links", "limit": 1 }
+    ],
+    "presets": [
+        {
+            "name": "Default Footer",
+            "blocks": [
+                { "type": "logo" },
+                {
+                    "type": "menu",
+                    "settings": { "menu": "footer-menu", "layout": "inline" }
+                },
+                { "type": "social_links" }
+            ]
+        }
+    ]
+}

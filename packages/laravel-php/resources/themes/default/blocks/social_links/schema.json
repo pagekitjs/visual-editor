@@ -1,0 +1,66 @@
+{
+    "type": "social_links",
+    "name": "Social links",
+    "category": "Navigation",
+    "settings": [
+        {
+            "id": "show_labels",
+            "type": "checkbox",
+            "label": "Show network labels",
+            "group": "Content",
+            "default": false
+        },
+        {
+            "id": "size",
+            "type": "select",
+            "variant": "segment",
+            "label": "Size",
+            "group": "Appearance",
+            "default": "md",
+            "options": [
+                { "label": "SM", "value": "sm" },
+                { "label": "MD", "value": "md" },
+                { "label": "LG", "value": "lg" }
+            ]
+        },
+        {
+            "id": "style",
+            "type": "select",
+            "variant": "segment",
+            "label": "Style",
+            "group": "Appearance",
+            "default": "icon",
+            "options": [
+                { "label": "Icon", "value": "icon" },
+                { "label": "Pill", "value": "pill" },
+                { "label": "Circle", "value": "circle" }
+            ]
+        },
+        {
+            "id": "alignment",
+            "type": "text_alignment",
+            "variant": "text",
+            "label": "Alignment",
+            "group": "Layout",
+            "default": "left"
+        },
+        {
+            "id": "gap",
+            "type": "range",
+            "label": "Gap",
+            "group": "Layout",
+            "min": 4,
+            "max": 32,
+            "step": 2,
+            "unit": "px",
+            "default": 12
+        },
+        {
+            "id": "color",
+            "type": "palette_color",
+            "label": "Color",
+            "group": "Appearance"
+        },
+        { "$include": "fragments/block-spacing" }
+    ]
+}

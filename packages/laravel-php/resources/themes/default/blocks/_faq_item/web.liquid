@@ -1,0 +1,7 @@
+<details class="yp-faq-item" {% if block.settings.default_open %}open{% endif %} {{ block.editor_attributes }}>
+  <summary>
+    <span data-edit="question">{{ block.settings.question | escape }}</span>
+    <span aria-hidden="true">+</span>
+  </summary>
+  <div class="yp-faq-item__answer" data-edit="answer">{{ block.settings.answer }}</div>
+</details>

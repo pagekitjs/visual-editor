@@ -1,0 +1,19 @@
+{
+    "type": "spacer",
+    "name": "Spacer",
+    "category": "Layout",
+    "settings": [
+        {
+            "id": "height",
+            "type": "range",
+            "label": "Height",
+            "group": "Layout",
+            "min": 8,
+            "max": 200,
+            "step": 4,
+            "unit": "px",
+            "responsive": true,
+            "default": 32
+        }
+    ]
+}

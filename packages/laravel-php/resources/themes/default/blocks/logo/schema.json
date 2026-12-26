@@ -1,0 +1,41 @@
+{
+    "type": "logo",
+    "name": "Logo",
+    "category": "Navigation",
+    "settings": [
+        {
+            "id": "use_inverse",
+            "type": "checkbox",
+            "label": "Use inverse logo",
+            "group": "Content",
+            "default": false
+        },
+        {
+            "id": "link_url",
+            "type": "url",
+            "label": "Link URL",
+            "group": "Content",
+            "default": "/"
+        },
+        {
+            "id": "height",
+            "type": "range",
+            "label": "Logo height",
+            "group": "Layout",
+            "min": 16,
+            "max": 96,
+            "step": 2,
+            "unit": "px",
+            "default": 32
+        },
+        {
+            "id": "alignment",
+            "type": "text_alignment",
+            "variant": "text",
+            "label": "Alignment",
+            "group": "Layout",
+            "default": "left"
+        },
+        { "$include": "fragments/block-spacing" }
+    ]
+}

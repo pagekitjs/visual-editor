@@ -1,0 +1,81 @@
+{
+    "type": "badge",
+    "name": "Badge",
+    "category": "Content",
+    "settings": [
+        {
+            "id": "text",
+            "type": "text",
+            "label": "Text",
+            "group": "Content",
+            "required": true,
+            "inline": true,
+            "default": "New Release",
+            "max_length": 60
+        },
+        {
+            "id": "link_url",
+            "type": "url",
+            "label": "Link (optional)",
+            "group": "Content",
+            "default": ""
+        },
+        {
+            "id": "variant",
+            "type": "select",
+            "variant": "segment",
+            "label": "Style",
+            "group": "Appearance",
+            "default": "subtle",
+            "options": [
+                { "label": "Subtle", "value": "subtle" },
+                { "label": "Solid", "value": "solid" },
+                { "label": "Outline", "value": "outline" }
+            ]
+        },
+        {
+            "id": "size",
+            "type": "select",
+            "variant": "segment",
+            "label": "Size",
+            "group": "Appearance",
+            "default": "md",
+            "options": [
+                { "label": "SM", "value": "sm" },
+                { "label": "MD", "value": "md" }
+            ]
+        },
+        {
+            "id": "background_color",
+            "type": "palette_color",
+            "label": "Background color",
+            "group": "Appearance"
+        },
+        {
+            "id": "text_color",
+            "type": "palette_color",
+            "label": "Text color",
+            "group": "Appearance"
+        },
+        {
+            "id": "border_radius",
+            "type": "range",
+            "label": "Corner radius",
+            "group": "Appearance",
+            "min": 0,
+            "max": 99,
+            "step": 2,
+            "unit": "px",
+            "default": 99
+        },
+        {
+            "id": "alignment",
+            "type": "text_alignment",
+            "variant": "text",
+            "label": "Alignment",
+            "group": "Layout",
+            "default": "center"
+        },
+        { "$include": "fragments/block-spacing" }
+    ]
+}

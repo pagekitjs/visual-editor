@@ -1,0 +1,24 @@
+<figure
+  style="margin-inline: {% if block.settings.alignment == 'center' %}auto{% elsif block.settings.alignment == 'right' %}auto 0{% else %}0{% endif %}; max-width: {{ block.settings.max_width | default: 840 }}px; width: 100%; {% render 'spacing-style', spacing: block.settings.spacing %}"
+  {{ block.editor_attributes }}
+>
+  {%- if block.settings.video != blank -%}
+    <video
+      src="{{ block.settings.video }}"
+      {% if block.settings.poster_image != blank %}poster="{{ block.settings.poster_image | image_url: 1280 }}"{% endif %}
+      {% if block.settings.controls %}controls{% endif %}
+      {% if block.settings.autoplay %}autoplay{% endif %}
+      {% if block.settings.muted %}muted{% endif %}
+      {% if block.settings.loop %}loop{% endif %}
+      playsinline
+      style="width: 100%; aspect-ratio: {{ block.settings.aspect_ratio | default: '16 / 9' }}; border-radius: {{ block.settings.border_radius | default: 12 }}px; object-fit: cover; display: block;"
+    ></video>
+  {%- else -%}
+    <div style="aspect-ratio: {{ block.settings.aspect_ratio | default: '16 / 9' }}; display: flex; align-items: center; justify-content: center; border-radius: {{ block.settings.border_radius | default: 12 }}px; border: 1px dashed var(--yp-color-border, #d1d5db); color: var(--yp-color-muted, #6b7280); font-size: 0.875rem;">
+      Select a video
+    </div>
+  {%- endif -%}
+  {%- if block.settings.caption != blank -%}
+    <figcaption data-edit="caption" style="margin-top: 8px; font-size: 0.85rem; opacity: 0.75; text-align: {{ block.settings.alignment | default: 'center' }};">{{ block.settings.caption | escape }}</figcaption>
+  {%- endif -%}
+</figure>

@@ -1,0 +1,59 @@
+{
+    "type": "testimonial",
+    "name": "Testimonials",
+    "channels": ["web"],
+    "max_blocks": 6,
+    "ai": {
+        "purpose": "Social proof customer quotes with author details",
+        "use_when": "Building trust before a pricing table or checkout section"
+    },
+    "settings": [
+        {
+            "id": "heading",
+            "type": "text",
+            "label": "Heading",
+            "max_length": 90,
+            "default": "What students say"
+        },
+        {
+            "id": "background_color",
+            "type": "color",
+            "label": "Background Color"
+        }
+    ],
+    "blocks": [
+        {
+            "type": "quote",
+            "name": "Quote",
+            "settings": [
+                {
+                    "id": "quote",
+                    "type": "textarea",
+                    "label": "Quote",
+                    "required": true,
+                    "max_length": 400,
+                    "default": "Quote"
+                },
+                {
+                    "id": "author_name",
+                    "type": "text",
+                    "label": "Author Name",
+                    "required": true,
+                    "max_length": 80,
+                    "default": "Author Name"
+                },
+                {
+                    "id": "author_title",
+                    "type": "text",
+                    "label": "Author Role",
+                    "max_length": 80
+                }
+            ]
+        }
+    ],
+    "presets": [
+        {
+            "name": "Testimonial Row"
+        }
+    ]
+}

@@ -1,0 +1,19 @@
+.yp-columns__heading {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+.yp-columns__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+}
+.yp-columns__item {
+    background-color: var(--yp-color-surface, #f8fafc);
+    border: 1px solid var(--yp-color-border, #e2e8f0);
+    border-radius: var(--yp-radius-card, 12px);
+    padding: 1.5rem;
+}
+.yp-columns__item p {
+    color: var(--yp-color-text-muted, #475569);
+    margin-bottom: 0;
+}

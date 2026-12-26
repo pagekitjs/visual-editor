@@ -1,0 +1,33 @@
+{
+    "type": "faq",
+    "name": "FAQ",
+    "channels": ["web"],
+    "category": "Sections",
+    "ai": {
+        "purpose": "Expandable frequently asked questions built with native <details>",
+        "use_when": "Answering buyer objections near pricing or checkout"
+    },
+    "settings": [
+        {
+            "$include": "fragments/section-heading",
+            "defaults": { "heading_text": "Frequently Asked Questions" }
+        },
+        { "$include": "fragments/section-appearance" }
+    ],
+    "blocks": [{ "type": "_faq_item" }],
+    "presets": [
+        {
+            "name": "FAQ",
+            "settings": { "heading_text": "Frequently Asked Questions" },
+            "blocks": [
+                {
+                    "type": "_faq_item",
+                    "settings": {
+                        "question": "How long do I have access?",
+                        "answer": "<p>Lifetime access, including all future updates.</p>"
+                    }
+                }
+            ]
+        }
+    ]
+}

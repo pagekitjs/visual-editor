@@ -1,0 +1,21 @@
+{%- doc -%}
+  @reads type_custom_size, font_weight, line_height, letter_spacing, text_transform, text_color
+{%- enddoc -%}
+{%- if settings.type_custom_size and settings.type_custom_size > 0 -%}
+font-size: {{ settings.type_custom_size | font_size_fluid: 0.72 }};
+{%- endif -%}
+{%- if settings.font_weight != blank and settings.font_weight != 'inherit' -%}
+font-weight: {{ settings.font_weight }};
+{%- endif -%}
+{%- if settings.line_height != blank and settings.line_height != 'inherit' -%}
+line-height: {{ settings.line_height }};
+{%- endif -%}
+{%- if settings.letter_spacing != blank and settings.letter_spacing != 'inherit' -%}
+letter-spacing: {{ settings.letter_spacing }};
+{%- endif -%}
+{%- if settings.text_transform != blank and settings.text_transform != 'none' -%}
+text-transform: {{ settings.text_transform }};
+{%- endif -%}
+{%- if settings.text_color != blank -%}
+color: {{ settings.text_color }};
+{%- endif -%}

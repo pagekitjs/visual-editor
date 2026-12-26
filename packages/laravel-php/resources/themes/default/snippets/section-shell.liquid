@@ -1,0 +1,31 @@
+{%- doc -%}
+  Universal wrapper for composable sections.
+  @reads section_width, section_height, section_background_color, section_background_image, section_overlay_opacity, section_text_over_media, section_border_width, spacing, layout_direction, layout_align_x, layout_align_y, layout_gap, layout_vertical_on_mobile
+{%- enddoc -%}
+{%- assign s = section.settings -%}
+{%- assign shell_tag = 'section' -%}
+{%- if tag == 'header' or tag == 'footer' or tag == 'aside' or tag == 'div' -%}
+  {%- assign shell_tag = tag -%}
+{%- endif -%}
+{%- capture shell_style -%}
+  {%- render 'size-style', settings: s -%}
+  {%- render 'spacing-style', spacing: s.spacing -%}
+  {%- render 'border-style', settings: s -%}
+  {%- render 'contrast', settings: s, theme: theme -%}
+{%- endcapture -%}
+<{{ shell_tag }}
+  id="yp-{{ section.id }}"
+  class="yp-section yp-section--{{ s.section_width | default: 'page' }}{% if extra_class != blank %} {{ extra_class }}{% endif %}"
+  {{ section.editor_attributes }}
+  style="{{ shell_style | strip_newlines }}"
+>
+  {%- render 'background-media', settings: s -%}
+  <div
+    class="yp-section__content{% if s.layout_vertical_on_mobile %} yp-mobile-column{% endif %}"
+    style="{% render 'layout-style', settings: s %}"
+  >
+    {%- if section.editor_attributes != blank -%}<!-- BEGIN children: {{ section.id }} -->{%- endif -%}
+    {{ children }}
+    {%- if section.editor_attributes != blank -%}<!-- END children: {{ section.id }} -->{%- endif -%}
+  </div>
+</{{ shell_tag }}>

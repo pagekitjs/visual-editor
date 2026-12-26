@@ -1,0 +1,42 @@
+{
+    "type": "cta_banner",
+    "name": "CTA Banner",
+    "channels": ["web"],
+    "category": "Sections",
+    "ai": {
+        "purpose": "High-contrast call-to-action banner with automatic WCAG contrast text",
+        "use_when": "Closing conversion section on landing or sales pages"
+    },
+    "settings": [
+        {
+            "$include": "fragments/section-appearance",
+            "defaults": { "section_background_color": { "palette": "color1" } }
+        },
+        { "$include": "fragments/section-layout" }
+    ],
+    "blocks": [{ "type": "@theme" }],
+    "presets": [
+        {
+            "name": "CTA Banner",
+            "settings": { "section_background_color": { "palette": "color1" } },
+            "blocks": [
+                {
+                    "type": "heading",
+                    "settings": {
+                        "text": "Ready to get started?",
+                        "heading_tag": "h2",
+                        "typography_preset": "h2"
+                    }
+                },
+                {
+                    "type": "button",
+                    "settings": {
+                        "label": "Join today",
+                        "url": "#pricing",
+                        "style": "primary"
+                    }
+                }
+            ]
+        }
+    ]
+}

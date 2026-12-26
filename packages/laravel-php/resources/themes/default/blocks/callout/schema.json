@@ -1,0 +1,69 @@
+{
+    "type": "callout",
+    "name": "Callout",
+    "category": "Content",
+    "settings": [
+        {
+            "id": "title",
+            "type": "text",
+            "label": "Title",
+            "group": "Content",
+            "inline": true,
+            "default": "Pro tip"
+        },
+        {
+            "id": "content",
+            "type": "richtext",
+            "label": "Message",
+            "group": "Content",
+            "required": true,
+            "inline": true,
+            "multiline": true,
+            "default": "<p>Highlight an important note, tip, or warning for your readers.</p>"
+        },
+        {
+            "id": "tone",
+            "type": "select",
+            "variant": "segment",
+            "label": "Tone",
+            "group": "Appearance",
+            "default": "info",
+            "options": [
+                { "label": "Info", "value": "info" },
+                { "label": "Tip", "value": "tip" },
+                { "label": "Warn", "value": "warning" },
+                { "label": "OK", "value": "success" }
+            ]
+        },
+        {
+            "id": "background_color",
+            "type": "palette_color",
+            "label": "Background color",
+            "group": "Appearance"
+        },
+        {
+            "id": "border_color",
+            "type": "palette_color",
+            "label": "Border color",
+            "group": "Appearance"
+        },
+        {
+            "id": "text_color",
+            "type": "palette_color",
+            "label": "Text color",
+            "group": "Appearance"
+        },
+        {
+            "id": "border_radius",
+            "type": "range",
+            "label": "Corner radius",
+            "group": "Appearance",
+            "min": 0,
+            "max": 32,
+            "step": 2,
+            "unit": "px",
+            "default": 10
+        },
+        { "$include": "fragments/block-spacing" }
+    ]
+}

@@ -1,0 +1,14 @@
+{%- doc -%}
+  @reads spacing
+{%- enddoc -%}
+{%- if spacing -%}
+  {%- assign u = spacing.unit | default: 'px' -%}
+  {%- if u != 'px' and u != 'rem' and u != 'em' and u != '%' -%}{%- assign u = 'px' -%}{%- endif -%}
+  {%- if spacing.padding -%}
+    padding-block: {{ spacing.padding.top | default: 0 }}{{ u }} {{ spacing.padding.bottom | default: 0 }}{{ u }};
+    padding-inline: {{ spacing.padding.left | default: 0 }}{{ u }} {{ spacing.padding.right | default: 0 }}{{ u }};
+  {%- endif -%}
+  {%- if spacing.margin -%}
+    margin-block: {{ spacing.margin.top | default: 0 }}{{ u }} {{ spacing.margin.bottom | default: 0 }}{{ u }};
+  {%- endif -%}
+{%- endif -%}

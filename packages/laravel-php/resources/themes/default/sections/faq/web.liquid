@@ -1,0 +1,11 @@
+{%- capture children -%}
+  {%- if section.settings.heading_text != blank -%}
+    <div style="text-align: {{ section.settings.heading_alignment | default: 'center' }}; width: 100%; margin-bottom: 1rem;">
+      <h2 class="yp-type-h2">{{ section.settings.heading_text | escape }}</h2>
+    </div>
+  {%- endif -%}
+  <div style="width: 100%; max-width: 760px;">
+    {%- blocks -%}
+  </div>
+{%- endcapture -%}
+{% render 'section-shell', section: section, theme: theme, children: children %}

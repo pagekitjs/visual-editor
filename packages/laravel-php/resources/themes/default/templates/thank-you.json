@@ -1,0 +1,19 @@
+{
+    "schema_version": "2.0",
+    "kind": "page",
+    "channel": "web",
+    "layout": "page",
+    "sections": {
+        "hero1": {
+            "type": "hero",
+            "settings": {
+                "headline": "You're in! Check your inbox",
+                "subheadline": "We just sent your receipt and instant access link.",
+                "cta_label": "Go to Member Portal",
+                "cta_url": "/member",
+                "align": "center"
+            }
+        }
+    },
+    "order": ["hero1"]
+}

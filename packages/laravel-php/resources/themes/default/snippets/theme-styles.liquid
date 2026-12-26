@@ -1,0 +1,44 @@
+{%- doc -%}
+  Emits derived theme CSS custom properties (color palette, fluid typography presets,
+  button/badge/input/drawer/popover tokens, card shadow, and @font-face rules).
+{%- enddoc -%}
+{%- assign s = theme.settings -%}
+{{ s.font_body | font_face }}
+{%- if s.font_subheading != s.font_body -%}{{ s.font_subheading | font_face }}{%- endif -%}
+{%- if s.font_heading != s.font_body and s.font_heading != s.font_subheading -%}{{ s.font_heading | font_face }}{%- endif -%}
+{%- if s.font_accent != s.font_body and s.font_accent != s.font_subheading and s.font_accent != s.font_heading -%}{{ s.font_accent | font_face }}{%- endif -%}
+:root {
+  {%- for entry in theme.palette_entries -%}
+    --yp-palette-{{ entry.key }}: {{ entry.hex }};
+    --yp-palette-{{ entry.key }}-rgb: {{ entry.rgb }};
+  {%- endfor -%}
+  {%- if theme.text_color -%}
+    --yp-text: {{ theme.text_color }};
+  {%- endif -%}
+  --yp-type-p-size: {{ s.type_p_size | default: 16 | font_size_fluid: 0.92 }};
+  --yp-type-p-lh: {{ s.type_p_line_height | default: '1.6' }};
+  --yp-type-h1-size: {{ s.type_h1_size | default: 56 | font_size_fluid: 0.65 }};
+  --yp-type-h1-lh: {{ s.type_h1_line_height | default: '1.1' }};
+  --yp-type-h1-ls: {{ s.type_h1_letter_spacing | default: '-0.02em' }};
+  --yp-type-h1-case: {{ s.type_h1_case | default: 'none' }};
+  --yp-type-h2-size: {{ s.type_h2_size | default: 40 | font_size_fluid: 0.7 }};
+  --yp-type-h2-lh: {{ s.type_h2_line_height | default: '1.15' }};
+  --yp-type-h2-ls: {{ s.type_h2_letter_spacing | default: '-0.015em' }};
+  --yp-type-h2-case: {{ s.type_h2_case | default: 'none' }};
+  --yp-type-h3-size: {{ s.type_h3_size | default: 28 | font_size_fluid: 0.78 }};
+  --yp-type-h3-lh: {{ s.type_h3_line_height | default: '1.2' }};
+  --yp-type-h4-size: {{ s.type_h4_size | default: 22 | font_size_fluid: 0.85 }};
+  --yp-type-h4-lh: {{ s.type_h4_line_height | default: '1.25' }};
+  --yp-type-h5-size: {{ s.type_h5_size | default: 18 | font_size_fluid: 0.9 }};
+  --yp-type-h5-lh: {{ s.type_h5_line_height | default: '1.3' }};
+  --yp-type-h6-size: {{ s.type_h6_size | default: 14 | font_size_fluid: 0.95 }};
+  --yp-type-h6-lh: {{ s.type_h6_line_height | default: '1.35' }};
+  --yp-type-h6-ls: {{ s.type_h6_letter_spacing | default: '0.06em' }};
+  --yp-type-h6-case: {{ s.type_h6_case | default: 'uppercase' }};
+  {%- case s.card_shadow -%}
+    {%- when 'subtle' -%}--yp-card-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    {%- when 'soft' -%}--yp-card-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    {%- when 'elevated' -%}--yp-card-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+    {%- else -%}--yp-card-shadow: none;
+  {%- endcase -%}
+}

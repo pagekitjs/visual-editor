@@ -1,0 +1,7 @@
+{%- capture header_class -%}yp-header{% if section.settings.sticky %} yp-header--sticky{% endif %}{% if section.settings.transparent %} yp-header--transparent{% endif %}{%- endcapture -%}
+{%- capture children -%}
+  <div class="yp-container yp-header__inner">
+    {%- blocks -%}
+  </div>
+{%- endcapture -%}
+{% render 'section-shell', section: section, theme: theme, children: children, tag: 'header', extra_class: header_class %}

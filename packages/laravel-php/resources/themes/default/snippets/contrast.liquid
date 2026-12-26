@@ -1,0 +1,28 @@
+{%- doc -%}
+  Server-side WCAG 4.5:1 contrast resolution for section backgrounds.
+  @reads section_background_color, section_background_image, section_text_over_media
+{%- enddoc -%}
+{%- if settings.section_background_image != blank -%}
+  {%- if settings.section_text_over_media == 'dark' -%}
+    --section-text: var(--yp-palette-darkest, #000000);
+  {%- else -%}
+    --section-text: var(--yp-palette-lightest, #ffffff);
+  {%- endif -%}
+{%- elsif settings.section_background_color != blank -%}
+  {%- assign bg = settings.section_background_color -%}
+  {%- if bg.alpha == nil or bg.alpha > 0 -%}
+    --section-bg: {{ bg }};
+    {%- assign page_ratio = theme.text_color | color_contrast: bg -%}
+    {%- if page_ratio >= 4.5 -%}
+      --section-text: var(--yp-text, #111827);
+    {%- else -%}
+      {%- assign light_ratio = theme.palette.lightest | color_contrast: bg -%}
+      {%- assign dark_ratio = theme.palette.darkest | color_contrast: bg -%}
+      {%- if light_ratio > dark_ratio -%}
+        --section-text: var(--yp-palette-lightest, #ffffff);
+      {%- else -%}
+        --section-text: var(--yp-palette-darkest, #000000);
+      {%- endif -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endif -%}

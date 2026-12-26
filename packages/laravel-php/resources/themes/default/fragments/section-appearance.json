@@ -1,0 +1,89 @@
+{
+    "settings": [
+        {
+            "id": "section_width",
+            "type": "select",
+            "variant": "segment",
+            "label": "Width",
+            "group": "Appearance",
+            "default": "page",
+            "options": [
+                { "label": "Page", "value": "page" },
+                { "label": "Wide", "value": "wide" },
+                { "label": "Full", "value": "full" }
+            ]
+        },
+        {
+            "id": "section_height",
+            "type": "select",
+            "label": "Minimum height",
+            "group": "Appearance",
+            "default": "auto",
+            "options": [
+                { "label": "Auto", "value": "auto" },
+                { "label": "Small", "value": "small" },
+                { "label": "Medium", "value": "medium" },
+                { "label": "Large", "value": "large" },
+                { "label": "Full screen", "value": "full-screen" }
+            ]
+        },
+        {
+            "id": "section_background_color",
+            "type": "palette_color",
+            "label": "Background color",
+            "group": "Appearance",
+            "default": { "palette": "background" }
+        },
+        {
+            "id": "section_background_image",
+            "type": "image",
+            "label": "Background image",
+            "group": "Appearance"
+        },
+        {
+            "id": "section_overlay_opacity",
+            "type": "range",
+            "label": "Overlay opacity",
+            "group": "Appearance",
+            "min": 0,
+            "max": 90,
+            "step": 5,
+            "unit": "%",
+            "default": 0
+        },
+        {
+            "id": "section_text_over_media",
+            "type": "select",
+            "variant": "segment",
+            "label": "Text over media",
+            "group": "Appearance",
+            "default": "light",
+            "options": [
+                { "label": "Light", "value": "light" },
+                { "label": "Dark", "value": "dark" }
+            ]
+        },
+        {
+            "id": "section_border_width",
+            "type": "range",
+            "label": "Border width",
+            "group": "Appearance",
+            "min": 0,
+            "max": 4,
+            "step": 1,
+            "unit": "px",
+            "default": 0
+        },
+        {
+            "id": "spacing",
+            "type": "spacing",
+            "label": "Spacing",
+            "group": "Spacing",
+            "default": {
+                "margin": { "top": 0, "right": 0, "bottom": 0, "left": 0 },
+                "padding": { "top": 64, "right": 24, "bottom": 64, "left": 24 },
+                "unit": "px"
+            }
+        }
+    ]
+}

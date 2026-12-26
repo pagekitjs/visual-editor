@@ -1,0 +1,65 @@
+{
+    "settings": [
+        {
+            "id": "layout_direction",
+            "type": "select",
+            "variant": "segment",
+            "label": "Direction",
+            "group": "Layout",
+            "default": "column",
+            "options": [
+                { "label": "Vertical", "value": "column" },
+                { "label": "Horizontal", "value": "row" }
+            ]
+        },
+        {
+            "id": "layout_align_x",
+            "type": "select",
+            "variant": "segment",
+            "label": "Horizontal alignment",
+            "group": "Layout",
+            "default": "center",
+            "options": [
+                { "label": "Start", "value": "flex-start" },
+                { "label": "Center", "value": "center" },
+                { "label": "End", "value": "flex-end" }
+            ]
+        },
+        {
+            "id": "layout_align_y",
+            "type": "select",
+            "variant": "segment",
+            "label": "Vertical alignment",
+            "group": "Layout",
+            "default": "center",
+            "options": [
+                { "label": "Top", "value": "flex-start" },
+                { "label": "Center", "value": "center" },
+                { "label": "Bottom", "value": "flex-end" }
+            ]
+        },
+        {
+            "id": "layout_gap",
+            "type": "range",
+            "label": "Gap",
+            "group": "Layout",
+            "min": 0,
+            "max": 64,
+            "step": 4,
+            "unit": "px",
+            "default": 20
+        },
+        {
+            "id": "layout_vertical_on_mobile",
+            "type": "checkbox",
+            "label": "Stack vertically on mobile",
+            "group": "Layout",
+            "default": true,
+            "visible_if": {
+                "field": "layout_direction",
+                "operator": "equals",
+                "value": "row"
+            }
+        }
+    ]
+}

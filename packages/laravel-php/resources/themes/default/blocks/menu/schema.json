@@ -1,0 +1,61 @@
+{
+    "type": "menu",
+    "name": "Menu",
+    "category": "Navigation",
+    "settings": [
+        {
+            "id": "menu",
+            "type": "link_list",
+            "label": "Menu",
+            "group": "Content",
+            "default": "main-menu"
+        },
+        {
+            "id": "heading",
+            "type": "text",
+            "label": "Column heading (optional)",
+            "group": "Content",
+            "inline": true,
+            "default": ""
+        },
+        {
+            "id": "layout",
+            "type": "select",
+            "variant": "segment",
+            "label": "Layout",
+            "group": "Layout",
+            "default": "inline",
+            "options": [
+                { "label": "Inline", "value": "inline" },
+                { "label": "Stacked", "value": "stacked" },
+                { "label": "Drawer", "value": "drawer" }
+            ]
+        },
+        {
+            "id": "alignment",
+            "type": "text_alignment",
+            "variant": "text",
+            "label": "Alignment",
+            "group": "Layout",
+            "default": "left"
+        },
+        {
+            "id": "gap",
+            "type": "range",
+            "label": "Item gap",
+            "group": "Layout",
+            "min": 4,
+            "max": 48,
+            "step": 2,
+            "unit": "px",
+            "default": 20
+        },
+        {
+            "id": "text_color",
+            "type": "palette_color",
+            "label": "Text color",
+            "group": "Appearance"
+        },
+        { "$include": "fragments/block-spacing" }
+    ]
+}

@@ -1,0 +1,9 @@
+{%- doc -%}
+  @reads section_height
+{%- enddoc -%}
+{%- case settings.section_height -%}
+  {%- when 'small' -%}--section-min-height: 360px;
+  {%- when 'medium' -%}--section-min-height: 520px;
+  {%- when 'large' -%}--section-min-height: 680px;
+  {%- when 'full-screen' -%}--section-min-height: 100svh;
+{%- endcase -%}

@@ -1,0 +1,123 @@
+{
+    "type": "image",
+    "name": "Image",
+    "category": "Media",
+    "settings": [
+        {
+            "id": "image",
+            "type": "image",
+            "label": "Image",
+            "group": "Content"
+        },
+        {
+            "id": "alt",
+            "type": "text",
+            "label": "Alt text",
+            "group": "Content",
+            "default": "",
+            "max_length": 160
+        },
+        {
+            "id": "caption",
+            "type": "text",
+            "label": "Caption (optional)",
+            "group": "Content",
+            "inline": true,
+            "default": ""
+        },
+        {
+            "id": "link_url",
+            "type": "url",
+            "label": "Link (optional)",
+            "group": "Content",
+            "default": ""
+        },
+        {
+            "id": "aspect_ratio",
+            "type": "select",
+            "label": "Aspect ratio",
+            "group": "Layout",
+            "default": "auto",
+            "options": [
+                { "label": "Original", "value": "auto" },
+                { "label": "16:9", "value": "16 / 9" },
+                { "label": "4:3", "value": "4 / 3" },
+                { "label": "1:1 (Square)", "value": "1 / 1" },
+                { "label": "3:4 (Portrait)", "value": "3 / 4" }
+            ]
+        },
+        {
+            "id": "object_fit",
+            "type": "select",
+            "variant": "segment",
+            "label": "Fit",
+            "group": "Layout",
+            "default": "cover",
+            "options": [
+                { "label": "Cover", "value": "cover" },
+                { "label": "Contain", "value": "contain" }
+            ]
+        },
+        {
+            "id": "max_width",
+            "type": "range",
+            "label": "Max width",
+            "group": "Layout",
+            "min": 120,
+            "max": 1200,
+            "step": 20,
+            "unit": "px",
+            "default": 720
+        },
+        {
+            "id": "alignment",
+            "type": "text_alignment",
+            "variant": "text",
+            "label": "Alignment",
+            "group": "Layout",
+            "default": "center"
+        },
+        {
+            "id": "border_radius",
+            "type": "range",
+            "label": "Corner radius",
+            "group": "Appearance",
+            "min": 0,
+            "max": 48,
+            "step": 2,
+            "unit": "px",
+            "default": 12
+        },
+        {
+            "id": "border_width",
+            "type": "range",
+            "label": "Border width",
+            "group": "Appearance",
+            "min": 0,
+            "max": 8,
+            "step": 1,
+            "unit": "px",
+            "default": 0
+        },
+        {
+            "id": "border_color",
+            "type": "palette_color",
+            "label": "Border color",
+            "group": "Appearance"
+        },
+        {
+            "id": "shadow",
+            "type": "select",
+            "label": "Shadow",
+            "group": "Appearance",
+            "default": "none",
+            "options": [
+                { "label": "None", "value": "none" },
+                { "label": "Small", "value": "sm" },
+                { "label": "Medium", "value": "md" },
+                { "label": "Large", "value": "lg" }
+            ]
+        },
+        { "$include": "fragments/block-spacing" }
+    ]
+}

@@ -1,0 +1,13 @@
+<section class="yp-section yp-testimonials" {{ section.editor_attributes }} {% if section.inline_style != blank %}style="{{ section.inline_style }}"{% endif %}>
+  <div class="yp-container">
+    {% if section.settings.heading != blank %}<h2>{{ section.settings.heading }}</h2>{% endif %}
+    <div class="yp-testimonials__grid">
+      {% for block in section.blocks %}
+        <blockquote class="yp-testimonial__card" {{ block.editor_attributes }}>
+          <p>&ldquo;{{ block.settings.quote }}&rdquo;</p>
+          <footer><strong>{{ block.settings.author_name }}</strong>{% if block.settings.author_title != blank %} &middot; {{ block.settings.author_title }}{% endif %}</footer>
+        </blockquote>
+      {% endfor %}
+    </div>
+  </div>
+</section>

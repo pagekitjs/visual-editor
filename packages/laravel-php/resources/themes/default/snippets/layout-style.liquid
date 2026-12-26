@@ -1,0 +1,7 @@
+{%- doc -%}
+  @reads layout_direction, layout_align_x, layout_align_y, layout_gap
+{%- enddoc -%}
+{%- if settings.layout_direction != blank -%}--layout-direction: {{ settings.layout_direction }};{%- endif -%}
+{%- if settings.layout_align_x != blank -%}--layout-align-x: {{ settings.layout_align_x }};{%- endif -%}
+{%- if settings.layout_align_y != blank -%}--layout-align-y: {{ settings.layout_align_y }};{%- endif -%}
+{%- if settings.layout_gap != blank -%}--layout-gap: {{ settings.layout_gap }}px;{%- endif -%}

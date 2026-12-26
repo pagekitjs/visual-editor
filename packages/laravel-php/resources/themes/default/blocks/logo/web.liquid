@@ -1,0 +1,9 @@
+<a class="yp-logo" href="/" style="text-decoration:none; font-weight:700; font-size:1.125rem;" {{ block.editor_attributes }}>
+  {%- if block.settings.use_inverse and theme.settings.logo_inverse != blank -%}
+    <img src="{{ theme.settings.logo_inverse }}" alt="{{ workspace.name | escape }}">
+  {%- elsif theme.settings.logo != blank -%}
+    <img src="{{ theme.settings.logo }}" alt="{{ workspace.name | escape }}">
+  {%- else -%}
+    <span>{{ workspace.name | escape }}</span>
+  {%- endif -%}
+</a>

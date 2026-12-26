@@ -1,0 +1,57 @@
+{
+    "type": "divider",
+    "name": "Divider",
+    "category": "Layout",
+    "settings": [
+        {
+            "id": "style",
+            "type": "select",
+            "variant": "segment",
+            "label": "Line style",
+            "group": "Appearance",
+            "default": "solid",
+            "options": [
+                { "label": "Solid", "value": "solid" },
+                { "label": "Dashed", "value": "dashed" },
+                { "label": "Dotted", "value": "dotted" }
+            ]
+        },
+        {
+            "id": "thickness",
+            "type": "range",
+            "label": "Thickness",
+            "group": "Appearance",
+            "min": 1,
+            "max": 8,
+            "step": 1,
+            "unit": "px",
+            "default": 1
+        },
+        {
+            "id": "width",
+            "type": "range",
+            "label": "Width",
+            "group": "Layout",
+            "min": 10,
+            "max": 100,
+            "step": 5,
+            "unit": "%",
+            "default": 100
+        },
+        {
+            "id": "color",
+            "type": "palette_color",
+            "label": "Color",
+            "group": "Appearance"
+        },
+        {
+            "id": "alignment",
+            "type": "text_alignment",
+            "variant": "text",
+            "label": "Alignment",
+            "group": "Layout",
+            "default": "center"
+        },
+        { "$include": "fragments/block-spacing" }
+    ]
+}
