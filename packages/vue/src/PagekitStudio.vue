@@ -110,11 +110,18 @@ defineExpose({
     flushPending: session.flushPending,
 });
 </script>
+<style lang="css" scoped>
+.component-wrapper {
+    background-color: var(--studio-bg-primary);
+    height: 100dvh;
+    width: 100dvw;
+    overflow: hidden;
+    position: relative;
+}
+</style>
 
 <template>
-    <div
-        class="relative h-screen w-screen overflow-hidden bg-white dark:bg-neutral-950"
-    >
+    <div class="component-wrapper">
         <div ref="mountEl" class="h-full w-full" />
         <PreviewProgressBar :active="session.isPreviewRendering.value" />
     </div>

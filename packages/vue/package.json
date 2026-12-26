@@ -33,7 +33,8 @@
             "source": "./src/preview-runtime.ts",
             "import": "./dist/preview-runtime.js"
         },
-        "./preview-runtime.iife.js": "./dist/preview-runtime.iife.js"
+        "./preview-runtime.iife.js": "./dist/preview-runtime.iife.js",
+        "./style.css": "./dist/vue.css"
     },
     "publishConfig": {
         "access": "public"

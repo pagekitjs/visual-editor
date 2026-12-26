@@ -66,9 +66,13 @@ const acceptByKind = computed(() => ({
 const acceptAttribute = computed(
     () => acceptByKind.value[activeFilter.value] ?? acceptByKind.value.all,
 );
-const masonryColumnsClass = computed(
-    () => mediaOptions.masonryColumnsClass ?? DEFAULT_MASONRY_COLUMNS_CLASS,
-);
+const customMasonryClass = computed(() => {
+    const custom = mediaOptions.masonryColumnsClass?.trim();
+
+    return custom && custom !== DEFAULT_MASONRY_COLUMNS_CLASS
+        ? custom
+        : undefined;
+});
 const enableCrop = computed(() => mediaOptions.enableCrop !== false);
 const enableUrlInput = computed(() => mediaOptions.enableUrlInput !== false);
 const enableRefresh = computed(() => mediaOptions.enableRefresh !== false);
@@ -560,14 +564,7 @@ function handleDone(): void {
 </script>
 
 <template>
-    <div
-        class="relative flex flex-col overflow-hidden"
-        style="
-            height: min(76vh, 720px);
-            max-height: calc(100vh - 120px);
-            background: var(--editor-ui-color-surface);
-        "
-    >
+    <div class="ps-picker">
         <!-- Edit view -->
         <MediaEditView
             v-if="editingItem"
@@ -591,12 +588,9 @@ function handleDone(): void {
         <!-- Library view -->
         <template v-else>
             <!-- Sticky header -->
-            <div
-                class="flex shrink-0 flex-col gap-2.5 border-b px-5 py-3"
-                style="border-color: var(--editor-ui-color-border)"
-            >
-                <div class="flex items-center gap-2">
-                    <div class="relative min-w-0 flex-1">
+            <div class="ps-picker-header">
+                <div class="ps-picker-toolbar">
+                    <div class="ps-picker-search">
                         <svg
                             xmlns="http://www.w3.org/2000/svg"
                             viewBox="0 0 24 24"
@@ -605,14 +599,7 @@ function handleDone(): void {
                             stroke-width="2"
                             stroke-linecap="round"
                             stroke-linejoin="round"
-                            class="pointer-events-none h-4 w-4"
-                            style="
-                                position: absolute;
-                                left: 12px;
-                                top: 50%;
-                                transform: translateY(-50%);
-                                color: var(--editor-ui-color-text-secondary);
-                            "
+                            class="ps-picker-search-icon"
                         >
                             <circle cx="11" cy="11" r="8" />
                             <path d="m21 21-4.3-4.3" />
@@ -622,7 +609,7 @@ function handleDone(): void {
                             type="text"
                             placeholder="Search files or alt text"
                             :class="INPUT_CLASS"
-                            style="padding-left: 36px; border-radius: 9999px"
+                            class="ps-picker-search-input"
                         />
                     </div>
 
@@ -639,7 +626,7 @@ function handleDone(): void {
                         size="sm"
                         title="Add from URL"
                         aria-label="Add from URL"
-                        class="shrink-0"
+                        class="ps-picker-shrink"
                         @click="toggleUrlInput"
                     >
                         <svg
@@ -650,7 +637,7 @@ function handleDone(): void {
                             stroke-width="2"
                             stroke-linecap="round"
                             stroke-linejoin="round"
-                            class="h-4 w-4"
+                            class="ps-picker-icon"
                         >
                             <path
                                 d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"
@@ -668,7 +655,7 @@ function handleDone(): void {
                         :disabled="loadingList"
                         title="Refresh library"
                         aria-label="Refresh library"
-                        class="shrink-0"
+                        class="ps-picker-shrink"
                         @click="refreshLibrary"
                     >
                         <svg
@@ -679,8 +666,8 @@ function handleDone(): void {
                             stroke-width="2"
                             stroke-linecap="round"
                             stroke-linejoin="round"
-                            class="h-4 w-4"
-                            :class="{ 'animate-spin': loadingList }"
+                            class="ps-picker-icon"
+                            :class="{ 'ps-picker-spin': loadingList }"
                         >
                             <path
                                 d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"
@@ -694,10 +681,10 @@ function handleDone(): void {
                         :variant="showUploadZone ? 'primary' : 'secondary'"
                         size="sm"
                         :disabled="uploading"
-                        class="shrink-0"
+                        class="ps-picker-shrink"
                         @click="toggleUploadZone"
                     >
-                        <span class="inline-flex items-center gap-1.5">
+                        <span class="ps-picker-upload-label">
                             <svg
                                 xmlns="http://www.w3.org/2000/svg"
                                 viewBox="0 0 24 24"
@@ -706,7 +693,7 @@ function handleDone(): void {
                                 stroke-width="2"
                                 stroke-linecap="round"
                                 stroke-linejoin="round"
-                                class="h-3.5 w-3.5"
+                                class="ps-picker-icon-sm"
                             >
                                 <path
                                     d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
@@ -732,15 +719,8 @@ function handleDone(): void {
                     @drop-files="enqueueFiles"
                 />
 
-                <div
-                    v-if="showUrlInput"
-                    class="flex items-end gap-2 rounded-lg border p-3"
-                    style="
-                        border-color: var(--editor-ui-color-border);
-                        background: var(--editor-ui-color-surface-muted);
-                    "
-                >
-                    <div class="flex-1 space-y-1">
+                <div v-if="showUrlInput" class="ps-picker-url-box">
+                    <div class="ps-picker-url-field">
                         <label :class="LABEL_CLASS">External media URL</label>
                         <input
                             v-model="customUrlInput"
@@ -755,13 +735,7 @@ function handleDone(): void {
                     </Button>
                 </div>
 
-                <p
-                    v-if="uploadError"
-                    style="
-                        font-size: 12px;
-                        color: var(--editor-ui-color-critical);
-                    "
-                >
+                <p v-if="uploadError" class="ps-picker-error">
                     {{ uploadError }}
                 </p>
 
@@ -771,20 +745,20 @@ function handleDone(): void {
                     multiple
                     :accept="acceptAttribute"
                     :disabled="uploading"
-                    class="hidden"
+                    class="ps-picker-hidden"
                     @change="handleFileChange"
                 />
             </div>
 
             <!-- Scrollable masonry grid ONLY -->
             <div
-                class="Editor-UI-scrollbar-thin min-h-0 flex-1 overflow-y-auto px-5 py-4"
+                class="Editor-UI-scrollbar-thin ps-picker-body"
                 @dragover.prevent
                 @drop="handleGridDrop"
             >
                 <div
                     v-if="filteredMedia.length > 0 || uploadQueue.length > 0"
-                    :class="masonryColumnsClass"
+                    :class="[DEFAULT_MASONRY_COLUMNS_CLASS, customMasonryClass]"
                 >
                     <MediaUploadCard
                         v-for="upload in uploadQueue"
@@ -817,20 +791,8 @@ function handleDone(): void {
                     />
                 </div>
 
-                <div
-                    v-else
-                    class="flex h-full min-h-[240px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-6 py-12 text-center"
-                    style="
-                        border-color: var(--editor-ui-color-border-strong);
-                        background: var(--editor-ui-color-surface-muted);
-                    "
-                >
-                    <p
-                        style="
-                            font-size: 13px;
-                            color: var(--editor-ui-color-text-secondary);
-                        "
-                    >
+                <div v-else class="ps-picker-empty">
+                    <p class="ps-picker-empty-text">
                         No matching media files found. Drag and drop files here
                         to upload.
                     </p>
@@ -847,22 +809,15 @@ function handleDone(): void {
             </div>
 
             <!-- Sticky footer -->
-            <div
-                class="flex shrink-0 items-center justify-between gap-3 border-t px-5 py-3"
-                style="
-                    border-color: var(--editor-ui-color-border);
-                    background: var(--editor-ui-color-surface);
-                "
-            >
-                <div class="flex min-w-0 items-center gap-2">
+            <div class="ps-picker-footer">
+                <div class="ps-picker-footer-left">
                     <span
                         v-if="selectedItem"
-                        class="truncate text-xs"
-                        style="color: var(--editor-ui-color-text-secondary)"
+                        class="ps-picker-selected"
                         :title="selectedItem.label"
                     >
                         Selected:
-                        <strong style="color: var(--editor-ui-color-text)">
+                        <strong class="ps-picker-selected-name">
                             {{ selectedItem.label }}
                         </strong>
                     </span>
@@ -876,7 +831,7 @@ function handleDone(): void {
                     </Button>
                 </div>
 
-                <div class="flex shrink-0 items-center gap-2">
+                <div class="ps-picker-footer-actions">
                     <Button variant="secondary" size="sm" @click="handleCancel">
                         Cancel
                     </Button>
@@ -905,3 +860,206 @@ function handleDone(): void {
         />
     </div>
 </template>
+
+<style scoped>
+.ps-picker {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    height: min(76vh, 720px);
+    max-height: calc(100vh - 120px);
+    background: var(--editor-ui-color-surface);
+}
+
+.ps-picker-header {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    gap: 0.625rem;
+    border-bottom: 1px solid var(--editor-ui-color-border);
+    padding: 0.75rem 1.25rem;
+}
+
+.ps-picker-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.ps-picker-search {
+    position: relative;
+    min-width: 0;
+    flex: 1;
+}
+
+.ps-picker-search-icon {
+    pointer-events: none;
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1rem;
+    height: 1rem;
+    color: var(--editor-ui-color-text-secondary);
+}
+
+.ps-picker-search-input {
+    padding-left: 36px;
+    border-radius: 9999px;
+}
+
+.ps-picker-shrink {
+    flex-shrink: 0;
+}
+
+.ps-picker-icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+.ps-picker-icon-sm {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+.ps-picker-upload-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+@keyframes ps-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.ps-picker-spin {
+    animation: ps-spin 1s linear infinite;
+}
+
+.ps-picker-url-box {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--editor-ui-color-border);
+    background: var(--editor-ui-color-surface-muted);
+    padding: 0.75rem;
+}
+
+.ps-picker-url-field {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.ps-picker-error {
+    margin: 0;
+    font-size: 12px;
+    color: var(--editor-ui-color-critical);
+}
+
+.ps-picker-hidden {
+    display: none;
+}
+
+.ps-picker-body {
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem 1.25rem;
+}
+
+.ps-picker-empty {
+    display: flex;
+    height: 100%;
+    min-height: 240px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    border-radius: 0.75rem;
+    border: 1px dashed var(--editor-ui-color-border-strong);
+    background: var(--editor-ui-color-surface-muted);
+    padding: 3rem 1.5rem;
+    text-align: center;
+}
+
+.ps-picker-empty-text {
+    margin: 0;
+    font-size: 13px;
+    color: var(--editor-ui-color-text-secondary);
+}
+
+.ps-picker-footer {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border-top: 1px solid var(--editor-ui-color-border);
+    background: var(--editor-ui-color-surface);
+    padding: 0.75rem 1.25rem;
+}
+
+.ps-picker-footer-left {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.ps-picker-selected {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.75rem;
+    color: var(--editor-ui-color-text-secondary);
+}
+
+.ps-picker-selected-name {
+    color: var(--editor-ui-color-text);
+}
+
+.ps-picker-footer-actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.5rem;
+}
+</style>
+
+<style>
+/*
+ * Low-specificity base rule so default masonry columns always apply even when
+ * a host app passes uncompiled Tailwind utility classes via
+ * `media.masonryColumnsClass`, while still letting real custom classes override.
+ */
+:where(.ps-media-masonry) {
+    display: block;
+    width: 100%;
+    column-count: 2;
+    column-gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+    :where(.ps-media-masonry) {
+        column-count: 3;
+    }
+}
+
+@media (min-width: 768px) {
+    :where(.ps-media-masonry) {
+        column-count: 4;
+    }
+}
+
+@media (min-width: 1024px) {
+    :where(.ps-media-masonry) {
+        column-count: 5;
+    }
+}
+</style>

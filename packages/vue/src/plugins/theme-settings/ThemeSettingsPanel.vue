@@ -73,12 +73,16 @@ function resolveGroupFields(group: ThemeSettingsGroup): ResolvedField[] {
 </script>
 
 <template>
-    <div class="divide-y">
-        <div v-if="presets.length > 0" class="space-y-1.5 p-3">
-            <label class="Editor-UI-header__title" style="font-weight: 600">
-                Theme Preset
-            </label>
-            <div class="grid grid-cols-2 gap-1.5">
+    <div class="ps-theme-settings">
+        <div v-if="presets.length > 0" class="ps-theme-presets">
+            <div class="Editor-UI-panel__header ps-theme-presets-header">
+                <div class="__pagekit ps-theme-presets-title-wrap">
+                    <label class="Editor-UI-header__title ps-theme-presets-title">
+                        Theme Preset
+                    </label>
+                </div>
+            </div>
+            <div class="ps-theme-presets-grid">
                 <Button
                     v-for="preset in presets"
                     :key="preset.id"
@@ -94,42 +98,27 @@ function resolveGroupFields(group: ThemeSettingsGroup): ResolvedField[] {
         <div
             v-for="(group, idx) in groups"
             :key="groupKey(group, idx)"
-            class="Editor-UI-accordion__item"
-            style="border-color: var(--editor-ui-color-border)"
+            class="Editor-UI-accordion__item ps-theme-group"
         >
             <button
                 type="button"
-                class="Editor-UI-accordion__trigger"
-                :style="{
-                    display: 'flex',
-                    width: '100%',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '10px 14px',
-                    fontSize: '13px',
-                    fontWeight: '600',
-                    color: 'var(--editor-ui-color-text)',
-                    background: openGroups.has(groupKey(group, idx))
-                        ? 'var(--editor-ui-color-surface-muted)'
-                        : 'transparent',
-                    cursor: 'pointer',
+                class="Editor-UI-accordion__trigger ps-theme-group-trigger"
+                :class="{
+                    'ps-theme-group-trigger--open': openGroups.has(
+                        groupKey(group, idx),
+                    ),
                 }"
                 @click="toggleGroup(groupKey(group, idx))"
             >
                 <span>{{ group.name }}</span>
-                <span
-                    style="
-                        font-size: 11px;
-                        color: var(--editor-ui-color-text-secondary);
-                    "
-                >
+                <span class="ps-theme-group-chevron">
                     {{ openGroups.has(groupKey(group, idx)) ? '▴' : '▾' }}
                 </span>
             </button>
 
             <div
                 v-if="openGroups.has(groupKey(group, idx))"
-                class="space-y-3 px-3.5 py-3"
+                class="ps-theme-group-body"
             >
                 <component
                     :is="entry.component"
@@ -145,14 +134,7 @@ function resolveGroupFields(group: ThemeSettingsGroup): ResolvedField[] {
                     "
                 />
 
-                <div
-                    style="
-                        padding-top: 6px;
-                        border-top: 1px solid var(--editor-ui-color-border);
-                        display: flex;
-                        justify-content: flex-end;
-                    "
-                >
+                <div class="ps-theme-group-footer">
                     <Button
                         variant="plain"
                         size="sm"
@@ -165,3 +147,78 @@ function resolveGroupFields(group: ThemeSettingsGroup): ResolvedField[] {
         </div>
     </div>
 </template>
+
+<style scoped>
+.ps-theme-settings > :not(:first-child) {
+    border-top: 1px solid var(--editor-ui-color-border);
+}
+
+.ps-theme-presets {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding: 0.75rem;
+}
+
+.ps-theme-presets-header {
+    flex: none;
+}
+
+.ps-theme-presets-title-wrap {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.ps-theme-presets-title {
+    font-weight: 600;
+}
+
+.ps-theme-presets-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.375rem;
+}
+
+.ps-theme-group {
+    border-color: var(--editor-ui-color-border);
+}
+
+.ps-theme-group-trigger {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--editor-ui-color-text);
+    background: transparent;
+    cursor: pointer;
+}
+
+.ps-theme-group-trigger--open {
+    background: var(--editor-ui-color-surface-muted);
+}
+
+.ps-theme-group-chevron {
+    font-size: 11px;
+    color: var(--editor-ui-color-text-secondary);
+}
+
+.ps-theme-group-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.75rem 0.875rem;
+}
+
+.ps-theme-group-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 6px;
+    border-top: 1px solid var(--editor-ui-color-border);
+}
+</style>

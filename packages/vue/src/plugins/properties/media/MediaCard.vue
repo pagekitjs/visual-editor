@@ -32,19 +32,13 @@ const meta = computed(() =>
 </script>
 
 <template>
-    <div class="group mb-3 flex break-inside-avoid flex-col gap-1.5 text-left">
-        <div class="relative w-full">
+    <div class="ps-card">
+        <div class="ps-card-frame">
             <div
                 role="button"
                 tabindex="0"
-                class="relative block w-full overflow-hidden rounded-xl text-left transition-shadow"
-                :style="{
-                    border: selected
-                        ? '2px solid var(--editor-ui-color-selected)'
-                        : '1px solid var(--editor-ui-color-border)',
-                    background: 'var(--editor-ui-color-surface-muted)',
-                    cursor: 'pointer',
-                }"
+                class="ps-card-surface"
+                :class="{ 'ps-card-surface--selected': selected }"
                 @click="emit('select', item.url)"
                 @dblclick="emit('confirmSelect', item.url)"
                 @keydown.enter.prevent="emit('select', item.url)"
@@ -55,20 +49,20 @@ const meta = computed(() =>
                     v-if="item.type === 'image'"
                     :src="item.url"
                     :alt="item.alt_text || item.label"
-                    class="block h-auto w-full object-cover"
+                    class="ps-card-img"
                     loading="lazy"
                 />
 
                 <!-- Video with native player + expand button -->
                 <div
                     v-else-if="item.type === 'video'"
-                    class="relative w-full bg-black"
+                    class="ps-card-video-wrap"
                 >
                     <video
                         :src="item.url"
                         controls
                         preload="metadata"
-                        class="block h-auto w-full"
+                        class="ps-card-video"
                         @click.stop
                         @dblclick.stop
                     />
@@ -76,13 +70,8 @@ const meta = computed(() =>
                         type="button"
                         title="Expand video"
                         aria-label="Expand video"
-                        class="absolute top-2 inline-flex h-7 w-7 items-center justify-center rounded-md opacity-0 shadow-sm transition-opacity group-hover:opacity-100 focus:opacity-100"
-                        :style="{
-                            background: 'rgba(15, 23, 42, 0.78)',
-                            color: '#fff',
-                            cursor: 'pointer',
-                            right: selected ? '34px' : '8px',
-                        }"
+                        class="ps-card-hover-btn ps-card-expand-btn"
+                        :style="{ right: selected ? '34px' : '8px' }"
                         @click.stop="emit('expandVideo', item)"
                         @dblclick.stop
                     >
@@ -94,7 +83,7 @@ const meta = computed(() =>
                             stroke-width="2"
                             stroke-linecap="round"
                             stroke-linejoin="round"
-                            class="h-3.5 w-3.5"
+                            class="ps-icon-sm"
                         >
                             <polyline points="15 3 21 3 21 9" />
                             <polyline points="9 21 3 21 3 15" />
@@ -107,16 +96,10 @@ const meta = computed(() =>
                 <!-- Audio with native player -->
                 <div
                     v-else-if="item.type === 'audio'"
-                    class="flex w-full flex-col gap-2.5 p-3"
+                    class="ps-card-audio"
                 >
-                    <div class="flex items-center gap-2.5">
-                        <span
-                            class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-transform duration-150 group-hover:scale-105"
-                            style="
-                                background: rgba(124, 58, 237, 0.12);
-                                color: #7c3aed;
-                            "
-                        >
+                    <div class="ps-card-audio-head">
+                        <span class="ps-card-audio-icon">
                             <svg
                                 xmlns="http://www.w3.org/2000/svg"
                                 viewBox="0 0 24 24"
@@ -125,28 +108,20 @@ const meta = computed(() =>
                                 stroke-width="2"
                                 stroke-linecap="round"
                                 stroke-linejoin="round"
-                                class="h-4.5 w-4.5"
+                                class="ps-icon-md"
                             >
                                 <path d="M9 18V5l12-2v13" />
                                 <circle cx="6" cy="18" r="3" />
                                 <circle cx="18" cy="16" r="3" />
                             </svg>
                         </span>
-                        <div class="min-w-0 flex-1">
-                            <div
-                                class="text-[11px] font-semibold uppercase"
-                                style="color: #7c3aed"
-                            >
+                        <div class="ps-card-audio-meta">
+                            <div class="ps-card-audio-ext">
                                 {{ fileExtension(item.label || item.url) }}
                             </div>
                             <div
                                 v-if="item.size_bytes"
-                                class="text-[10px]"
-                                style="
-                                    color: var(
-                                        --editor-ui-color-text-secondary
-                                    );
-                                "
+                                class="ps-card-size"
                             >
                                 {{ formatBytes(item.size_bytes) }}
                             </div>
@@ -156,19 +131,16 @@ const meta = computed(() =>
                         :src="item.url"
                         controls
                         preload="metadata"
-                        class="h-8 w-full"
+                        class="ps-card-audio-player"
                         @click.stop
                         @dblclick.stop
                     />
                 </div>
 
                 <!-- Interactive generic file card -->
-                <div
-                    v-else
-                    class="flex aspect-4/3 w-full flex-col items-center justify-center gap-2 p-4"
-                >
+                <div v-else class="ps-card-file">
                     <div
-                        class="flex h-12 w-12 items-center justify-center rounded-xl transition-transform duration-150 group-hover:scale-110 group-hover:-translate-y-0.5"
+                        class="ps-card-file-icon"
                         :style="{ background: meta.bg, color: meta.color }"
                     >
                         <svg
@@ -180,7 +152,7 @@ const meta = computed(() =>
                             stroke-width="1.8"
                             stroke-linecap="round"
                             stroke-linejoin="round"
-                            class="h-6 w-6"
+                            class="ps-icon-lg"
                         >
                             <rect width="20" height="5" x="2" y="3" rx="1" />
                             <path
@@ -197,7 +169,7 @@ const meta = computed(() =>
                             stroke-width="1.8"
                             stroke-linecap="round"
                             stroke-linejoin="round"
-                            class="h-6 w-6"
+                            class="ps-icon-lg"
                         >
                             <path
                                 d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"
@@ -217,7 +189,7 @@ const meta = computed(() =>
                             stroke-width="1.8"
                             stroke-linecap="round"
                             stroke-linejoin="round"
-                            class="h-6 w-6"
+                            class="ps-icon-lg"
                         >
                             <path
                                 d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"
@@ -228,18 +200,14 @@ const meta = computed(() =>
                             <path d="M16 17H8" />
                         </svg>
                     </div>
-                    <div class="flex items-center gap-1.5">
+                    <div class="ps-card-file-meta">
                         <span
-                            class="rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wide"
+                            class="ps-card-file-badge"
                             :style="{ background: meta.bg, color: meta.color }"
                         >
                             {{ meta.label }}
                         </span>
-                        <span
-                            v-if="item.size_bytes"
-                            class="text-[10px]"
-                            style="color: var(--editor-ui-color-text-secondary)"
-                        >
+                        <span v-if="item.size_bytes" class="ps-card-size">
                             {{ formatBytes(item.size_bytes) }}
                         </span>
                     </div>
@@ -247,7 +215,7 @@ const meta = computed(() =>
                         :href="item.url"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="mt-0.5 inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100"
+                        class="ps-card-file-open"
                         :style="{ color: meta.color, background: meta.bg }"
                         @click.stop
                         @dblclick.stop
@@ -261,7 +229,7 @@ const meta = computed(() =>
                             stroke-width="2"
                             stroke-linecap="round"
                             stroke-linejoin="round"
-                            class="h-3 w-3"
+                            class="ps-icon-xs"
                         >
                             <path d="M15 3h6v6" />
                             <path d="M10 14 21 3" />
@@ -273,26 +241,7 @@ const meta = computed(() =>
                 </div>
 
                 <!-- Selected checkmark -->
-                <span
-                    v-if="selected"
-                    style="
-                        position: absolute;
-                        top: 8px;
-                        right: 8px;
-                        width: 20px;
-                        height: 20px;
-                        border-radius: 9999px;
-                        background: var(--editor-ui-color-selected);
-                        color: #fff;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                        font-size: 11px;
-                        font-weight: 700;
-                    "
-                >
-                    ✓
-                </span>
+                <span v-if="selected" class="ps-card-check">✓</span>
             </div>
 
             <!-- Hover quick Edit button -->
@@ -300,55 +249,31 @@ const meta = computed(() =>
                 type="button"
                 title="Edit, crop, rename or add alt text"
                 aria-label="Edit media"
-                class="absolute top-2 left-2 rounded-md px-2 py-1 text-[11px] font-medium opacity-0 shadow-sm transition-opacity group-hover:opacity-100 focus:opacity-100"
-                style="
-                    background: rgba(15, 23, 42, 0.78);
-                    color: #fff;
-                    cursor: pointer;
-                "
+                class="ps-card-hover-btn ps-card-edit-btn"
                 @click.stop="emit('edit', item)"
             >
                 Edit
             </button>
         </div>
 
-        <div class="flex items-center justify-between gap-1 px-0.5">
-            <span
-                class="truncate"
-                style="
-                    font-size: 12px;
-                    color: var(--editor-ui-color-text-secondary);
-                "
-                :title="item.label"
-            >
+        <div class="ps-card-footer">
+            <span class="ps-card-label" :title="item.label">
                 {{ item.label }}
             </span>
 
             <template v-if="canDelete">
-                <div
-                    v-if="confirmingDelete"
-                    class="flex shrink-0 items-center gap-1"
-                >
+                <div v-if="confirmingDelete" class="ps-card-confirm">
                     <button
                         type="button"
                         :disabled="deleting"
-                        style="
-                            font-size: 11px;
-                            font-weight: 600;
-                            color: var(--editor-ui-color-critical);
-                            cursor: pointer;
-                        "
+                        class="ps-card-confirm-yes"
                         @click="emit('confirmDelete', item)"
                     >
                         {{ deleting ? 'Deleting…' : 'Confirm' }}
                     </button>
                     <button
                         type="button"
-                        style="
-                            font-size: 11px;
-                            color: var(--editor-ui-color-text-secondary);
-                            cursor: pointer;
-                        "
+                        class="ps-card-confirm-no"
                         @click="emit('cancelDelete')"
                     >
                         No
@@ -359,12 +284,7 @@ const meta = computed(() =>
                     type="button"
                     title="Delete media"
                     aria-label="Delete media"
-                    class="shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
-                    style="
-                        font-size: 11px;
-                        color: var(--editor-ui-color-critical);
-                        cursor: pointer;
-                    "
+                    class="ps-card-delete-btn"
                     @click="emit('requestDelete', item.id)"
                 >
                     Delete
@@ -373,3 +293,291 @@ const meta = computed(() =>
         </div>
     </div>
 </template>
+
+<style scoped>
+.ps-card {
+    margin-bottom: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    break-inside: avoid;
+    -webkit-column-break-inside: avoid;
+    page-break-inside: avoid;
+    text-align: left;
+}
+
+.ps-card-frame {
+    position: relative;
+    width: 100%;
+}
+
+.ps-card-surface {
+    position: relative;
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    border: 1px solid var(--editor-ui-color-border);
+    background: var(--editor-ui-color-surface-muted);
+    text-align: left;
+    cursor: pointer;
+    transition: box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ps-card-surface--selected {
+    border: 2px solid var(--editor-ui-color-selected);
+}
+
+.ps-card-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+}
+
+.ps-card-video-wrap {
+    position: relative;
+    width: 100%;
+    background: #000;
+}
+
+.ps-card-video {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.ps-card-hover-btn {
+    position: absolute;
+    top: 0.5rem;
+    background: rgba(15, 23, 42, 0.78);
+    color: #fff;
+    border: 0;
+    border-radius: 0.375rem;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ps-card:hover .ps-card-hover-btn,
+.ps-card-hover-btn:focus {
+    opacity: 1;
+}
+
+.ps-card-expand-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+}
+
+.ps-card-edit-btn {
+    left: 0.5rem;
+    padding: 0.25rem 0.5rem;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.ps-card-audio {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding: 0.75rem;
+}
+
+.ps-card-audio-head {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+.ps-card-audio-icon {
+    display: inline-flex;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    background: rgba(124, 58, 237, 0.12);
+    color: #7c3aed;
+    transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ps-card:hover .ps-card-audio-icon {
+    transform: scale(1.05);
+}
+
+.ps-card-audio-meta {
+    min-width: 0;
+    flex: 1;
+}
+
+.ps-card-audio-ext {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: #7c3aed;
+}
+
+.ps-card-audio-player {
+    width: 100%;
+    height: 2rem;
+}
+
+.ps-card-file {
+    display: flex;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1rem;
+}
+
+.ps-card-file-icon {
+    display: flex;
+    width: 3rem;
+    height: 3rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.75rem;
+    transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ps-card:hover .ps-card-file-icon {
+    transform: translateY(-2px) scale(1.1);
+}
+
+.ps-card-file-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.ps-card-file-badge {
+    border-radius: 0.25rem;
+    padding: 0.125rem 0.375rem;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.025em;
+}
+
+.ps-card-size {
+    font-size: 10px;
+    color: var(--editor-ui-color-text-secondary);
+}
+
+.ps-card-file-open {
+    margin-top: 0.125rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 0.375rem;
+    padding: 0.125rem 0.5rem;
+    font-size: 11px;
+    font-weight: 500;
+    text-decoration: none;
+    opacity: 0;
+    transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ps-card:hover .ps-card-file-open,
+.ps-card-file-open:focus {
+    opacity: 1;
+}
+
+.ps-card-check {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    width: 20px;
+    height: 20px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: var(--editor-ui-color-selected);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.ps-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem;
+    padding: 0 0.125rem;
+}
+
+.ps-card-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    color: var(--editor-ui-color-text-secondary);
+}
+
+.ps-card-confirm {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.ps-card-confirm-yes,
+.ps-card-confirm-no,
+.ps-card-delete-btn {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.ps-card-confirm-yes {
+    font-weight: 600;
+    color: var(--editor-ui-color-critical);
+}
+
+.ps-card-confirm-no {
+    color: var(--editor-ui-color-text-secondary);
+}
+
+.ps-card-delete-btn {
+    flex-shrink: 0;
+    color: var(--editor-ui-color-critical);
+    opacity: 0;
+    transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ps-card:hover .ps-card-delete-btn,
+.ps-card-delete-btn:focus {
+    opacity: 1;
+}
+
+.ps-icon-xs {
+    width: 0.75rem;
+    height: 0.75rem;
+}
+
+.ps-icon-sm {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+.ps-icon-md {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+.ps-icon-lg {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+</style>

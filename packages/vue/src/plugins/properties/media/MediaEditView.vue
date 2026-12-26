@@ -126,45 +126,27 @@ defineExpose({ resetCrop });
 </script>
 
 <template>
-    <div class="flex h-full min-h-0 flex-col">
+    <div class="ps-edit">
         <!-- Sticky Edit Header -->
-        <div
-            class="flex shrink-0 items-center justify-between gap-3 border-b px-5 py-3"
-            style="border-color: var(--editor-ui-color-border)"
-        >
-            <div class="flex min-w-0 items-center gap-2.5">
+        <div class="ps-edit-header">
+            <div class="ps-edit-header-left">
                 <Button variant="secondary" size="sm" @click="emit('back')">
                     ← Back
                 </Button>
-                <span
-                    class="truncate text-sm font-medium"
-                    style="color: var(--editor-ui-color-text)"
-                    :title="item.label"
-                >
+                <span class="ps-edit-title" :title="item.label">
                     {{ item.label }}
                 </span>
             </div>
 
-            <span
-                class="shrink-0 rounded px-2 py-0.5 text-[11px] font-medium uppercase"
-                style="
-                    background: var(--editor-ui-color-surface-muted);
-                    color: var(--editor-ui-color-text-secondary);
-                "
-            >
+            <span class="ps-edit-type-badge">
                 {{ item.type }}
             </span>
         </div>
 
         <!-- Body -->
-        <div
-            class="grid min-h-0 flex-1 grid-cols-1 gap-0 overflow-hidden lg:grid-cols-12"
-        >
+        <div class="ps-edit-body">
             <!-- Preview / Cropper -->
-            <div
-                class="flex min-h-0 flex-col overflow-y-auto p-5 lg:col-span-8"
-                style="background: var(--editor-ui-color-surface)"
-            >
+            <div class="ps-edit-preview">
                 <MediaCropEditor
                     v-if="enableCrop && item.type === 'image'"
                     ref="cropEditorRef"
@@ -177,50 +159,28 @@ defineExpose({ resetCrop });
 
                 <div
                     v-else-if="item.type === 'image'"
-                    class="flex h-full items-center justify-center rounded-xl border p-4"
-                    style="
-                        border-color: var(--editor-ui-color-border);
-                        background: var(--editor-ui-color-surface-muted);
-                    "
+                    class="ps-edit-media-frame"
                 >
                     <img
                         :src="item.url"
                         :alt="editAltText || item.label"
-                        class="max-h-full max-w-full rounded-lg object-contain"
+                        class="ps-edit-media-img"
                     />
                 </div>
 
                 <div
                     v-else-if="item.type === 'video'"
-                    class="flex h-full items-center justify-center rounded-xl border p-4"
-                    style="
-                        border-color: var(--editor-ui-color-border);
-                        background: var(--editor-ui-color-surface-muted);
-                    "
+                    class="ps-edit-media-frame"
                 >
                     <video
                         :src="item.url"
                         controls
-                        class="max-h-full max-w-full rounded-lg"
+                        class="ps-edit-media-video"
                     />
                 </div>
 
-                <div
-                    v-else
-                    class="flex h-full flex-col items-center justify-center gap-3 rounded-xl border p-8 text-center"
-                    style="
-                        border-color: var(--editor-ui-color-border);
-                        background: var(--editor-ui-color-surface-muted);
-                        color: var(--editor-ui-color-text-secondary);
-                    "
-                >
-                    <span
-                        class="rounded-md border px-3 py-1.5 text-sm font-bold"
-                        style="
-                            border-color: var(--editor-ui-color-border);
-                            background: var(--editor-ui-color-surface);
-                        "
-                    >
+                <div v-else class="ps-edit-generic">
+                    <span class="ps-edit-generic-badge">
                         {{
                             item.type === 'audio'
                                 ? 'AUDIO'
@@ -231,9 +191,9 @@ defineExpose({ resetCrop });
                         v-if="item.type === 'audio'"
                         :src="item.url"
                         controls
-                        class="w-full max-w-md"
+                        class="ps-edit-audio"
                     />
-                    <p class="text-xs">
+                    <p class="ps-edit-generic-note">
                         Visual cropping is available for image files. You can
                         rename this asset and update its description on the
                         right.
@@ -242,14 +202,8 @@ defineExpose({ resetCrop });
             </div>
 
             <!-- Metadata Inspector -->
-            <div
-                class="flex min-h-0 flex-col gap-4 overflow-y-auto border-t p-5 lg:col-span-4 lg:border-t-0 lg:border-l"
-                style="
-                    border-color: var(--editor-ui-color-border);
-                    background: var(--editor-ui-color-surface-muted);
-                "
-            >
-                <div class="space-y-1.5">
+            <div class="ps-edit-inspector">
+                <div class="ps-edit-field">
                     <label for="media-edit-title" :class="LABEL_CLASS">
                         File name / title
                     </label>
@@ -262,15 +216,12 @@ defineExpose({ resetCrop });
                     />
                 </div>
 
-                <div class="space-y-1.5">
-                    <div class="flex items-center justify-between">
+                <div class="ps-edit-field">
+                    <div class="ps-edit-field-head">
                         <label for="media-edit-alt" :class="LABEL_CLASS">
                             Alt text
                         </label>
-                        <span
-                            class="text-[11px]"
-                            style="color: var(--editor-ui-color-text-secondary)"
-                        >
+                        <span class="ps-edit-counter">
                             {{ editAltText.length }}/500
                         </span>
                     </div>
@@ -281,56 +232,28 @@ defineExpose({ resetCrop });
                         maxlength="500"
                         placeholder="Describe what's in this image for screen readers and SEO"
                         :class="INPUT_CLASS"
-                        style="
-                            resize: vertical;
-                            padding-top: 8px;
-                            padding-bottom: 8px;
-                        "
+                        class="ps-edit-textarea"
                     />
-                    <p
-                        class="text-[11px] leading-snug"
-                        style="color: var(--editor-ui-color-text-secondary)"
-                    >
+                    <p class="ps-edit-hint">
                         Good alt text is short and descriptive. Leave blank for
                         purely decorative images.
                     </p>
                 </div>
 
-                <div
-                    class="space-y-2 rounded-lg border p-3 text-xs"
-                    style="
-                        border-color: var(--editor-ui-color-border);
-                        background: var(--editor-ui-color-surface);
-                    "
-                >
-                    <div
-                        class="font-medium"
-                        style="color: var(--editor-ui-color-text)"
-                    >
-                        File details
-                    </div>
-                    <div
-                        v-if="item.mime_type"
-                        class="flex justify-between gap-2"
-                        style="color: var(--editor-ui-color-text-secondary)"
-                    >
+                <div class="ps-edit-details">
+                    <div class="ps-edit-details-title">File details</div>
+                    <div v-if="item.mime_type" class="ps-edit-detail-row">
                         <span>Type</span>
-                        <span class="truncate">{{ item.mime_type }}</span>
+                        <span class="ps-edit-truncate">{{
+                            item.mime_type
+                        }}</span>
                     </div>
-                    <div
-                        v-if="item.size_bytes"
-                        class="flex justify-between gap-2"
-                        style="color: var(--editor-ui-color-text-secondary)"
-                    >
+                    <div v-if="item.size_bytes" class="ps-edit-detail-row">
                         <span>Size</span>
                         <span>{{ formatBytes(item.size_bytes) }}</span>
                     </div>
-                    <div class="flex items-center justify-between gap-2 pt-1">
-                        <span
-                            class="truncate text-[11px]"
-                            style="color: var(--editor-ui-color-text-secondary)"
-                            :title="item.url"
-                        >
+                    <div class="ps-edit-url-row">
+                        <span class="ps-edit-url" :title="item.url">
                             {{ item.url }}
                         </span>
                         <Button variant="secondary" size="sm" @click="copyUrl">
@@ -339,22 +262,12 @@ defineExpose({ resetCrop });
                     </div>
                 </div>
 
-                <div v-if="canDelete" class="mt-auto pt-2">
-                    <div
-                        v-if="confirmingDelete"
-                        class="flex items-center justify-between gap-2 rounded-lg border px-3 py-2"
-                        style="
-                            border-color: var(--editor-ui-color-critical);
-                            background: var(--editor-ui-color-surface);
-                        "
-                    >
-                        <span
-                            class="text-xs font-medium"
-                            style="color: var(--editor-ui-color-critical)"
-                        >
+                <div v-if="canDelete" class="ps-edit-delete-wrap">
+                    <div v-if="confirmingDelete" class="ps-edit-confirm">
+                        <span class="ps-edit-confirm-label">
                             Delete permanently?
                         </span>
-                        <div class="flex items-center gap-1.5">
+                        <div class="ps-edit-confirm-actions">
                             <Button
                                 variant="secondary"
                                 size="sm"
@@ -378,38 +291,27 @@ defineExpose({ resetCrop });
                         size="sm"
                         @click="confirmingDelete = true"
                     >
-                        <span style="color: var(--editor-ui-color-critical)">
-                            Delete file
-                        </span>
+                        <span class="ps-edit-critical-text">Delete file</span>
                     </Button>
                 </div>
             </div>
         </div>
 
         <!-- Sticky Edit Footer -->
-        <div
-            class="flex shrink-0 items-center justify-between gap-3 border-t px-5 py-3"
-            style="
-                border-color: var(--editor-ui-color-border);
-                background: var(--editor-ui-color-surface);
-            "
-        >
-            <div class="min-w-0">
+        <div class="ps-edit-footer">
+            <div class="ps-edit-feedback-wrap">
                 <span
                     v-if="feedback"
-                    class="text-xs font-medium"
-                    :style="{
-                        color:
-                            feedback.kind === 'error'
-                                ? 'var(--editor-ui-color-critical)'
-                                : 'var(--editor-ui-color-selected)',
+                    class="ps-edit-feedback"
+                    :class="{
+                        'ps-edit-feedback--error': feedback.kind === 'error',
                     }"
                 >
                     {{ feedback.text }}
                 </span>
             </div>
 
-            <div class="flex shrink-0 items-center gap-2">
+            <div class="ps-edit-footer-actions">
                 <Button variant="secondary" size="sm" @click="emit('back')">
                     Back
                 </Button>
@@ -439,3 +341,291 @@ defineExpose({ resetCrop });
         </div>
     </div>
 </template>
+
+<style scoped>
+.ps-edit {
+    display: flex;
+    height: 100%;
+    min-height: 0;
+    flex-direction: column;
+}
+
+.ps-edit-header {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border-bottom: 1px solid var(--editor-ui-color-border);
+    padding: 0.75rem 1.25rem;
+}
+
+.ps-edit-header-left {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+.ps-edit-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--editor-ui-color-text);
+}
+
+.ps-edit-type-badge {
+    flex-shrink: 0;
+    border-radius: 0.25rem;
+    padding: 0.125rem 0.5rem;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    background: var(--editor-ui-color-surface-muted);
+    color: var(--editor-ui-color-text-secondary);
+}
+
+.ps-edit-body {
+    display: grid;
+    min-height: 0;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    overflow: hidden;
+}
+
+.ps-edit-preview {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 1.25rem;
+    background: var(--editor-ui-color-surface);
+}
+
+.ps-edit-media-frame {
+    display: flex;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.75rem;
+    border: 1px solid var(--editor-ui-color-border);
+    background: var(--editor-ui-color-surface-muted);
+    padding: 1rem;
+}
+
+.ps-edit-media-img {
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 0.5rem;
+    object-fit: contain;
+}
+
+.ps-edit-media-video {
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 0.5rem;
+}
+
+.ps-edit-generic {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--editor-ui-color-border);
+    background: var(--editor-ui-color-surface-muted);
+    padding: 2rem;
+    text-align: center;
+    color: var(--editor-ui-color-text-secondary);
+}
+
+.ps-edit-generic-badge {
+    border-radius: 0.375rem;
+    border: 1px solid var(--editor-ui-color-border);
+    background: var(--editor-ui-color-surface);
+    padding: 0.375rem 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.ps-edit-audio {
+    width: 100%;
+    max-width: 28rem;
+}
+
+.ps-edit-generic-note {
+    margin: 0;
+    font-size: 0.75rem;
+}
+
+.ps-edit-inspector {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    gap: 1rem;
+    overflow-y: auto;
+    border-top: 1px solid var(--editor-ui-color-border);
+    background: var(--editor-ui-color-surface-muted);
+    padding: 1.25rem;
+}
+
+@media (min-width: 1024px) {
+    .ps-edit-body {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .ps-edit-preview {
+        grid-column: span 8 / span 8;
+    }
+
+    .ps-edit-inspector {
+        grid-column: span 4 / span 4;
+        border-top: 0;
+        border-left: 1px solid var(--editor-ui-color-border);
+    }
+}
+
+.ps-edit-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+
+.ps-edit-field-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.ps-edit-counter {
+    font-size: 11px;
+    color: var(--editor-ui-color-text-secondary);
+}
+
+.ps-edit-textarea {
+    resize: vertical;
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+.ps-edit-hint {
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.375;
+    color: var(--editor-ui-color-text-secondary);
+}
+
+.ps-edit-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--editor-ui-color-border);
+    background: var(--editor-ui-color-surface);
+    padding: 0.75rem;
+    font-size: 0.75rem;
+}
+
+.ps-edit-details-title {
+    font-weight: 500;
+    color: var(--editor-ui-color-text);
+}
+
+.ps-edit-detail-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    color: var(--editor-ui-color-text-secondary);
+}
+
+.ps-edit-truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ps-edit-url-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-top: 0.25rem;
+}
+
+.ps-edit-url {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    color: var(--editor-ui-color-text-secondary);
+}
+
+.ps-edit-delete-wrap {
+    margin-top: auto;
+    padding-top: 0.5rem;
+}
+
+.ps-edit-confirm {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--editor-ui-color-critical);
+    background: var(--editor-ui-color-surface);
+    padding: 0.5rem 0.75rem;
+}
+
+.ps-edit-confirm-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--editor-ui-color-critical);
+}
+
+.ps-edit-confirm-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.ps-edit-critical-text {
+    color: var(--editor-ui-color-critical);
+}
+
+.ps-edit-footer {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border-top: 1px solid var(--editor-ui-color-border);
+    background: var(--editor-ui-color-surface);
+    padding: 0.75rem 1.25rem;
+}
+
+.ps-edit-feedback-wrap {
+    min-width: 0;
+}
+
+.ps-edit-feedback {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--editor-ui-color-selected);
+}
+
+.ps-edit-feedback--error {
+    color: var(--editor-ui-color-critical);
+}
+
+.ps-edit-footer-actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.5rem;
+}
+</style>

@@ -482,16 +482,10 @@ defineExpose({
 </script>
 
 <template>
-    <div class="flex h-full min-h-0 flex-col gap-3">
+    <div class="ps-crop">
         <!-- Toolbar -->
-        <div
-            class="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2"
-            style="
-                border-color: var(--editor-ui-color-border);
-                background: var(--editor-ui-color-surface-muted);
-            "
-        >
-            <div class="flex flex-wrap items-center gap-1">
+        <div class="ps-crop-toolbar">
+            <div class="ps-crop-group">
                 <Button
                     v-for="preset in aspectPresets"
                     :key="preset.label"
@@ -504,7 +498,7 @@ defineExpose({
                 </Button>
             </div>
 
-            <div class="flex flex-wrap items-center gap-1">
+            <div class="ps-crop-group">
                 <Button
                     variant="plain"
                     size="sm"
@@ -553,45 +547,23 @@ defineExpose({
         </div>
 
         <!-- Stage -->
-        <div
-            class="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-xl border p-4"
-            style="
-                border-color: var(--editor-ui-color-border);
-                background: repeating-conic-gradient(
-                        rgba(128, 128, 128, 0.08) 0% 25%,
-                        transparent 0% 50%
-                    )
-                    50% / 16px 16px;
-            "
-        >
-            <div
-                v-if="loadError"
-                class="max-w-sm rounded-lg border px-4 py-3 text-center text-xs"
-                style="
-                    border-color: var(--editor-ui-color-border);
-                    background: var(--editor-ui-color-surface);
-                    color: var(--editor-ui-color-critical);
-                "
-            >
+        <div class="ps-crop-stage">
+            <div v-if="loadError" class="ps-crop-error">
                 {{ loadError }}
             </div>
 
-            <div
-                v-else-if="!loaded"
-                class="text-xs"
-                style="color: var(--editor-ui-color-text-secondary)"
-            >
+            <div v-else-if="!loaded" class="ps-crop-loading">
                 Loading image…
             </div>
 
             <div
                 v-show="loaded && !loadError"
                 ref="stageEl"
-                class="relative inline-block max-h-full max-w-full overflow-hidden select-none"
+                class="ps-crop-frame"
             >
                 <canvas
                     ref="canvasEl"
-                    class="block max-h-[380px] max-w-full"
+                    class="ps-crop-canvas"
                     :aria-label="alt || 'Image crop preview'"
                 />
 
@@ -604,50 +576,11 @@ defineExpose({
                     @pointerdown="startDrag($event, 'move')"
                     @keydown="onKeyDown"
                 >
-                    <div
-                        class="pointer-events-none absolute inset-0"
-                        style="opacity: 0.45"
-                    >
-                        <div
-                            style="
-                                position: absolute;
-                                left: 33.33%;
-                                top: 0;
-                                bottom: 0;
-                                width: 1px;
-                                background: #fff;
-                            "
-                        />
-                        <div
-                            style="
-                                position: absolute;
-                                left: 66.66%;
-                                top: 0;
-                                bottom: 0;
-                                width: 1px;
-                                background: #fff;
-                            "
-                        />
-                        <div
-                            style="
-                                position: absolute;
-                                top: 33.33%;
-                                left: 0;
-                                right: 0;
-                                height: 1px;
-                                background: #fff;
-                            "
-                        />
-                        <div
-                            style="
-                                position: absolute;
-                                top: 66.66%;
-                                left: 0;
-                                right: 0;
-                                height: 1px;
-                                background: #fff;
-                            "
-                        />
+                    <div class="ps-crop-guides">
+                        <div class="ps-crop-guide-v" style="left: 33.33%" />
+                        <div class="ps-crop-guide-v" style="left: 66.66%" />
+                        <div class="ps-crop-guide-h" style="top: 33.33%" />
+                        <div class="ps-crop-guide-h" style="top: 66.66%" />
                     </div>
 
                     <div
@@ -661,17 +594,129 @@ defineExpose({
         </div>
 
         <!-- Readout -->
-        <div
-            class="flex shrink-0 items-center justify-between text-xs"
-            style="color: var(--editor-ui-color-text-secondary)"
-        >
+        <div class="ps-crop-readout">
             <span>Drag the box or handles. Arrow keys nudge.</span>
             <span v-if="loaded">
                 Output:
-                <strong style="color: var(--editor-ui-color-text)">
+                <strong class="ps-crop-readout-strong">
                     {{ outputPixels.w }} × {{ outputPixels.h }} px
                 </strong>
             </span>
         </div>
     </div>
 </template>
+
+<style scoped>
+.ps-crop {
+    display: flex;
+    height: 100%;
+    min-height: 0;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.ps-crop-toolbar {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--editor-ui-color-border);
+    background: var(--editor-ui-color-surface-muted);
+    padding: 0.5rem 0.75rem;
+}
+
+.ps-crop-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.ps-crop-stage {
+    position: relative;
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    border: 1px solid var(--editor-ui-color-border);
+    padding: 1rem;
+    background: repeating-conic-gradient(
+            rgba(128, 128, 128, 0.08) 0% 25%,
+            transparent 0% 50%
+        )
+        50% / 16px 16px;
+}
+
+.ps-crop-error {
+    max-width: 24rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--editor-ui-color-border);
+    background: var(--editor-ui-color-surface);
+    padding: 0.75rem 1rem;
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--editor-ui-color-critical);
+}
+
+.ps-crop-loading {
+    font-size: 0.75rem;
+    color: var(--editor-ui-color-text-secondary);
+}
+
+.ps-crop-frame {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    max-height: 100%;
+    overflow: hidden;
+    user-select: none;
+}
+
+.ps-crop-canvas {
+    display: block;
+    max-width: 100%;
+    max-height: 380px;
+}
+
+.ps-crop-guides {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    opacity: 0.45;
+}
+
+.ps-crop-guide-v {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: #fff;
+}
+
+.ps-crop-guide-h {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: #fff;
+}
+
+.ps-crop-readout {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--editor-ui-color-text-secondary);
+}
+
+.ps-crop-readout-strong {
+    color: var(--editor-ui-color-text);
+}
+</style>

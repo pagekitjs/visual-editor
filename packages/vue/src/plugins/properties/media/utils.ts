@@ -27,8 +27,7 @@ export const DEFAULT_ASPECT_PRESETS: CropAspectPreset[] = [
     { label: '9:16', value: 9 / 16 },
 ];
 
-export const DEFAULT_MASONRY_COLUMNS_CLASS =
-    'columns-2 gap-3 sm:columns-3 md:columns-4 lg:columns-5';
+export const DEFAULT_MASONRY_COLUMNS_CLASS = 'ps-media-masonry';
 
 export function inferMediaKind(
     input?: {
