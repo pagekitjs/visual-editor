@@ -95,7 +95,7 @@ class ThemeCompilerAndRegistryTest extends TestCase
                     'name' => 'Logo',
                     'settings' => [
                         ['id' => 'logo', 'type' => 'image', 'label' => 'Logo'],
-                        ['id' => 'logo_height', 'type' => 'range', 'min' => 16, 'max' => 120, 'default' => 32, 'unit' => 'px', 'css_var' => '--yp-logo-height'],
+                        ['id' => 'logo_height', 'type' => 'range', 'min' => 16, 'max' => 120, 'default' => 32, 'unit' => 'px', 'css_var' => '--theme-logo-height'],
                     ],
                 ],
                 [

@@ -16,13 +16,10 @@ use PagekitStudio\Laravel\Documents\RichTextSanitizer;
 use PagekitStudio\Laravel\Enums\RenderMode;
 use PagekitStudio\Laravel\Liquid\Drops\BlockDrop;
 use PagekitStudio\Laravel\Liquid\Drops\ColorDrop;
-use PagekitStudio\Laravel\Liquid\Drops\DocumentDrop;
-use PagekitStudio\Laravel\Liquid\Drops\MemberDrop;
+use PagekitStudio\Laravel\Liquid\Drops\DropRegistry;
 use PagekitStudio\Laravel\Liquid\Drops\MenuDrop;
-use PagekitStudio\Laravel\Liquid\Drops\ProductDrop;
 use PagekitStudio\Laravel\Liquid\Drops\SectionDrop;
 use PagekitStudio\Laravel\Liquid\Drops\ThemeDrop;
-use PagekitStudio\Laravel\Liquid\Drops\WorkspaceDrop;
 use PagekitStudio\Laravel\Storage\Contracts\ThemeStorage;
 use PagekitStudio\Laravel\Themes\Compiler\CompiledTheme;
 use PagekitStudio\Laravel\Themes\Compiler\ThemeCompiler;
@@ -49,12 +46,17 @@ class WebLiquidRenderer implements Renderer
         private readonly ThemeStorage $themeStorage,
         private readonly ?ThemeCompiler $themeCompiler = null,
         private readonly ?MenuResolver $menuResolver = null,
+        private readonly DropRegistry $dropRegistry = new DropRegistry,
     ) {}
 
     public function render(RenderRequest $request, ?ResourceLimits $resourceLimits = null): RenderResult
     {
         $package = $this->loadPackage($request);
-        $env = $this->liquidFactory->make($package->files, $resourceLimits);
+        $env = $this->liquidFactory->make(
+            themeFiles: $package->files,
+            resourceLimits: $resourceLimits,
+            extraAllowedClasses: $this->dropRegistry->allowedClasses(),
+        );
 
         $tokens = $this->tokenResolver->resolve($request->themeSettingsSchema !== [] ? $request->themeSettingsSchema : $package->settingsSchema, $request->settings);
         $tokensCss = $this->cssGenerator->generateRootCss(
@@ -162,9 +164,9 @@ class WebLiquidRenderer implements Renderer
         $html = $env->parseString($layoutTemplate)->render($layoutContext);
 
         $defaultTitle = (string) (config('pagekit-studio.default_title') ?? config('app.name', 'Site'));
-        $title = is_string($request->context['title'] ?? null)
+        $title = is_string($request->context['title'] ?? null) && $request->context['title'] !== ''
             ? $request->context['title']
-            : (is_string($request->context['workspace']['name'] ?? null) ? $request->context['workspace']['name'] : $defaultTitle);
+            : $defaultTitle;
 
         return new RenderResult(
             html: $html,
@@ -191,7 +193,11 @@ class WebLiquidRenderer implements Renderer
         }
 
         $package = $this->loadPackage($request);
-        $env = $this->liquidFactory->make($package->files, $resourceLimits);
+        $env = $this->liquidFactory->make(
+            themeFiles: $package->files,
+            resourceLimits: $resourceLimits,
+            extraAllowedClasses: $this->dropRegistry->allowedClasses(),
+        );
         $tokens = $this->tokenResolver->resolve(
             $request->themeSettingsSchema !== [] ? $request->themeSettingsSchema : $package->settingsSchema,
             $request->settings,
@@ -383,41 +389,25 @@ class WebLiquidRenderer implements Renderer
     }
 
     /**
+     * Build shared Liquid drops for the render request: host-registered drops
+     * from `DropRegistry` merged with the core `theme` drop (core always wins).
+     *
      * @param  array<string, mixed>  $resolvedTokens
      * @return array<string, mixed>
      */
     private function buildSharedDrops(RenderRequest $request, array $resolvedTokens): array
     {
-        $workspaceData = is_array($request->context['workspace'] ?? null) ? $request->context['workspace'] : [];
-        $productData = is_array($request->context['product'] ?? null) ? $request->context['product'] : null;
-        $memberData = is_array($request->context['member'] ?? null) ? $request->context['member'] : null;
-
-        $drops = [
-            'workspace' => WorkspaceDrop::fromArray($workspaceData),
-            'document' => new DocumentDrop(
-                id: is_string($request->context['document_id'] ?? null) ? $request->context['document_id'] : '',
-                title: is_string($request->context['title'] ?? null) ? $request->context['title'] : '',
-                kind: is_string($request->document['kind'] ?? null) ? $request->document['kind'] : 'page',
-                channel: $request->channel->value,
-                layout: is_string($request->document['layout'] ?? null) ? $request->document['layout'] : 'page',
-            ),
-            'theme' => new ThemeDrop(
-                id: $request->themeId,
-                version: $request->themeVersion,
-                digest: $request->themeDigest,
-                settings: $resolvedTokens,
-            ),
-        ];
-
-        if ($productData !== null) {
-            $drops['product'] = ProductDrop::fromArray($productData);
-        }
-
-        if ($memberData !== null) {
-            $drops['member'] = MemberDrop::fromArray($memberData);
-        }
-
-        return $drops;
+        return array_merge(
+            $this->dropRegistry->resolveForRequest($request),
+            [
+                'theme' => new ThemeDrop(
+                    id: $request->themeId,
+                    version: $request->themeVersion,
+                    digest: $request->themeDigest,
+                    settings: $resolvedTokens,
+                ),
+            ],
+        );
     }
 
     /**

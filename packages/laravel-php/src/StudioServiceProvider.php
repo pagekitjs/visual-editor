@@ -3,12 +3,14 @@
 namespace PagekitStudio\Laravel;
 
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
 use PagekitStudio\Laravel\Blocks\BlockRegistry;
 use PagekitStudio\Laravel\Blocks\Sources\ConfigBlockSource;
 use PagekitStudio\Laravel\Blocks\Sources\ThemeStorageBlockSource;
+use PagekitStudio\Laravel\Console\InstallStudioCommand;
 use PagekitStudio\Laravel\Contracts\Renderer;
 use PagekitStudio\Laravel\Contracts\SectionSchemaRepository;
 use PagekitStudio\Laravel\Documents\PatchEngine;
@@ -18,7 +20,9 @@ use PagekitStudio\Laravel\Documents\RichTextSanitizer;
 use PagekitStudio\Laravel\Documents\UrlSettingValidator;
 use PagekitStudio\Laravel\Http\Controllers\StudioController;
 use PagekitStudio\Laravel\Http\Controllers\ThemeAssetController;
+use PagekitStudio\Laravel\Liquid\Contracts\DropProvider;
 use PagekitStudio\Laravel\Liquid\Drops\DropCatalog;
+use PagekitStudio\Laravel\Liquid\Drops\DropRegistry;
 use PagekitStudio\Laravel\Liquid\PlatformBlockRegistry;
 use PagekitStudio\Laravel\Liquid\ThemeLiquidEnvironmentFactory;
 use PagekitStudio\Laravel\Liquid\WebLiquidRenderer;
@@ -61,6 +65,22 @@ class StudioServiceProvider extends ServiceProvider
         $this->app->singleton(ThemeTokenResolver::class);
         $this->app->singleton(ThemeTokenCssGenerator::class);
         $this->app->singleton(ThemeLinter::class);
+        $this->app->singleton(DropRegistry::class, function (): DropRegistry {
+            $registry = new DropRegistry;
+
+            /** @var array<int, class-string<DropProvider>|DropProvider> $providers */
+            $providers = (array) config('pagekit-studio.drop_providers', []);
+
+            foreach ($providers as $provider) {
+                $instance = is_string($provider) ? $this->app->make($provider) : $provider;
+
+                if ($instance instanceof DropProvider) {
+                    $registry->register($instance);
+                }
+            }
+
+            return $registry;
+        });
         $this->app->singleton(DropCatalog::class);
         $this->app->singleton(ThemeLiquidEnvironmentFactory::class);
         $this->app->singleton(PlatformBlockRegistry::class);
@@ -130,8 +150,11 @@ class StudioServiceProvider extends ServiceProvider
             return new StudioManager(
                 registry: $this->app->make(BlockRegistry::class),
                 configSource: $this->app->make(ConfigBlockSource::class),
+                dropRegistry: $this->app->make(DropRegistry::class),
             );
         });
+
+        $this->registerRouteMacro();
     }
 
     public function boot(): void
@@ -148,44 +171,65 @@ class StudioServiceProvider extends ServiceProvider
                     $previewBundle => public_path((string) config('pagekit-studio.preview_script_path', 'vendor/pagekit-studio/preview-client.js')),
                 ], 'pagekit-studio-assets');
             }
+
+            $defaultTheme = __DIR__.'/../resources/themes/default';
+
+            if (is_dir($defaultTheme)) {
+                $this->publishes([
+                    $defaultTheme => resource_path('themes/default'),
+                ], 'pagekit-studio-theme');
+            }
+
+            $this->commands([
+                InstallStudioCommand::class,
+            ]);
         }
 
         Route::get('/_theme/{digest}/assets/{path}', [ThemeAssetController::class, 'show'])
             ->where('digest', '[a-zA-Z0-9_-]+')
             ->where('path', '[a-zA-Z0-9._\/-]+')
             ->name('studio.theme-asset');
+    }
 
-        if (! Route::hasMacro('studio')) {
-            Route::macro('studio', function (
-                string $prefix = 'studio',
-                array $middleware = ['web', 'auth'],
-                string $namePrefix = 'studio.',
-            ): void {
-                $throttle = (string) config('pagekit-studio.throttle', '120,1');
-
-                Route::prefix($prefix)
-                    ->middleware($middleware)
-                    ->name($namePrefix)
-                    ->group(function () use ($throttle): void {
-                        Route::get('{documentId}/manifest', [StudioController::class, 'manifest'])
-                            ->middleware("throttle:{$throttle}")
-                            ->name('manifest');
-                        Route::get('{documentId}/preview-frame', [StudioController::class, 'previewFrame'])
-                            ->middleware("throttle:{$throttle}")
-                            ->name('preview-frame');
-                        Route::post('{documentId}/render-sections', [StudioController::class, 'renderSections'])
-                            ->middleware("throttle:{$throttle}")
-                            ->name('render-sections');
-                        Route::get('{documentId}/state', [StudioController::class, 'state'])
-                            ->name('state');
-                        Route::post('{documentId}/ops', [StudioController::class, 'applyOps'])
-                            ->name('ops');
-                        Route::post('{documentId}/publish', [StudioController::class, 'publish'])
-                            ->name('publish');
-                        Route::patch('theme-settings', [StudioController::class, 'updateThemeSettings'])
-                            ->name('theme-settings');
-                    });
-            });
+    /**
+     * Register the `Route::studio()` macro during `register()` so it is always
+     * available before the host application loads `routes/web.php`.
+     */
+    private function registerRouteMacro(): void
+    {
+        if (Router::hasMacro('studio')) {
+            return;
         }
+
+        Router::macro('studio', function (
+            string $prefix = 'studio',
+            array $middleware = ['web', 'auth'],
+            string $namePrefix = 'studio.',
+        ): void {
+            $throttle = (string) config('pagekit-studio.throttle', '120,1');
+
+            Route::prefix($prefix)
+                ->middleware($middleware)
+                ->name($namePrefix)
+                ->group(function () use ($throttle): void {
+                    Route::get('{documentId}/manifest', [StudioController::class, 'manifest'])
+                        ->middleware("throttle:{$throttle}")
+                        ->name('manifest');
+                    Route::get('{documentId}/preview-frame', [StudioController::class, 'previewFrame'])
+                        ->middleware("throttle:{$throttle}")
+                        ->name('preview-frame');
+                    Route::post('{documentId}/render-sections', [StudioController::class, 'renderSections'])
+                        ->middleware("throttle:{$throttle}")
+                        ->name('render-sections');
+                    Route::get('{documentId}/state', [StudioController::class, 'state'])
+                        ->name('state');
+                    Route::post('{documentId}/ops', [StudioController::class, 'applyOps'])
+                        ->name('ops');
+                    Route::post('{documentId}/publish', [StudioController::class, 'publish'])
+                        ->name('publish');
+                    Route::patch('theme-settings', [StudioController::class, 'updateThemeSettings'])
+                        ->name('theme-settings');
+                });
+        });
     }
 }

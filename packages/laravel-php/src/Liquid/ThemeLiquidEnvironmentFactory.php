@@ -10,14 +10,10 @@ use Keepsuit\Liquid\Security\TemplatePolicy;
 use PagekitStudio\Laravel\Enums\ThemeKind;
 use PagekitStudio\Laravel\Liquid\Drops\BlockDrop;
 use PagekitStudio\Laravel\Liquid\Drops\ColorDrop;
-use PagekitStudio\Laravel\Liquid\Drops\DocumentDrop;
-use PagekitStudio\Laravel\Liquid\Drops\MemberDrop;
 use PagekitStudio\Laravel\Liquid\Drops\MenuDrop;
 use PagekitStudio\Laravel\Liquid\Drops\MenuItemDrop;
-use PagekitStudio\Laravel\Liquid\Drops\ProductDrop;
 use PagekitStudio\Laravel\Liquid\Drops\SectionDrop;
 use PagekitStudio\Laravel\Liquid\Drops\ThemeDrop;
-use PagekitStudio\Laravel\Liquid\Drops\WorkspaceDrop;
 
 class ThemeLiquidEnvironmentFactory
 {
@@ -38,21 +34,18 @@ class ThemeLiquidEnvironmentFactory
     public const DEFAULT_RENDER_TIME_LIMIT_MS = 5_000;
 
     /**
-     * Narrow read-only Drop classes approved for template access under `TemplatePolicy`.
+     * Core engine Drop classes approved for template access under `TemplatePolicy`.
+     * Host applications whitelist their own domain Drops via `DropProvider` / `DropRegistry`.
      *
      * @var list<class-string>
      */
     public const BASE_ALLOWED_CLASSES = [
         BlockDrop::class,
         ColorDrop::class,
-        DocumentDrop::class,
-        MemberDrop::class,
         MenuDrop::class,
         MenuItemDrop::class,
-        ProductDrop::class,
         SectionDrop::class,
         ThemeDrop::class,
-        WorkspaceDrop::class,
     ];
 
     /**

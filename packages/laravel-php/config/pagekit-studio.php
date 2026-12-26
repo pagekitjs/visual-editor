@@ -85,6 +85,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Custom Liquid Drop Providers (optional)
+    |--------------------------------------------------------------------------
+    |
+    | Register host-application `DropProvider` classes to expose domain-specific
+    | Liquid drops (e.g. `document`, `workspace`, `product`, `member`, `post`).
+    | Each class is resolved from the Laravel container, automatically whitelisted
+    | in Liquid's TemplatePolicy, injected into renders, and exported in DropCatalog.
+    |
+    */
+    'drop_providers' => [],
+
+    /*
+    |--------------------------------------------------------------------------
     | Content Security Policy for Preview Iframes
     |--------------------------------------------------------------------------
     */
