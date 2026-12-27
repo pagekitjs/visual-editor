@@ -4,20 +4,16 @@ import type {
     BlockStructure,
     PropertyField,
 } from '@pagekitjs/types';
-import {
-    DEFAULT_CHROME_REGION_IDS,
-    SECTION_TYPE_PREFIX,
-} from '../core/constants';
+import { SECTION_TYPE_PREFIX } from '../core/constants';
 import type {
     BlockManifest,
     ManifestBlockDefinition,
+    SectionPresetBlock,
     SectionSchema,
     SettingSchema,
 } from '../types';
 import { resolveBlockIcon } from './icons';
 import { stripSectionTypePrefix } from './ids';
-
-const CHROME_SECTION_TYPES = new Set<string>(DEFAULT_CHROME_REGION_IDS);
 
 function cloneJson<T>(value: T): T {
     return JSON.parse(JSON.stringify(value)) as T;
@@ -80,6 +76,19 @@ function normalizeOptions(
     return (opts ?? []).map((opt) =>
         typeof opt === 'string' ? { label: opt, value: opt } : opt,
     );
+}
+
+function mapPresetBlockRecursive(child: SectionPresetBlock): BlockStructure {
+    return {
+        ...(child.id ? { id: child.id } : {}),
+        type: child.type,
+        ...(child.name ? { name: child.name } : {}),
+        ...(child.static ? { static: true } : {}),
+        properties: cloneJson(child.settings ?? {}),
+        children: Array.isArray(child.blocks)
+            ? child.blocks.map(mapPresetBlockRecursive)
+            : [],
+    };
 }
 
 /**
@@ -173,34 +182,30 @@ export function mapSettingToPropertyField(
 /**
  * Convert a backend-resolved `BlockManifest` 1:1 into `@pagekitjs/types` `BlockSchema[]`.
  */
-export function manifestToBlockSchemas(
-    manifest: BlockManifest,
-    options: { includeChrome?: boolean } = {},
-): BlockSchema[] {
+export function manifestToBlockSchemas(manifest: BlockManifest): BlockSchema[] {
     const out: BlockSchema[] = [];
 
     for (const def of manifest.blocks) {
         const isSection = def.kind === 'section';
-        const rawType = isSection ? stripSectionTypePrefix(def.type) : def.type;
-        const isChrome = isSection && CHROME_SECTION_TYPES.has(rawType);
-
-        if (!options.includeChrome && isChrome) {
-            continue;
-        }
 
         const presets: BlockPreset[] = (def.presets ?? []).map((preset) => ({
             name: preset.name,
+            ...(preset.description ? { description: preset.description } : {}),
+            ...(preset.icon ? { icon: preset.icon } : {}),
+            ...(preset.category ? { category: preset.category } : {}),
+            ...(preset.preview_image
+                ? { previewImageUrl: preset.preview_image }
+                : {}),
             properties: cloneJson(preset.settings ?? {}),
             ...(Array.isArray(preset.blocks) && preset.blocks.length > 0
                 ? {
-                      children: preset.blocks.map((child): BlockStructure => ({
-                          type: child.type,
-                          properties: cloneJson(child.settings ?? {}),
-                          children: [],
-                      })),
+                      children: preset.blocks.map(mapPresetBlockRecursive),
                   }
                 : {}),
         }));
+
+        const previewImageUrl =
+            def.preview_image ?? def.preview?.image ?? undefined;
 
         const schema: BlockSchema = {
             type: def.type,
@@ -209,27 +214,21 @@ export function manifestToBlockSchemas(
             ...(def.rejects && def.rejects.length > 0
                 ? { rejects: def.rejects }
                 : {}),
-            ...(def.private || isChrome ? { private: true } : {}),
+            ...(def.private ? { private: true } : {}),
             ...(presets.length > 0 ? { presets } : {}),
             meta: {
                 ...def.meta,
                 name: def.name,
+                ...(def.description ? { description: def.description } : {}),
                 kind: def.kind,
                 isSection,
-                icon: resolveBlockIcon(
-                    rawType,
-                    def.icon ?? undefined,
-                    isSection,
-                ),
+                icon: resolveBlockIcon(def.icon, isSection),
                 category:
-                    def.category ??
-                    (isChrome
-                        ? 'Global Chrome'
-                        : isSection
-                          ? 'Sections'
-                          : 'Blocks'),
-                ...(def.preview_image
-                    ? { previewImageUrl: def.preview_image }
+                    def.category ?? (isSection ? 'Sections' : 'Blocks'),
+                ...(previewImageUrl ? { previewImageUrl } : {}),
+                ...(def.preview ? { preview: cloneJson(def.preview) } : {}),
+                ...(def.provides && Object.keys(def.provides).length > 0
+                    ? { provides: cloneJson(def.provides) }
                     : {}),
                 ...(def.static ? { static: true } : {}),
                 ...(def.ghost ? { ghost: true } : {}),
@@ -274,23 +273,32 @@ export function manifestToSectionIndex(
             .map((b) => ({
                 type: b.type,
                 name: b.name,
+                description: b.description ?? undefined,
                 icon: b.icon ?? undefined,
                 preview_image: b.preview_image ?? undefined,
+                preview: b.preview ?? undefined,
                 limit: b.limit ?? undefined,
+                max_blocks: b.max_blocks ?? undefined,
+                accepts: b.accepts ?? [],
+                rejects: b.rejects ?? [],
                 settings: b.settings ?? [],
+                presets: b.presets ?? [],
             }));
 
         index[sectionType] = {
             type: sectionType,
             name: def.name,
+            description: def.description ?? undefined,
             icon: def.icon ?? undefined,
             category: def.category ?? undefined,
             preview_image: def.preview_image ?? undefined,
+            preview: def.preview ?? undefined,
             limit: def.limit ?? undefined,
             max_blocks: def.max_blocks ?? undefined,
             settings: def.settings ?? [],
             blocks: childBlocks,
             presets: def.presets ?? [],
+            provides: def.provides,
         };
     }
 
@@ -303,13 +311,11 @@ export function manifestToSectionIndex(
  */
 export function themeToBlockSchemas(
     sections: Record<string, SectionSchema>,
-    ctx: { includeChrome?: boolean } = {},
 ): BlockSchema[] {
     const blocks: ManifestBlockDefinition[] = [];
     const emittedBlocks = new Set<string>();
 
     for (const [sectionType, schema] of Object.entries(sections)) {
-        const isChrome = CHROME_SECTION_TYPES.has(sectionType);
         const extendedSchema = schema as SectionSchema & {
             enabled_on?: { regions?: string[]; templates?: string[] };
             disabled_on?: { regions?: string[]; templates?: string[] };
@@ -319,20 +325,20 @@ export function themeToBlockSchemas(
             type: `${SECTION_TYPE_PREFIX}${sectionType}`,
             kind: 'section',
             name: schema.name ?? sectionType,
+            description: schema.description ?? schema.ai?.purpose ?? null,
             settings: schema.settings ?? [],
             accepts: (schema.blocks ?? []).map((b) => b.type),
-            private: isChrome,
-            static: isChrome,
+            rejects: ['section:*'],
             limit: schema.limit ?? null,
             max_blocks: schema.max_blocks ?? null,
             presets: schema.presets ?? [],
             icon: schema.icon ?? null,
-            category: isChrome
-                ? 'Global Chrome'
-                : (schema.category ?? 'Sections'),
+            category: schema.category ?? 'Sections',
             preview_image: schema.preview_image ?? null,
+            preview: schema.preview ?? null,
+            provides: schema.provides,
             meta: {
-                description: schema.ai?.purpose ?? '',
+                description: schema.description ?? schema.ai?.purpose ?? '',
                 ...(extendedSchema.enabled_on
                     ? { enabledOn: extendedSchema.enabled_on }
                     : {}),
@@ -352,19 +358,21 @@ export function themeToBlockSchemas(
                 type: childSchema.type,
                 kind: 'block',
                 name: childSchema.name ?? childSchema.type,
+                description: childSchema.description ?? null,
                 settings: childSchema.settings ?? [],
-                accepts: [],
+                accepts: childSchema.accepts ?? [],
+                rejects: childSchema.rejects ?? ['section:*'],
                 private: childSchema.type.startsWith('_'),
                 limit: childSchema.limit ?? null,
+                max_blocks: childSchema.max_blocks ?? null,
+                presets: childSchema.presets ?? [],
                 icon: childSchema.icon ?? null,
                 category: schema.name ?? sectionType,
                 preview_image: childSchema.preview_image ?? null,
+                preview: childSchema.preview ?? null,
             });
         }
     }
 
-    return manifestToBlockSchemas(
-        { version: 1, digest: 'local', blocks },
-        { includeChrome: ctx.includeChrome },
-    );
+    return manifestToBlockSchemas({ version: 1, digest: 'local', blocks });
 }

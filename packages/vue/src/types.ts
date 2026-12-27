@@ -1,7 +1,10 @@
 export interface StudioBlock {
     type: string;
     disabled?: boolean;
+    static?: boolean;
     settings: Record<string, unknown>;
+    blocks?: Record<string, StudioBlock>;
+    block_order?: string[];
 }
 
 export interface StudioSection {
@@ -11,6 +14,15 @@ export interface StudioSection {
     blocks?: Record<string, StudioBlock>;
     block_order?: string[];
 }
+
+export interface StudioRegion {
+    id: string;
+    name: string;
+    sections: Record<string, StudioSection>;
+    order: string[];
+}
+
+export type StudioRegionsMap = Record<string, StudioRegion>;
 
 export interface StudioPage {
     schema_version: string;
@@ -66,19 +78,41 @@ export interface ThemeSettingsGroup {
 export interface BlockSchemaDefinition {
     type: string;
     name: string;
+    description?: string;
     icon?: string;
     preview_image?: string;
+    preview?: BlockPreviewDefinition;
     limit?: number;
+    max_blocks?: number;
+    accepts?: string[];
+    rejects?: string[];
     settings?: SettingSchema[];
+    presets?: SectionPreset[];
 }
 
 export interface SectionPresetBlock {
+    id?: string;
     type: string;
+    name?: string;
+    static?: boolean;
     settings?: Record<string, unknown>;
+    blocks?: SectionPresetBlock[];
 }
 
 export interface SectionPreset {
     name: string;
+    description?: string | null;
+    icon?: string | null;
+    category?: string | null;
+    preview_image?: string | null;
+    settings?: Record<string, unknown>;
+    blocks?: SectionPresetBlock[];
+}
+
+export type BlockPresetDefinition = SectionPreset;
+
+export interface BlockPreviewDefinition {
+    image?: string | null;
     settings?: Record<string, unknown>;
     blocks?: SectionPresetBlock[];
 }
@@ -86,14 +120,17 @@ export interface SectionPreset {
 export interface SectionSchema {
     type: string;
     name: string;
+    description?: string;
     icon?: string;
     category?: string;
     preview_image?: string;
+    preview?: BlockPreviewDefinition;
     limit?: number;
     max_blocks?: number;
     settings?: SettingSchema[];
     blocks?: BlockSchemaDefinition[];
     presets?: SectionPreset[];
+    provides?: Record<string, string>;
     ai?: {
         purpose?: string;
         when_to_use?: string;
@@ -149,16 +186,21 @@ export type StudioPatchOp =
     | {
           op: 'add_block';
           section: string;
+          parent_path?: string[];
           id?: string;
           type: string;
           settings?: Record<string, unknown>;
+          blocks?: Record<string, StudioBlock>;
+          block_order?: string[];
           disabled?: boolean;
+          static?: boolean;
           index?: number;
           after?: string;
       }
     | {
           op: 'move';
           section: string;
+          parent_path?: string[];
           block?: string;
           index?: number;
           after?: string;
@@ -166,11 +208,13 @@ export type StudioPatchOp =
     | {
           op: 'remove';
           section: string;
+          parent_path?: string[];
           block?: string;
       }
     | {
           op: 'toggle_disabled';
           section: string;
+          parent_path?: string[];
           block?: string;
           disabled: boolean;
       }
@@ -216,6 +260,7 @@ export interface ManifestBlockDefinition {
     type: string;
     kind: 'section' | 'block' | 'platform';
     name: string;
+    description?: string | null;
     settings?: SettingSchema[];
     accepts?: string[];
     rejects?: string[];
@@ -229,6 +274,8 @@ export interface ManifestBlockDefinition {
     icon?: string | null;
     category?: string | null;
     preview_image?: string | null;
+    preview?: BlockPreviewDefinition | null;
+    provides?: Record<string, string>;
     meta?: Record<string, unknown>;
 }
 
@@ -246,8 +293,6 @@ export interface StudioConfig {
     themeTokensStyleId?: string;
     /** Debounce delay (ms) before preview updates are dispatched. */
     previewUpdateDelay?: number;
-    /** Chrome region IDs managed outside the main section order (default: ['header', 'footer']). */
-    chromeRegionIds?: string[];
     /** Optional viewport device presets passed to `createPagekitEditor({ devices })`. */
     devices?: {
         presets?: Array<{
@@ -289,6 +334,7 @@ export interface RenderSectionsPayload {
     content: Partial<StudioPage> & {
         sections: Record<string, StudioSection>;
     };
+    regions?: StudioRegionsMap;
     baseVersion?: number;
     settings?: Record<string, unknown>;
     mode?: 'editor' | 'preview';
@@ -333,12 +379,6 @@ export interface PageListItem {
     has_unpublished_changes?: boolean;
     edit_url: string;
     customize_url?: string;
-}
-
-export interface ChromeSectionsMap {
-    header?: StudioSection | null;
-    footer?: StudioSection | null;
-    [regionId: string]: StudioSection | null | undefined;
 }
 
 export interface HeaderAction {

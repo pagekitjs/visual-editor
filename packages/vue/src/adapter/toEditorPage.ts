@@ -1,15 +1,16 @@
 import type { Block, Page } from '@pagekitjs/types';
 import {
-    FOOTER_REGION_ID,
-    HEADER_REGION_ID,
     MAIN_REGION_ID,
+    MAX_BLOCK_DEPTH,
     SECTION_TYPE_PREFIX,
 } from '../core/constants';
 import type {
-    ChromeSectionsMap,
+    BlockSchemaDefinition,
     SectionSchema,
     StudioBlock,
     StudioPage,
+    StudioRegion,
+    StudioRegionsMap,
     StudioSection,
 } from '../types';
 import {
@@ -17,9 +18,8 @@ import {
     makeCompositeBlockId,
     sanitizeIdSegment,
     splitCompositeBlockId,
+    stripSectionTypePrefix,
 } from './ids';
-
-export type ChromeSectionsInput = ChromeSectionsMap;
 
 function cloneJson<T>(value: T): T {
     return JSON.parse(JSON.stringify(value)) as T;
@@ -28,44 +28,93 @@ function cloneJson<T>(value: T): T {
 const UUID_PATTERN =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+function populateBlocksRecursive(
+    sectionId: string,
+    parentId: string,
+    blocksMap: Record<string, StudioBlock> | undefined,
+    blockOrder: string[] | undefined,
+    blockSchemaIndex: Map<string, BlockSchemaDefinition>,
+    blocks: Record<string, Block>,
+    depth: number,
+): string[] {
+    if (!blocksMap || !blockOrder || depth > MAX_BLOCK_DEPTH) {
+        return [];
+    }
+
+    const childCompositeIds: string[] = [];
+
+    for (const localBlockId of blockOrder) {
+        const child = blocksMap[localBlockId];
+
+        if (!child) {
+            continue;
+        }
+
+        const compositeId = UUID_PATTERN.test(localBlockId)
+            ? localBlockId
+            : makeCompositeBlockId(sectionId, localBlockId);
+        childCompositeIds.push(compositeId);
+
+        const nestedChildIds = populateBlocksRecursive(
+            sectionId,
+            compositeId,
+            child.blocks,
+            child.block_order,
+            blockSchemaIndex,
+            blocks,
+            depth + 1,
+        );
+
+        const childSchema = blockSchemaIndex.get(child.type);
+
+        blocks[compositeId] = {
+            id: compositeId,
+            type: child.type,
+            name: childSchema?.name ?? child.type,
+            properties: cloneJson(child.settings ?? {}),
+            children: nestedChildIds,
+            parentId,
+            ...(child.disabled ? { disabled: true } : {}),
+            ...(child.static ? { static: true } : {}),
+        };
+    }
+
+    return childCompositeIds;
+}
+
+function buildBlockSchemaIndex(
+    schemas: Record<string, SectionSchema>,
+): Map<string, BlockSchemaDefinition> {
+    const map = new Map<string, BlockSchemaDefinition>();
+
+    for (const section of Object.values(schemas)) {
+        for (const b of section.blocks ?? []) {
+            if (!map.has(b.type)) {
+                map.set(b.type, b);
+            }
+        }
+    }
+
+    return map;
+}
+
 function populateSectionIntoBlocksMap(
     sectionId: string,
     section: StudioSection,
     schemas: Record<string, SectionSchema>,
+    blockSchemaIndex: Map<string, BlockSchemaDefinition>,
     blocks: Record<string, Block>,
-    forceStatic = false,
 ): void {
     const schema = schemas[section.type];
-    const childCompositeIds: string[] = [];
-
-    if (section.blocks && section.block_order) {
-        for (const localBlockId of section.block_order) {
-            const child = section.blocks[localBlockId];
-
-            if (!child) {
-                continue;
-            }
-
-            const compositeId = UUID_PATTERN.test(localBlockId)
-                ? localBlockId
-                : makeCompositeBlockId(sectionId, localBlockId);
-            childCompositeIds.push(compositeId);
-
-            const childSchema = schema?.blocks?.find(
-                (b) => b.type === child.type,
-            );
-
-            blocks[compositeId] = {
-                id: compositeId,
-                type: child.type,
-                name: childSchema?.name ?? child.type,
-                properties: cloneJson(child.settings ?? {}),
-                children: [],
-                parentId: sectionId,
-                ...(child.disabled ? { disabled: true } : {}),
-            };
-        }
-    }
+    const childCompositeIds = populateBlocksRecursive(
+        sectionId,
+        sectionId,
+        section.blocks,
+        section.block_order,
+        blockSchemaIndex,
+        blocks,
+        1,
+    );
 
     const isUnknownType =
         Object.keys(schemas).length > 0 && schema === undefined;
@@ -77,37 +126,56 @@ function populateSectionIntoBlocksMap(
         properties: cloneJson(section.settings ?? {}),
         children: childCompositeIds,
         ...(section.disabled ? { disabled: true } : {}),
-        ...(isUnknownType || forceStatic ? { static: true, ghost: false } : {}),
+        ...(isUnknownType ? { static: true, ghost: false } : {}),
     };
 }
 
 /**
- * Convert a Studio Page v2 JSON into a Pagekit `Page` (flat blocks map + regions).
+ * Convert a Studio Page v2 JSON + shared multi-section `regions` into a
+ * `@pagekitjs/types` `Page` (flat blocks map + ordered regions).
  */
 export function studioPageToEditorPage(
     studioPage: StudioPage,
     schemas: Record<string, SectionSchema> = {},
-    chrome?: ChromeSectionsInput,
+    regionsInput?: StudioRegionsMap,
 ): Page {
     const blocks: Record<string, Block> = {};
     const regions: Page['regions'] = [];
+    const blockSchemaIndex = buildBlockSchemaIndex(schemas);
 
-    if (
-        chrome?.header &&
-        (Object.keys(schemas).length === 0 || schemas.header)
-    ) {
-        populateSectionIntoBlocksMap(
-            'header',
-            chrome.header,
-            schemas,
-            blocks,
-            true,
-        );
+    const addSharedRegion = (region: StudioRegion): void => {
+        const sectionIds: string[] = [];
+
+        for (const sectionId of region.order ?? []) {
+            const section = region.sections[sectionId];
+
+            if (!section) {
+                continue;
+            }
+
+            sectionIds.push(sectionId);
+            populateSectionIntoBlocksMap(
+                sectionId,
+                section,
+                schemas,
+                blockSchemaIndex,
+                blocks,
+            );
+        }
+
         regions.push({
-            id: HEADER_REGION_ID,
-            name: 'Header',
-            blocks: ['header'],
+            id: region.id,
+            name: region.name || region.id,
+            blocks: sectionIds,
         });
+    };
+
+    const allSharedRegions = Object.values(regionsInput ?? {});
+    const beforeMain = allSharedRegions.filter((r) => r.id === 'header');
+    const afterMain = allSharedRegions.filter((r) => r.id !== 'header');
+
+    for (const region of beforeMain) {
+        addSharedRegion(region);
     }
 
     const mainOrder: string[] = [];
@@ -120,7 +188,13 @@ export function studioPageToEditorPage(
         }
 
         mainOrder.push(sectionId);
-        populateSectionIntoBlocksMap(sectionId, section, schemas, blocks);
+        populateSectionIntoBlocksMap(
+            sectionId,
+            section,
+            schemas,
+            blockSchemaIndex,
+            blocks,
+        );
     }
 
     regions.push({
@@ -129,22 +203,8 @@ export function studioPageToEditorPage(
         blocks: mainOrder,
     });
 
-    if (
-        chrome?.footer &&
-        (Object.keys(schemas).length === 0 || schemas.footer)
-    ) {
-        populateSectionIntoBlocksMap(
-            'footer',
-            chrome.footer,
-            schemas,
-            blocks,
-            true,
-        );
-        regions.push({
-            id: FOOTER_REGION_ID,
-            name: 'Footer',
-            blocks: ['footer'],
-        });
+    for (const region of afterMain) {
+        addSharedRegion(region);
     }
 
     return {
@@ -153,24 +213,15 @@ export function studioPageToEditorPage(
     };
 }
 
-/**
- * Extract a static chrome section (e.g. `header`, `footer`) from a Pagekit `Page`
- * so it can be persisted on the workspace theme settings.
- */
-export function extractChromeSectionFromPage(
+function serializeChildBlocksRecursive(
     page: Page,
-    chromeId: string,
-): StudioSection | null {
-    const block = page.blocks[chromeId];
+    childIds: string[],
+    baseBlocks?: Record<string, StudioBlock>,
+): { blocks: Record<string, StudioBlock>; block_order: string[] } {
+    const outBlocks: Record<string, StudioBlock> = {};
+    const outOrder: string[] = [];
 
-    if (!block) {
-        return null;
-    }
-
-    const childBlocks: Record<string, StudioBlock> = {};
-    const childOrder: string[] = [];
-
-    for (const rawChildId of block.children ?? []) {
+    for (const rawChildId of childIds) {
         const child = page.blocks[rawChildId];
 
         if (!child) {
@@ -179,20 +230,117 @@ export function extractChromeSectionFromPage(
 
         const split = splitCompositeBlockId(rawChildId);
         const localId = sanitizeIdSegment(split.blockId ?? rawChildId, 'b');
+        const baseChild = baseBlocks?.[localId];
 
-        childBlocks[localId] = {
+        const studioBlock: StudioBlock = {
             type: extractLocalBlockType(child.type),
             settings: cloneJson(child.properties ?? {}),
-            ...(child.disabled ? { disabled: true } : {}),
         };
-        childOrder.push(localId);
+
+        if (child.disabled) {
+            studioBlock.disabled = true;
+        } else if (baseChild && typeof baseChild.disabled === 'boolean') {
+            studioBlock.disabled = false;
+        }
+
+        if (child.static) {
+            studioBlock.static = true;
+        }
+
+        const grandChildIds = child.children ?? [];
+
+        if (
+            grandChildIds.length > 0 ||
+            baseChild?.blocks !== undefined ||
+            baseChild?.block_order !== undefined
+        ) {
+            const nested = serializeChildBlocksRecursive(
+                page,
+                grandChildIds,
+                baseChild?.blocks,
+            );
+            studioBlock.blocks = nested.blocks;
+            studioBlock.block_order = nested.block_order;
+        }
+
+        outBlocks[localId] = studioBlock;
+        outOrder.push(localId);
     }
 
-    return {
-        type: chromeId,
-        settings: cloneJson(block.properties ?? {}),
-        ...(block.disabled ? { disabled: true } : {}),
-        blocks: childBlocks,
-        block_order: childOrder,
-    };
+    return { blocks: outBlocks, block_order: outOrder };
+}
+
+/**
+ * Extract all non-`main` shared regions from a Pagekit `Page` into `StudioRegionsMap`.
+ */
+export function extractRegionsFromPage(
+    page: Page,
+    baseRegions?: StudioRegionsMap,
+): StudioRegionsMap {
+    const out: StudioRegionsMap = {};
+
+    for (const region of page.regions) {
+        const regionId = region.id || region.name;
+
+        if (!regionId || regionId === MAIN_REGION_ID) {
+            continue;
+        }
+
+        const baseRegion = baseRegions?.[regionId];
+        const sections: Record<string, StudioSection> = {};
+        const order: string[] = [];
+
+        for (const rawSectionId of region.blocks ?? []) {
+            const sectionBlock = page.blocks[rawSectionId];
+
+            if (!sectionBlock) {
+                continue;
+            }
+
+            const sectionId = sanitizeIdSegment(rawSectionId, 'sec');
+            const baseSection = baseRegion?.sections?.[sectionId];
+
+            const section: StudioSection = {
+                type: stripSectionTypePrefix(sectionBlock.type),
+                settings: cloneJson(sectionBlock.properties ?? {}),
+            };
+
+            if (sectionBlock.disabled) {
+                section.disabled = true;
+            } else if (
+                baseSection &&
+                typeof baseSection.disabled === 'boolean'
+            ) {
+                section.disabled = false;
+            }
+
+            const childIds = sectionBlock.children ?? [];
+
+            if (
+                childIds.length > 0 ||
+                baseSection?.blocks !== undefined ||
+                baseSection?.block_order !== undefined
+            ) {
+                const nested = serializeChildBlocksRecursive(
+                    page,
+                    childIds,
+                    baseSection?.blocks,
+                );
+                section.blocks = nested.blocks;
+                section.block_order = nested.block_order;
+            }
+
+            sections[sectionId] = section;
+            order.push(sectionId);
+        }
+
+        out[regionId] = {
+            id: regionId,
+            name: region.name || baseRegion?.name || regionId,
+            sections,
+            order,
+        };
+    }
+
+    return out;
 }

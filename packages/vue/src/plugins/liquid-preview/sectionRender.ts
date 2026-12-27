@@ -2,7 +2,7 @@ import type { PagekitEditor } from '@pagekitjs/editor';
 import type { Block, UpdatesEvent } from '@pagekitjs/types';
 import {
     editorPageToStudioPage,
-    extractChromeSectionFromPage,
+    extractRegionsFromPage,
     splitCompositeBlockId,
 } from '../../adapter';
 import {
@@ -13,6 +13,7 @@ import { sendPreviewMessage, toPlainData } from '../../protocol/messages';
 import type {
     StudioBridge,
     StudioPage,
+    StudioRegionsMap,
     StudioSection,
 } from '../../types';
 
@@ -20,9 +21,9 @@ export interface SectionRenderOptions {
     bridge: StudioBridge;
     pageId: string;
     getBasePage: () => StudioPage;
+    getBaseRegions?: () => StudioRegionsMap;
     getBaseVersion?: () => number;
     getThemeSettings?: () => Record<string, unknown>;
-    chromeRegionIds: readonly string[];
     onRenderError?: (error: unknown) => void;
     onRenderStateChange?: (isRendering: boolean) => void;
 }
@@ -155,17 +156,16 @@ export function wireSectionRenderUpdates(
             }
         }
 
+        const liveRegions = extractRegionsFromPage(
+            currentPage,
+            options.getBaseRegions?.(),
+        );
         const liveSettings: Record<string, unknown> = {
             ...options.getThemeSettings?.(),
+            ...(Object.keys(liveRegions).length > 0
+                ? { regions: liveRegions }
+                : {}),
         };
-
-        for (const regionId of options.chromeRegionIds) {
-            const section = extractChromeSectionFromPage(currentPage, regionId);
-
-            if (section) {
-                liveSettings[`${regionId}_section`] = section;
-            }
-        }
 
         void options.bridge
             .renderSections(
@@ -178,6 +178,7 @@ export function wireSectionRenderUpdates(
                         order: currentStudioPage.order,
                         sections: partialSections,
                     },
+                    regions: liveRegions,
                     baseVersion: options.getBaseVersion?.(),
                     settings: liveSettings,
                     mode: 'editor',

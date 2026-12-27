@@ -1,10 +1,6 @@
 import type { Page } from '@pagekitjs/types';
 import { MAIN_REGION_ID } from '../core/constants';
-import type {
-    StudioBlock,
-    StudioPage,
-    StudioSection,
-} from '../types';
+import type { StudioBlock, StudioPage, StudioSection } from '../types';
 import {
     extractLocalBlockType,
     sanitizeIdSegment,
@@ -16,9 +12,67 @@ function cloneJson<T>(value: T): T {
     return JSON.parse(JSON.stringify(value)) as T;
 }
 
+function serializeBlocksRecursive(
+    page: Page,
+    childIds: string[],
+    baseBlocks?: Record<string, StudioBlock>,
+): { blocks: Record<string, StudioBlock>; block_order: string[] } {
+    const childBlocks: Record<string, StudioBlock> = {};
+    const childOrder: string[] = [];
+
+    for (const rawChildId of childIds) {
+        const childBlock = page.blocks[rawChildId];
+
+        if (!childBlock) {
+            continue;
+        }
+
+        const split = splitCompositeBlockId(rawChildId);
+        const localId = sanitizeIdSegment(split.blockId ?? rawChildId, 'b');
+        const localType = extractLocalBlockType(childBlock.type);
+        const baseChild = baseBlocks?.[localId];
+
+        const studioBlock: StudioBlock = {
+            type: localType,
+            settings: cloneJson(childBlock.properties ?? {}),
+        };
+
+        if (childBlock.disabled) {
+            studioBlock.disabled = true;
+        } else if (baseChild && typeof baseChild.disabled === 'boolean') {
+            studioBlock.disabled = false;
+        }
+
+        if (childBlock.static) {
+            studioBlock.static = true;
+        }
+
+        const nestedChildIds = childBlock.children ?? [];
+
+        if (
+            nestedChildIds.length > 0 ||
+            baseChild?.blocks !== undefined ||
+            baseChild?.block_order !== undefined
+        ) {
+            const nested = serializeBlocksRecursive(
+                page,
+                nestedChildIds,
+                baseChild?.blocks,
+            );
+            studioBlock.blocks = nested.blocks;
+            studioBlock.block_order = nested.block_order;
+        }
+
+        childBlocks[localId] = studioBlock;
+        childOrder.push(localId);
+    }
+
+    return { blocks: childBlocks, block_order: childOrder };
+}
+
 /**
  * Convert a Pagekit `Page` back into a Studio Page v2 payload,
- * preserving envelope metadata (`schema_version`, `layout`).
+ * preserving envelope metadata (`schema_version`, `layout`) and recursive nested blocks.
  */
 export function editorPageToStudioPage(
     page: Page,
@@ -59,44 +113,13 @@ export function editorPageToStudioPage(
             baseSection?.blocks !== undefined ||
             baseSection?.block_order !== undefined
         ) {
-            const childBlocks: Record<string, StudioBlock> = {};
-            const childOrder: string[] = [];
-
-            for (const rawChildId of childIds) {
-                const childBlock = page.blocks[rawChildId];
-
-                if (!childBlock) {
-                    continue;
-                }
-
-                const split = splitCompositeBlockId(rawChildId);
-                const localId = sanitizeIdSegment(
-                    split.blockId ?? rawChildId,
-                    'b',
-                );
-                const localType = extractLocalBlockType(childBlock.type);
-                const baseChild = baseSection?.blocks?.[localId];
-
-                const studioBlock: StudioBlock = {
-                    type: localType,
-                    settings: cloneJson(childBlock.properties ?? {}),
-                };
-
-                if (childBlock.disabled) {
-                    studioBlock.disabled = true;
-                } else if (
-                    baseChild &&
-                    typeof baseChild.disabled === 'boolean'
-                ) {
-                    studioBlock.disabled = false;
-                }
-
-                childBlocks[localId] = studioBlock;
-                childOrder.push(localId);
-            }
-
-            section.blocks = childBlocks;
-            section.block_order = childOrder;
+            const serialized = serializeBlocksRecursive(
+                page,
+                childIds,
+                baseSection?.blocks,
+            );
+            section.blocks = serialized.blocks;
+            section.block_order = serialized.block_order;
         }
 
         order.push(sectionId);

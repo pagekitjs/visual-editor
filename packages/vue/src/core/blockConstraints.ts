@@ -5,15 +5,14 @@ import {
     matchesCondition,
     type VisibilityCondition,
 } from '../utils/patternMatcher';
-import { DEFAULT_CHROME_REGION_IDS } from './constants';
+import { MAX_BLOCK_DEPTH } from './constants';
 
 export interface BlockFilterOptions {
     getPage: () => Page | null;
     getBlockSchemas?: () => BlockSchema[];
     getSectionSchemas?: () => Record<string, SectionSchema>;
     getTemplateName?: () => string | undefined;
-    /** Section types managed as static chrome regions (not insertable into main). */
-    staticSectionTypes?: readonly string[];
+    maxBlockDepth?: number;
 }
 
 export interface BlockFilterContext {
@@ -32,19 +31,34 @@ interface StudioBlockMeta {
     maxBlocks?: number;
 }
 
+function getBlockDepth(page: Page, blockId: string): number {
+    let depth = 0;
+    let current = page.blocks[blockId];
+    const visited = new Set<string>();
+
+    while (current?.parentId) {
+        if (visited.has(current.id)) {
+            break;
+        }
+        visited.add(current.id);
+        depth++;
+        current = page.blocks[current.parentId];
+    }
+
+    return depth;
+}
+
 /**
- * Build a `@pagekitjs/editor` `blockFilterFunction` enforcing Shopify's
+ * Build a `@pagekitjs/editor` `blockFilterFunction` enforcing Pagekit Studio's
  * Section vs Block placement contract:
- * - At the region root (`!parentId`), only Sections (`meta.isSection === true`) may be added
- * - Inside a Section or container (`parentId` set), Sections cannot be nested
+ * - At any region root (`!parentId`), only Sections (`meta.isSection === true`) may be added
+ * - Inside a Section or container Block (`parentId` set), Sections cannot be nested
  * - `disabledOn` / `enabledOn` region & template glob rules
- * - static chrome exclusions (`header`, `footer`, or `meta.static === true`)
- * - section `limit` and `maxBlocks`
+ * - Nested container depth cap (`maxBlockDepth`, default 8)
+ * - Per-section / per-container `limit` and `maxBlocks`
  */
 export function createBlockFilter(options: BlockFilterOptions) {
-    const staticSet = new Set<string>(
-        options.staticSectionTypes ?? DEFAULT_CHROME_REGION_IDS,
-    );
+    const maxDepth = options.maxBlockDepth ?? MAX_BLOCK_DEPTH;
 
     return (blockSchema: BlockSchema, context: BlockFilterContext): boolean => {
         const page = options.getPage();
@@ -55,7 +69,7 @@ export function createBlockFilter(options: BlockFilterOptions) {
 
         const pageContext = {
             template: options.getTemplateName?.(),
-            region: context.regionName ?? context.regionId,
+            region: context.regionId ?? context.regionName,
         };
 
         const meta = blockSchema.meta as StudioBlockMeta | undefined;
@@ -89,12 +103,11 @@ export function createBlockFilter(options: BlockFilterOptions) {
                 return false;
             }
 
-            const secType = stripSectionTypePrefix(blockSchema.type);
-
-            if (staticSet.has(secType) || meta?.static === true) {
+            if (meta?.static === true) {
                 return false;
             }
 
+            const secType = stripSectionTypePrefix(blockSchema.type);
             const limit =
                 typeof meta?.limit === 'number'
                     ? meta.limit
@@ -123,6 +136,13 @@ export function createBlockFilter(options: BlockFilterOptions) {
             return true;
         }
 
+        // Enforce maximum nesting depth (1 = direct child of section, up to maxDepth)
+        const nextDepth = getBlockDepth(page, parentBlockId) + 1;
+
+        if (nextDepth > maxDepth) {
+            return false;
+        }
+
         const parentBlockSchema = options
             .getBlockSchemas?.()
             .find((s) => s.type === parent.type);
@@ -140,6 +160,16 @@ export function createBlockFilter(options: BlockFilterOptions) {
             parent.children.length >= maxBlocks
         ) {
             return false;
+        }
+
+        if (typeof meta?.limit === 'number' && meta.limit > 0) {
+            const siblingCount = parent.children
+                .map((id) => page.blocks[id])
+                .filter((b) => b && b.type === blockSchema.type).length;
+
+            if (siblingCount >= meta.limit) {
+                return false;
+            }
         }
 
         return true;

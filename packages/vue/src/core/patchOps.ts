@@ -1,7 +1,31 @@
-import type { StudioPage, StudioPatchOp } from '../types';
+import type {
+    StudioBlock,
+    StudioPage,
+    StudioPatchOp,
+    StudioSection,
+} from '../types';
 
 function cloneJson<T>(value: T): T {
     return JSON.parse(JSON.stringify(value)) as T;
+}
+
+function resolveContainer(
+    section: StudioSection,
+    parentPath?: string[],
+): StudioSection | StudioBlock | null {
+    let cursor: StudioSection | StudioBlock = section;
+
+    for (const ancestorId of parentPath ?? []) {
+        const nextBlock = cursor.blocks?.[ancestorId];
+
+        if (!nextBlock) {
+            return null;
+        }
+
+        cursor = nextBlock;
+    }
+
+    return cursor;
 }
 
 function setNestedValue(
@@ -102,42 +126,53 @@ export function applyOpsOptimistically(
                 continue;
             }
 
-            if (!section.blocks) {
-                section.blocks = {};
+            const container = resolveContainer(section, op.parent_path);
+
+            if (!container) {
+                continue;
             }
 
-            if (!section.block_order) {
-                section.block_order = [];
+            if (!container.blocks) {
+                container.blocks = {};
+            }
+
+            if (!container.block_order) {
+                container.block_order = [];
             }
 
             const id = op.id ?? `b_${Math.random().toString(36).slice(2, 10)}`;
-            section.blocks[id] = {
+            container.blocks[id] = {
                 type: op.type,
                 ...(op.disabled ? { disabled: true } : {}),
+                ...(op.static ? { static: true } : {}),
                 settings: op.settings ? { ...op.settings } : {},
+                ...(op.blocks ? { blocks: cloneJson(op.blocks) } : {}),
+                ...(op.block_order
+                    ? { block_order: [...op.block_order] }
+                    : {}),
             };
 
-            if (!section.block_order.includes(id)) {
+            if (!container.block_order.includes(id)) {
                 if (typeof op.index === 'number') {
-                    section.block_order.splice(
+                    container.block_order.splice(
                         Math.max(
                             0,
-                            Math.min(op.index, section.block_order.length),
+                            Math.min(op.index, container.block_order.length),
                         ),
                         0,
                         id,
                     );
                 } else if (op.after) {
-                    const afterIdx = section.block_order.indexOf(op.after);
-                    section.block_order.splice(
+                    const afterIdx = container.block_order.indexOf(op.after);
+                    container.block_order.splice(
                         afterIdx === -1
-                            ? section.block_order.length
+                            ? container.block_order.length
                             : afterIdx + 1,
                         0,
                         id,
                     );
                 } else {
-                    section.block_order.push(id);
+                    container.block_order.push(id);
                 }
             }
             continue;
@@ -146,35 +181,38 @@ export function applyOpsOptimistically(
         if (op.op === 'move') {
             if (op.block) {
                 const section = next.sections[op.section];
+                const container = section
+                    ? resolveContainer(section, op.parent_path)
+                    : null;
 
-                if (!section?.block_order) {
+                if (!container?.block_order) {
                     continue;
                 }
 
-                section.block_order = section.block_order.filter(
+                container.block_order = container.block_order.filter(
                     (id) => id !== op.block,
                 );
 
                 if (typeof op.index === 'number') {
-                    section.block_order.splice(
+                    container.block_order.splice(
                         Math.max(
                             0,
-                            Math.min(op.index, section.block_order.length),
+                            Math.min(op.index, container.block_order.length),
                         ),
                         0,
                         op.block,
                     );
                 } else if (op.after) {
-                    const afterIdx = section.block_order.indexOf(op.after);
-                    section.block_order.splice(
+                    const afterIdx = container.block_order.indexOf(op.after);
+                    container.block_order.splice(
                         afterIdx === -1
-                            ? section.block_order.length
+                            ? container.block_order.length
                             : afterIdx + 1,
                         0,
                         op.block,
                     );
                 } else {
-                    section.block_order.push(op.block);
+                    container.block_order.push(op.block);
                 }
             } else {
                 next.order = next.order.filter((id) => id !== op.section);
@@ -202,13 +240,16 @@ export function applyOpsOptimistically(
         if (op.op === 'remove') {
             if (op.block) {
                 const section = next.sections[op.section];
+                const container = section
+                    ? resolveContainer(section, op.parent_path)
+                    : null;
 
-                if (section?.blocks) {
-                    delete section.blocks[op.block];
+                if (container?.blocks) {
+                    delete container.blocks[op.block];
                 }
 
-                if (section?.block_order) {
-                    section.block_order = section.block_order.filter(
+                if (container?.block_order) {
+                    container.block_order = container.block_order.filter(
                         (id) => id !== op.block,
                     );
                 }
@@ -226,8 +267,12 @@ export function applyOpsOptimistically(
                 continue;
             }
 
-            if (op.block && section.blocks?.[op.block]) {
-                section.blocks[op.block].disabled = op.disabled;
+            if (op.block) {
+                const container = resolveContainer(section, op.parent_path);
+
+                if (container?.blocks?.[op.block]) {
+                    container.blocks[op.block].disabled = op.disabled;
+                }
             } else {
                 section.disabled = op.disabled;
             }

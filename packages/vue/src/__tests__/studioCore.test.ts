@@ -3,7 +3,7 @@ import { describe, expect, it } from 'bun:test';
 import { mapSettingToPropertyField } from '../adapter/schemas';
 import { createHttpBridge } from '../bridge/createHttpBridge';
 import { createBlockFilter } from '../core/blockConstraints';
-import { createChromeSync } from '../core/chromeSync';
+import { createRegionSync } from '../core/regionSync';
 import { determineBlocksToProcess } from '../core/updateResolution';
 import {
     normalizeThemeSettingsSchema,
@@ -15,7 +15,7 @@ import type { StudioBridge, SectionSchema } from '../types';
 import { matchesCondition, matchPattern } from '../utils/patternMatcher';
 
 describe('@pagekitjs/studio core utilities', () => {
-    it('enforces section limit, max_blocks, and static chrome exclusions in createBlockFilter', () => {
+    it('enforces section limit, max_blocks, enabledOn regions, and maxBlockDepth in createBlockFilter', () => {
         const schemas: Record<string, SectionSchema> = {
             hero: {
                 type: 'hero',
@@ -39,25 +39,58 @@ describe('@pagekitjs/studio core utilities', () => {
                     properties: {},
                     children: ['sec_1.b1', 'sec_1.b2'],
                 },
+                'sec_1.b1': {
+                    id: 'sec_1.b1',
+                    type: 'group',
+                    parentId: 'sec_1',
+                    properties: {},
+                    children: ['sec_1.b1_inner'],
+                },
+                'sec_1.b1_inner': {
+                    id: 'sec_1.b1_inner',
+                    type: 'group',
+                    parentId: 'sec_1.b1',
+                    properties: {},
+                    children: [],
+                },
             },
         };
 
         const filter = createBlockFilter({
             getPage: () => page,
             getSectionSchemas: () => schemas,
+            maxBlockDepth: 2,
         });
 
-        expect(filter({ type: 'section:header' } as BlockSchema, {})).toBe(
-            false,
-        );
-        expect(filter({ type: 'section:footer' } as BlockSchema, {})).toBe(
-            false,
-        );
+        expect(
+            filter(
+                {
+                    type: 'section:header',
+                    meta: { isSection: true, enabledOn: { regions: ['header'] } },
+                } as BlockSchema,
+                { regionId: 'main' },
+            ),
+        ).toBe(false);
+        expect(
+            filter(
+                {
+                    type: 'section:header',
+                    meta: { isSection: true, enabledOn: { regions: ['header'] } },
+                } as BlockSchema,
+                { regionId: 'header' },
+            ),
+        ).toBe(true);
         expect(filter({ type: 'section:hero' } as BlockSchema, {})).toBe(false);
         expect(filter({ type: 'section:faq' } as BlockSchema, {})).toBe(true);
         expect(
-            filter({ type: 'hero.cta' } as BlockSchema, {
+            filter({ type: 'cta' } as BlockSchema, {
                 parentBlockId: 'sec_1',
+            }),
+        ).toBe(false);
+        // Depth 3 exceeds maxBlockDepth = 2
+        expect(
+            filter({ type: 'cta' } as BlockSchema, {
+                parentBlockId: 'sec_1.b1_inner',
             }),
         ).toBe(false);
     });
@@ -265,19 +298,18 @@ describe('@pagekitjs/studio core utilities', () => {
         expect(persistedPayloads).toHaveLength(1);
         expect(persistedPayloads[0]?.brand_color).toBe('#ff0000');
 
-        const chromePayloads: Array<Record<string, unknown>> = [];
-        const chromeSync = createChromeSync({
-            regionIds: ['header'],
+        const regionPayloads: Array<Record<string, unknown>> = [];
+        const regionSync = createRegionSync({
             onPersist: (payload) => {
-                chromePayloads.push(payload);
+                regionPayloads.push(payload);
             },
         });
 
         const prevPage: Page = {
-            regions: [{ id: 'header', name: 'Header', blocks: ['header'] }],
+            regions: [{ id: 'header', name: 'Header', blocks: ['header_1'] }],
             blocks: {
-                header: {
-                    id: 'header',
+                header_1: {
+                    id: 'header_1',
                     type: 'section:header',
                     properties: { sticky: false },
                     children: [],
@@ -285,10 +317,10 @@ describe('@pagekitjs/studio core utilities', () => {
             },
         };
         const nextPage: Page = {
-            regions: [{ id: 'header', name: 'Header', blocks: ['header'] }],
+            regions: [{ id: 'header', name: 'Header', blocks: ['header_1'] }],
             blocks: {
-                header: {
-                    id: 'header',
+                header_1: {
+                    id: 'header_1',
                     type: 'section:header',
                     properties: { sticky: true },
                     children: [],
@@ -296,14 +328,14 @@ describe('@pagekitjs/studio core utilities', () => {
             },
         };
 
-        chromeSync.syncIfChanged(prevPage, nextPage);
-        expect(chromeSync.isDirty.value).toBe(true);
-        expect(chromePayloads).toHaveLength(0);
+        regionSync.syncIfChanged(prevPage, nextPage);
+        expect(regionSync.isDirty.value).toBe(true);
+        expect(regionPayloads).toHaveLength(0);
 
-        const flushed = await chromeSync.flush();
+        const flushed = await regionSync.flush();
         expect(flushed).toBe(true);
-        expect(chromeSync.isDirty.value).toBe(false);
-        expect(chromePayloads).toHaveLength(1);
+        expect(regionSync.isDirty.value).toBe(false);
+        expect(regionPayloads).toHaveLength(1);
     });
 
     it('resolves duplicated UUID child blocks (no dot) to their root section via parentId', () => {

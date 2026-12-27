@@ -1,7 +1,6 @@
 export {
-    FOOTER_REGION_ID,
-    HEADER_REGION_ID,
     MAIN_REGION_ID,
+    MAX_BLOCK_DEPTH,
     SECTION_TYPE_PREFIX,
     extractLocalBlockType,
     isCompositeChildBlockId,
@@ -11,9 +10,8 @@ export {
     stripSectionTypePrefix,
 } from './ids';
 export {
-    extractChromeSectionFromPage,
+    extractRegionsFromPage,
     studioPageToEditorPage,
-    type ChromeSectionsInput,
 } from './toEditorPage';
 export { editorPageToStudioPage } from './toStudioPage';
 export {

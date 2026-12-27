@@ -5,7 +5,6 @@ import PreviewProgressBar from './plugins/liquid-preview/PreviewProgressBar.vue'
 import { useStudioSession } from './session/useStudioSession';
 import type {
     BlockManifest,
-    ChromeSectionsMap,
     FontOption,
     HeaderAction,
     PageListItem,
@@ -14,6 +13,7 @@ import type {
     StudioBridge,
     StudioConfig,
     StudioFeatures,
+    StudioRegionsMap,
     StudioUiOptions,
     ThemeMeta,
     ThemePreset,
@@ -32,7 +32,7 @@ const props = withDefaults(
         page: PageMeta;
         theme: ThemeMeta | null;
         manifest?: BlockManifest | null;
-        chromeSections?: ChromeSectionsMap;
+        regions?: StudioRegionsMap;
         themePresets?: ThemePreset[];
         pages?: PageListItem[];
         pickers?: PickerRegistry;
@@ -45,7 +45,7 @@ const props = withDefaults(
     }>(),
     {
         manifest: null,
-        chromeSections: () => ({}),
+        regions: () => ({}),
         themePresets: () => [],
         pages: () => [],
         pickers: () => ({}),
@@ -78,7 +78,7 @@ const session = useStudioSession({
     page: props.page,
     theme: props.theme,
     manifest: props.manifest,
-    chromeSections: props.chromeSections,
+    regions: props.regions,
     themePresets: props.themePresets,
     pages: props.pages,
     pickers: props.pickers,

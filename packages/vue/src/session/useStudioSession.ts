@@ -15,7 +15,7 @@ import {
     type Ref,
 } from 'vue';
 import {
-    extractChromeSectionFromPage,
+    extractRegionsFromPage,
     manifestToBlockSchemas,
     manifestToSectionIndex,
     pageDiffToOps,
@@ -26,8 +26,7 @@ import { useBunnyFonts } from '../composables/useBunnyFonts';
 import { PAGEKIT_STUDIO_EDITOR } from '../composables/useStudioEditor';
 import { createBlockFilter } from '../core/blockConstraints';
 import { defaultBlockLabel } from '../core/blockLabel';
-import { createChromeSync } from '../core/chromeSync';
-import { DEFAULT_CHROME_REGION_IDS } from '../core/constants';
+import { createRegionSync } from '../core/regionSync';
 import { useStudioStore } from '../core/useStudioStore';
 import { useThemeSettings } from '../core/useThemeSettings';
 import {
@@ -44,7 +43,6 @@ import { createThemeSettingsPlugin } from '../plugins/theme-settings';
 import { createUrlStatePlugin } from '../plugins/url-state';
 import type {
     BlockManifest,
-    ChromeSectionsMap,
     FontOption,
     HeaderAction,
     PageListItem,
@@ -54,6 +52,7 @@ import type {
     StudioBridge,
     StudioConfig,
     StudioFeatures,
+    StudioRegionsMap,
     StudioUiOptions,
     ThemeMeta,
     ThemePreset,
@@ -66,7 +65,7 @@ export interface UseStudioSessionOptions {
     page: PageMeta;
     theme: ThemeMeta | null;
     manifest?: BlockManifest | null;
-    chromeSections: ChromeSectionsMap;
+    regions: StudioRegionsMap;
     themePresets: ThemePreset[];
     pages: PageListItem[];
     pickers: PickerRegistry;
@@ -121,23 +120,20 @@ export function useStudioSession(options: UseStudioSessionOptions) {
         disposers.push(fn);
     };
 
-    const configuredChromeIds =
-        options.config.chromeRegionIds &&
-        options.config.chromeRegionIds.length > 0
-            ? options.config.chromeRegionIds
-            : DEFAULT_CHROME_REGION_IDS;
+    const getRegionSectionIds = (): string[] => {
+        if (!editor) {
+            return Object.values(options.regions).flatMap(
+                (r) => r.order ?? [],
+            );
+        }
 
-    const activeChromeRegionIds = computed(() =>
-        Object.keys(options.chromeSections).filter(
-            (key) => options.chromeSections[key] != null,
-        ),
-    );
+        const currentRegions = extractRegionsFromPage(
+            editor.engine.getPage(),
+            options.regions,
+        );
 
-    const effectiveChromeIds = computed<readonly string[]>(() =>
-        activeChromeRegionIds.value.length > 0
-            ? activeChromeRegionIds.value
-            : configuredChromeIds,
-    );
+        return Object.values(currentRegions).flatMap((r) => r.order ?? []);
+    };
 
     const sectionSchemas = computed<Record<string, SectionSchema>>(() => {
         if (options.manifest) {
@@ -178,19 +174,15 @@ export function useStudioSession(options: UseStudioSessionOptions) {
             }
 
             const currentPage = editor.engine.getPage();
-            const currentChrome: ChromeSectionsMap = {};
-
-            for (const regionId of activeChromeRegionIds.value) {
-                currentChrome[regionId] = extractChromeSectionFromPage(
-                    currentPage,
-                    regionId,
-                );
-            }
+            const currentRegions = extractRegionsFromPage(
+                currentPage,
+                options.regions,
+            );
 
             const remotePage = studioPageToEditorPage(
                 nextContent,
                 sectionSchemas.value,
-                currentChrome,
+                currentRegions,
             );
             lastReconciledPage = remotePage;
             lastSyncedPage = remotePage;
@@ -206,8 +198,8 @@ export function useStudioSession(options: UseStudioSessionOptions) {
         generateCssVars: options.config.generateCssVars,
     });
 
-    const chromeSync = createChromeSync({
-        regionIds: effectiveChromeIds.value,
+    const regionSync = createRegionSync({
+        getBaseRegions: () => options.regions,
         onPersist: (payload) => options.bridge.updateThemeSettings?.(payload),
     });
 
@@ -215,7 +207,7 @@ export function useStudioSession(options: UseStudioSessionOptions) {
         () =>
             store.hasUnsavedChanges.value ||
             themeSettings.isDirty.value ||
-            chromeSync.isDirty.value,
+            regionSync.isDirty.value,
     );
 
     async function saveAll(): Promise<boolean> {
@@ -243,11 +235,11 @@ export function useStudioSession(options: UseStudioSessionOptions) {
             return false;
         }
 
-        const chromeSaved = await chromeSync.flush();
+        const regionsSaved = await regionSync.flush();
 
-        if (!chromeSaved) {
+        if (!regionsSaved) {
             editor?.ui.toast({
-                title: 'Could not save header/footer changes',
+                title: 'Could not save region changes',
                 type: 'error',
             });
             options.onPublish?.(false);
@@ -264,7 +256,7 @@ export function useStudioSession(options: UseStudioSessionOptions) {
         if (ok && renderSectionsNow) {
             const ids = [
                 ...store.content.value.order,
-                ...effectiveChromeIds.value,
+                ...getRegionSectionIds(),
             ];
 
             if (ids.length > 0) {
@@ -333,16 +325,13 @@ export function useStudioSession(options: UseStudioSessionOptions) {
                 .catch(() => null);
         }
 
-        const includeChrome = activeChromeRegionIds.value.length > 0;
         const resolvedSectionIndex = resolvedManifest
             ? manifestToSectionIndex(resolvedManifest)
             : sectionSchemas.value;
 
         const rawBlockSchemas: BlockSchema[] = resolvedManifest
-            ? manifestToBlockSchemas(resolvedManifest, { includeChrome })
-            : themeToBlockSchemas(resolvedSectionIndex, {
-                  includeChrome,
-              });
+            ? manifestToBlockSchemas(resolvedManifest)
+            : themeToBlockSchemas(resolvedSectionIndex);
 
         // Deep-clone to strip any Vue reactive Proxies before passing into Pagekit Engine
         // (avoids DataCloneError when insertBlockFromPreset/getPage calls structuredClone).
@@ -353,7 +342,7 @@ export function useStudioSession(options: UseStudioSessionOptions) {
         const initialPage = studioPageToEditorPage(
             store.content.value,
             resolvedSectionIndex,
-            options.chromeSections,
+            options.regions,
         );
         lastSyncedPage = initialPage;
 
@@ -380,11 +369,11 @@ export function useStudioSession(options: UseStudioSessionOptions) {
                 bridge: options.bridge,
                 pageId: options.page.id,
                 getBasePage: () => store.content.value,
+                getBaseRegions: () => options.regions,
                 getBaseVersion: () => store.versionNumber.value,
                 getThemeSettings: () => themeSettings.values.value,
                 sessionKey,
                 hashPrefix: options.config.hashPrefix ?? 'studio',
-                chromeRegionIds: effectiveChromeIds.value,
                 registerCleanup,
                 onRenderError: options.onPreviewError,
                 onRenderStateChange: (rendering) => {
@@ -436,7 +425,7 @@ export function useStudioSession(options: UseStudioSessionOptions) {
                         key === 'favicon' ||
                         key.startsWith('social_')
                     ) {
-                        renderSectionsNow?.([...effectiveChromeIds.value]);
+                        renderSectionsNow?.(getRegionSectionIds());
                     }
                 },
             }),
@@ -507,7 +496,6 @@ export function useStudioSession(options: UseStudioSessionOptions) {
                 getBlockSchemas: () => blockSchemas,
                 getSectionSchemas: () => resolvedSectionIndex,
                 getTemplateName: () => options.page.content.layout,
-                staticSectionTypes: effectiveChromeIds.value,
             }),
             previewUpdateDelay: options.config.previewUpdateDelay ?? 150,
             plugins: [...builtInPlugins, ...options.plugins],
@@ -551,7 +539,7 @@ export function useStudioSession(options: UseStudioSessionOptions) {
                 }
 
                 lastReconciledPage = null;
-                chromeSync.syncIfChanged(lastSyncedPage, nextPage);
+                regionSync.syncIfChanged(lastSyncedPage, nextPage);
 
                 const ops = pageDiffToOps(
                     updates,
@@ -582,7 +570,7 @@ export function useStudioSession(options: UseStudioSessionOptions) {
     });
 
     onBeforeUnmount(() => {
-        chromeSync.cancel();
+        regionSync.cancel();
 
         while (disposers.length > 0) {
             const dispose = disposers.pop();
