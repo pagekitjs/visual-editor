@@ -58,24 +58,6 @@ parameters:
 			message: '#^Call to function is_array\(\) with array\<string, mixed\> will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
-			path: src/Liquid/WebLiquidRenderer.php
-
-		-
-			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: src/Liquid/WebLiquidRenderer.php
-
-		-
-			message: '#^Instanceof between PagekitStudio\\Liquid\\Drops\\BlockDrop and PagekitStudio\\Liquid\\Drops\\BlockDrop will always evaluate to true\.$#'
-			identifier: instanceof.alwaysTrue
-			count: 1
-			path: src/Liquid/WebLiquidRenderer.php
-
-		-
-			message: '#^Call to function is_array\(\) with array\<string, mixed\> will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
 			path: src/Pages/PageValidator.php
 
 		-

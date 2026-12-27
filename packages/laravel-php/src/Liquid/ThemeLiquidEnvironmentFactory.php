@@ -4,6 +4,7 @@ namespace PagekitStudio\Liquid;
 
 use Keepsuit\Liquid\Environment;
 use Keepsuit\Liquid\EnvironmentFactory;
+use Keepsuit\Liquid\Extensions\Extension;
 use Keepsuit\Liquid\FileSystems\ArrayFileSystem;
 use Keepsuit\Liquid\Render\ResourceLimits;
 use Keepsuit\Liquid\Security\TemplatePolicy;
@@ -50,15 +51,17 @@ class ThemeLiquidEnvironmentFactory
     /**
      * Build a sandboxed `0x15f/liquid` environment scoped to an authorized theme
      * package snapshot with `TemplatePolicy`, cumulative/time `ResourceLimits`,
-     * and custom Pagekit Studio theme tags & filters.
+     * and custom Pagekit Studio + host-registered Liquid extensions.
      *
      * @param  array<string, string>  $themeFiles
      * @param  list<class-string>  $extraAllowedClasses
+     * @param  list<Extension>  $extraExtensions
      */
     public function make(
         array $themeFiles = [],
         ?ResourceLimits $resourceLimits = null,
         array $extraAllowedClasses = [],
+        array $extraExtensions = [],
     ): Environment {
         $limits = $resourceLimits ?? $this->resolveDefaultResourceLimits();
 
@@ -72,13 +75,18 @@ class ThemeLiquidEnvironmentFactory
             allowedClasses: $allowedClasses,
         );
 
-        return EnvironmentFactory::forUntrustedTemplates($policy)
+        $factory = EnvironmentFactory::forUntrustedTemplates($policy)
             ->setFilesystem(new ArrayFileSystem($this->extractSnippetSnapshot($themeFiles)))
             ->setResourceLimits($limits)
             ->setStrictFilters(false)
             ->setRethrowErrors(true)
-            ->addExtension(new ThemeLiquidExtension)
-            ->build();
+            ->addExtension(new ThemeLiquidExtension);
+
+        foreach ($extraExtensions as $extension) {
+            $factory->addExtension($extension);
+        }
+
+        return $factory->build();
     }
 
     /**

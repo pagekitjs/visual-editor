@@ -3,6 +3,7 @@
 namespace PagekitStudio\Settings\Types;
 
 use PagekitStudio\Data\ValidationIssue;
+use PagekitStudio\Rendering\HydrationContext;
 use PagekitStudio\Settings\AbstractSettingType;
 use PagekitStudio\Settings\SettingContext;
 use PagekitStudio\Themes\TokenNamespace;
@@ -88,6 +89,15 @@ final class MediaAndLinkSettingType extends AbstractSettingType
         }
 
         return null;
+    }
+
+    public function hydrate(mixed $value, array $definition, HydrationContext $context): mixed
+    {
+        if ($this->typeName === 'link_list' && is_string($value)) {
+            return $context->resolveMenu($value);
+        }
+
+        return $value;
     }
 
     public function ui(): array

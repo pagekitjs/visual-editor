@@ -3,6 +3,7 @@
 namespace PagekitStudio\Settings\Types;
 
 use PagekitStudio\Data\ValidationIssue;
+use PagekitStudio\Rendering\HydrationContext;
 use PagekitStudio\Settings\AbstractSettingType;
 use PagekitStudio\Settings\SettingContext;
 
@@ -57,6 +58,15 @@ final class TextSettingType extends AbstractSettingType
         }
 
         return $issues;
+    }
+
+    public function hydrate(mixed $value, array $definition, HydrationContext $context): mixed
+    {
+        if ($this->allowRichHtml && is_string($value)) {
+            return $context->richTextSanitizer->sanitize($value);
+        }
+
+        return $value;
     }
 
     public function ui(): array

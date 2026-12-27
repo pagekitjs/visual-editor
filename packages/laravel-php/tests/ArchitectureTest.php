@@ -30,9 +30,7 @@ final class ArchitectureTest extends TestCase
         'Facades/Studio.php',
         'Http/Controllers/StudioController.php',
         'Http/Controllers/ThemeAssetController.php',
-        'Liquid/PlatformBlockRegistry.php',
         'Liquid/ThemeLiquidEnvironmentFactory.php',
-        'Liquid/WebLiquidRenderer.php',
         'Pages/PageSchema.php',
         'Pages/PatchEngine.php',
         'Pages/RichTextSanitizer.php',
@@ -44,19 +42,11 @@ final class ArchitectureTest extends TestCase
     ];
 
     /**
-     * P2 allow-list: files in src/ that still contain hardcoded monolith conventions.
+     * P2 allow-list: must remain empty (zero hardcoded monolith conventions in src/).
      *
      * @var array<int, string>
      */
-    private const P2_ALLOW_LIST = [
-        'Contracts/PlatformBlockRenderer.php',
-        'Liquid/PlatformBlockRegistry.php',
-        'Liquid/Tags/PlatformBlockTag.php',
-        'Liquid/Tags/PlatformSlotTag.php',
-        'Liquid/ThemeLiquidExtension.php',
-        'Liquid/WebLiquidRenderer.php',
-        'StudioServiceProvider.php',
-    ];
+    private const P2_ALLOW_LIST = [];
 
     public function test_p1_core_has_no_new_laravel_framework_leakage(): void
     {
@@ -138,6 +128,37 @@ final class ArchitectureTest extends TestCase
                 "src/{$relativePath} must not contain hardcoded '--yp-' tokens.",
             );
         }
+    }
+
+    public function test_renderer_facade_and_rendering_pipeline_classes_stay_compact(): void
+    {
+        $files = $this->sourceFiles();
+        $facadeLines = substr_count($files['Liquid/WebLiquidRenderer.php'], "\n") + 1;
+
+        $this->assertLessThanOrEqual(
+            115,
+            $facadeLines,
+            "WebLiquidRenderer must remain a thin facade (<= 115 lines, got {$facadeLines}).",
+        );
+
+        $renderingCount = 0;
+
+        foreach ($files as $relativePath => $contents) {
+            if (! str_starts_with($relativePath, 'Rendering/')) {
+                continue;
+            }
+
+            $renderingCount++;
+            $lines = substr_count($contents, "\n") + 1;
+
+            $this->assertLessThanOrEqual(
+                220,
+                $lines,
+                "src/{$relativePath} exceeds single-responsibility line budget (<= 220 lines, got {$lines}).",
+            );
+        }
+
+        $this->assertGreaterThanOrEqual(8, $renderingCount);
     }
 
     /**

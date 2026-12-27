@@ -2,22 +2,40 @@
 
 namespace PagekitStudio\Tests;
 
+use Keepsuit\Liquid\Drop;
+use Keepsuit\Liquid\Filters\FiltersProvider;
+use Keepsuit\Liquid\Parse\TagParseContext;
+use Keepsuit\Liquid\Render\RenderContext;
+use Keepsuit\Liquid\Tag;
 use Orchestra\Testbench\TestCase;
 use PagekitStudio\Assets\AssetContributorRegistry;
 use PagekitStudio\Assets\Assets;
 use PagekitStudio\Assets\ScriptAsset;
 use PagekitStudio\Assets\StyleAsset;
+use PagekitStudio\Blocks\BlockContext;
+use PagekitStudio\Blocks\BlockDefinition;
+use PagekitStudio\Blocks\BlockRegistry;
+use PagekitStudio\Blocks\Contracts\DefinesBlock;
+use PagekitStudio\Blocks\Sources\ConfigBlockSource;
+use PagekitStudio\Contracts\HostBlock;
 use PagekitStudio\Data\RenderedSectionPayload;
 use PagekitStudio\Data\RenderRequest;
 use PagekitStudio\Enums\RenderMode;
-use PagekitStudio\Liquid\PlatformBlockRegistry;
+use PagekitStudio\Liquid\Contracts\LiquidExtension;
+use PagekitStudio\Liquid\HostBlockRegistry;
+use PagekitStudio\Liquid\LiquidExtensionRegistry;
 use PagekitStudio\Liquid\ThemeLiquidEnvironmentFactory;
 use PagekitStudio\Liquid\WebLiquidRenderer;
 use PagekitStudio\Pages\RichTextSanitizer;
 use PagekitStudio\Pages\UrlSettingValidator;
+use PagekitStudio\Rendering\FontCatalog;
+use PagekitStudio\Rendering\HydrationContext;
 use PagekitStudio\Services\SectionEffectsResponseBuilder;
+use PagekitStudio\Settings\AbstractSettingType;
+use PagekitStudio\Settings\SettingContext;
 use PagekitStudio\Settings\SettingTypeRegistry;
 use PagekitStudio\Storage\Drivers\LocalDirectoryThemeStorage;
+use PagekitStudio\StudioManager;
 use PagekitStudio\Themes\Compiler\ThemeCompiler;
 use PagekitStudio\Themes\ThemeLinter;
 use PagekitStudio\Themes\ThemePackageLoader;
@@ -60,7 +78,6 @@ final class AssetsAndStylesPipelineTest extends TestCase
             tokenResolver: $tokenResolver,
             cssGenerator: new ThemeTokenCssGenerator($tokenResolver),
             liquidFactory: new ThemeLiquidEnvironmentFactory,
-            platformBlocks: new PlatformBlockRegistry,
             richTextSanitizer: new RichTextSanitizer(new UrlSettingValidator),
             themeStorage: new LocalDirectoryThemeStorage(dirname($this->defaultThemeDir())),
             themeCompiler: new ThemeCompiler(new SettingTypeRegistry),
@@ -191,7 +208,6 @@ final class AssetsAndStylesPipelineTest extends TestCase
                 tokenResolver: $tokenResolver,
                 cssGenerator: new ThemeTokenCssGenerator($tokenResolver),
                 liquidFactory: new ThemeLiquidEnvironmentFactory,
-                platformBlocks: new PlatformBlockRegistry,
                 richTextSanitizer: new RichTextSanitizer(new UrlSettingValidator),
                 themeStorage: new LocalDirectoryThemeStorage($root),
                 themeCompiler: new ThemeCompiler(new SettingTypeRegistry),
@@ -278,5 +294,238 @@ final class AssetsAndStylesPipelineTest extends TestCase
         } finally {
             $this->removeDirectory($root);
         }
+    }
+
+    public function test_freedom_registers_custom_setting_type_liquid_extension_and_host_block_without_editing_package(): void
+    {
+        $root = sys_get_temp_dir().'/studio-ext-freedom-'.uniqid();
+        $themeDir = $root.'/custom-ext';
+
+        mkdir($themeDir.'/layouts', 0777, true);
+        mkdir($themeDir.'/sections/showcase', 0777, true);
+        mkdir($themeDir.'/sections/plain', 0777, true);
+
+        file_put_contents($themeDir.'/theme.json', json_encode([
+            'name' => 'Extensible Theme',
+            'slug' => 'custom-ext',
+            'semver' => '1.0.0',
+            'schema_version' => '2.0',
+            'min_platform_version' => '2.0.0',
+            'tokens' => ['prefix' => '--ext-'],
+        ], JSON_THROW_ON_ERROR));
+
+        file_put_contents($themeDir.'/layouts/page.liquid', '<!doctype html><html><head>{{ content_for_header }}</head><body>{% content_for_sections %}{{ content_for_footer }}</body></html>');
+
+        file_put_contents($themeDir.'/sections/showcase/schema.json', json_encode([
+            'type' => 'showcase',
+            'name' => 'Showcase',
+            'settings' => [
+                ['id' => 'callout', 'type' => 'callout_badge', 'default' => 'launch'],
+            ],
+        ], JSON_THROW_ON_ERROR));
+        file_put_contents(
+            $themeDir.'/sections/showcase/web.liquid',
+            '<section><span class="hydrated">{{ section.settings.callout.upper }}</span><em>{{ "ready" | shout }}</em><small>{% stamp_tag %}</small>{% host_block "promo_banner" %}</section>',
+        );
+
+        file_put_contents($themeDir.'/sections/plain/schema.json', json_encode([
+            'type' => 'plain',
+            'name' => 'Plain',
+            'settings' => [],
+        ], JSON_THROW_ON_ERROR));
+        file_put_contents($themeDir.'/sections/plain/web.liquid', '<section>Plain only</section>');
+
+        try {
+            $settingTypes = new SettingTypeRegistry;
+            $settingTypes->register(new FixtureCalloutSettingType);
+
+            $liquidExtensions = new LiquidExtensionRegistry;
+            $liquidExtensions->register(new FixtureLiquidExtension);
+
+            $hostBlocks = new HostBlockRegistry;
+            $configSource = new ConfigBlockSource;
+            $blockRegistry = new BlockRegistry;
+            $blockRegistry->register($configSource);
+
+            $studio = new StudioManager(
+                registry: $blockRegistry,
+                configSource: $configSource,
+                hostBlocks: $hostBlocks,
+                liquidExtensions: $liquidExtensions,
+                settingTypes: $settingTypes,
+            );
+            $studio->hostBlock(new FixturePromoHostBlock);
+
+            // HostBlock implementing DefinesBlock automatically appears in BlockManifest
+            $manifest = $studio->manifest(new BlockContext('tenant-1', 'custom-ext', '1.0.0'));
+            $this->assertNotNull($manifest->find('platform:promo_banner'));
+
+            $loader = new ThemePackageLoader;
+            $package = $loader->loadFromDirectory($themeDir);
+            $tokenResolver = new ThemeTokenResolver;
+
+            $renderer = new WebLiquidRenderer(
+                packageLoader: $loader,
+                tokenResolver: $tokenResolver,
+                cssGenerator: new ThemeTokenCssGenerator($tokenResolver, $settingTypes),
+                liquidFactory: new ThemeLiquidEnvironmentFactory,
+                richTextSanitizer: new RichTextSanitizer(new UrlSettingValidator),
+                themeStorage: new LocalDirectoryThemeStorage($root),
+                themeCompiler: new ThemeCompiler($settingTypes),
+                hostBlocks: $hostBlocks,
+                liquidExtensions: $liquidExtensions,
+                settingTypes: $settingTypes,
+                fontCatalog: FontCatalog::fromArray(['inter' => ['family' => 'Inter', 'files' => []]]),
+            );
+
+            // P6: Page without host_block emits ZERO promo_banner assets
+            $plainHtml = $renderer->render(new RenderRequest(
+                mode: RenderMode::Live,
+                themeId: 'custom-ext',
+                themeVersion: '1.0.0',
+                themeDigest: $package->digest,
+                themeFilesPath: $themeDir,
+                themeSettingsSchema: [],
+                page: [
+                    'schema_version' => '2.0',
+                    'layout' => 'page',
+                    'sections' => ['p1' => ['type' => 'plain', 'settings' => []]],
+                    'order' => ['p1'],
+                ],
+            ))->html;
+
+            $this->assertStringNotContainsString('.promo-banner', $plainHtml);
+            $this->assertStringNotContainsString('__PROMO_INIT__', $plainHtml);
+
+            // Page using custom SettingType + LiquidExtension + HostBlock renders everything cleanly
+            $fullHtml = $renderer->render(new RenderRequest(
+                mode: RenderMode::Live,
+                themeId: 'custom-ext',
+                themeVersion: '1.0.0',
+                themeDigest: $package->digest,
+                themeFilesPath: $themeDir,
+                themeSettingsSchema: [],
+                page: [
+                    'schema_version' => '2.0',
+                    'layout' => 'page',
+                    'sections' => ['s1' => ['type' => 'showcase', 'settings' => ['callout' => 'launch']]],
+                    'order' => ['s1'],
+                ],
+                cspNonce: 'ext-nonce',
+            ))->html;
+
+            $this->assertStringContainsString('<span class="hydrated">LAUNCH</span>', $fullHtml);
+            $this->assertStringContainsString('<em>READY!</em>', $fullHtml);
+            $this->assertStringContainsString('<small>STAMP-OK</small>', $fullHtml);
+            $this->assertStringContainsString('<aside class="promo-banner">Host Promo</aside>', $fullHtml);
+            $this->assertStringContainsString('.promo-banner { padding: 12px; }', $fullHtml);
+            $this->assertStringContainsString('window.__PROMO_INIT__ = true;', $fullHtml);
+        } finally {
+            $this->removeDirectory($root);
+        }
+    }
+}
+
+final class FixtureCalloutDrop extends Drop
+{
+    public readonly string $upper;
+
+    public function __construct(public readonly string $raw)
+    {
+        $this->upper = strtoupper($raw);
+    }
+}
+
+final class FixtureCalloutSettingType extends AbstractSettingType
+{
+    public function name(): string
+    {
+        return 'callout_badge';
+    }
+
+    public function validate(mixed $value, array $definition, string $path, SettingContext $context): array
+    {
+        return [];
+    }
+
+    public function hydrate(mixed $value, array $definition, HydrationContext $context): mixed
+    {
+        return is_string($value) ? new FixtureCalloutDrop($value) : $value;
+    }
+
+    public function ui(): array
+    {
+        return ['field' => 'text', 'props' => []];
+    }
+}
+
+final class FixtureShoutFilters extends FiltersProvider
+{
+    public function shout(string $value): string
+    {
+        return strtoupper($value).'!';
+    }
+}
+
+final class FixtureStampTag extends Tag
+{
+    public static function tagName(): string
+    {
+        return 'stamp_tag';
+    }
+
+    public function parse(TagParseContext $context): static
+    {
+        return $this;
+    }
+
+    public function render(RenderContext $context): string
+    {
+        return 'STAMP-OK';
+    }
+}
+
+final class FixtureLiquidExtension implements LiquidExtension
+{
+    public function tags(): array
+    {
+        return [FixtureStampTag::class];
+    }
+
+    public function filterProviders(): array
+    {
+        return [FixtureShoutFilters::class];
+    }
+
+    public function allowedClasses(): array
+    {
+        return [FixtureCalloutDrop::class];
+    }
+}
+
+final class FixturePromoHostBlock implements DefinesBlock, HostBlock
+{
+    public function type(): string
+    {
+        return 'promo_banner';
+    }
+
+    public function render(array $settings, array $context, RenderMode $mode): string
+    {
+        return '<aside class="promo-banner">Host Promo</aside>';
+    }
+
+    public function assets(RenderRequest $request): Assets
+    {
+        return Assets::empty()
+            ->withStyle(StyleAsset::inline('host:promo_banner', '.promo-banner { padding: 12px; }'))
+            ->withScript(ScriptAsset::inline('host:promo_banner', 'window.__PROMO_INIT__ = true;'));
+    }
+
+    public function definition(): BlockDefinition
+    {
+        return BlockDefinition::platform('promo_banner')
+            ->name('Promo Banner')
+            ->build();
     }
 }

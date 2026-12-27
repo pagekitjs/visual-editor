@@ -6,7 +6,6 @@ use Orchestra\Testbench\TestCase;
 use PagekitStudio\Data\RenderRequest;
 use PagekitStudio\Data\ThemePackage;
 use PagekitStudio\Enums\RenderMode;
-use PagekitStudio\Liquid\PlatformBlockRegistry;
 use PagekitStudio\Liquid\ThemeLiquidEnvironmentFactory;
 use PagekitStudio\Liquid\WebLiquidRenderer;
 use PagekitStudio\Pages\RichTextSanitizer;
@@ -341,7 +340,6 @@ class ThemePackageAndTokenTest extends TestCase
                 tokenResolver: $tokenResolver,
                 cssGenerator: new ThemeTokenCssGenerator($tokenResolver),
                 liquidFactory: new ThemeLiquidEnvironmentFactory,
-                platformBlocks: new PlatformBlockRegistry,
                 richTextSanitizer: new RichTextSanitizer(new UrlSettingValidator),
                 themeStorage: new LocalDirectoryThemeStorage($root),
                 themeCompiler: new ThemeCompiler(new SettingTypeRegistry),

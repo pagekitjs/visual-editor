@@ -3,6 +3,8 @@
 namespace PagekitStudio\Settings\Types;
 
 use PagekitStudio\Data\ValidationIssue;
+use PagekitStudio\Liquid\Drops\ColorDrop;
+use PagekitStudio\Rendering\HydrationContext;
 use PagekitStudio\Settings\AbstractSettingType;
 use PagekitStudio\Settings\SettingContext;
 use PagekitStudio\Themes\TokenNamespace;
@@ -158,6 +160,15 @@ final class ColorSettingType extends AbstractSettingType
         }
 
         return null;
+    }
+
+    public function hydrate(mixed $value, array $definition, HydrationContext $context): mixed
+    {
+        if ($this->typeName === 'palette_color' && $value !== null && $value !== '') {
+            return ColorDrop::fromValue($value, $context->palette, $context->tokens) ?? $value;
+        }
+
+        return $value;
     }
 
     public function validationRules(array $definition): array

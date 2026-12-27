@@ -13,10 +13,17 @@ use PagekitStudio\Blocks\BlockDefinitionBuilder;
 use PagekitStudio\Blocks\BlockManifest;
 use PagekitStudio\Blocks\BlockRegistry;
 use PagekitStudio\Blocks\Contracts\BlockSource;
+use PagekitStudio\Blocks\Contracts\DefinesBlock;
 use PagekitStudio\Blocks\Sources\ConfigBlockSource;
+use PagekitStudio\Contracts\HostBlock;
 use PagekitStudio\Data\RenderRequest;
 use PagekitStudio\Liquid\Contracts\DropProvider;
+use PagekitStudio\Liquid\Contracts\LiquidExtension;
 use PagekitStudio\Liquid\Drops\DropRegistry;
+use PagekitStudio\Liquid\HostBlockRegistry;
+use PagekitStudio\Liquid\LiquidExtensionRegistry;
+use PagekitStudio\Settings\SettingType;
+use PagekitStudio\Settings\SettingTypeRegistry;
 
 final class StudioManager
 {
@@ -25,6 +32,9 @@ final class StudioManager
         private readonly ConfigBlockSource $configSource,
         private readonly DropRegistry $dropRegistry = new DropRegistry,
         private readonly AssetContributorRegistry $assetContributors = new AssetContributorRegistry,
+        private readonly HostBlockRegistry $hostBlocks = new HostBlockRegistry,
+        private readonly LiquidExtensionRegistry $liquidExtensions = new LiquidExtensionRegistry,
+        private readonly SettingTypeRegistry $settingTypes = new SettingTypeRegistry,
     ) {}
 
     /**
@@ -37,7 +47,7 @@ final class StudioManager
     }
 
     /**
-     * Register an additional `BlockSource` (e.g. Theme, Platform, or Plugin source).
+     * Register an additional `BlockSource` (e.g. Theme, Host, or Plugin source).
      */
     public function registerSource(BlockSource $source): void
     {
@@ -102,6 +112,50 @@ final class StudioManager
     public function assetContributors(): AssetContributorRegistry
     {
         return $this->assetContributors;
+    }
+
+    /**
+     * Register a PHP-rendered `HostBlock` invoked via `{% host_block 'type' %}`.
+     * If the block also implements `DefinesBlock`, its schema is automatically added to the manifest.
+     */
+    public function hostBlock(HostBlock $block): void
+    {
+        $this->hostBlocks->register($block);
+
+        if ($block instanceof DefinesBlock) {
+            $this->block($block->definition());
+        }
+    }
+
+    public function hostBlocks(): HostBlockRegistry
+    {
+        return $this->hostBlocks;
+    }
+
+    /**
+     * Register a custom `LiquidExtension` (tags, filter providers, and allowed Drop classes).
+     */
+    public function liquidExtension(LiquidExtension $extension): void
+    {
+        $this->liquidExtensions->register($extension);
+    }
+
+    public function liquidExtensions(): LiquidExtensionRegistry
+    {
+        return $this->liquidExtensions;
+    }
+
+    /**
+     * Register a custom `SettingType` (validation, CSS serialization, hydration, and UI descriptor).
+     */
+    public function settingType(SettingType $type): void
+    {
+        $this->settingTypes->register($type);
+    }
+
+    public function settingTypes(): SettingTypeRegistry
+    {
+        return $this->settingTypes;
     }
 
     public function registry(): BlockRegistry

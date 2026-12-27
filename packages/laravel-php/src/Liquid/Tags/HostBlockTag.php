@@ -8,37 +8,37 @@ use Keepsuit\Liquid\Parse\TagParseContext;
 use Keepsuit\Liquid\Render\RenderContext;
 use Keepsuit\Liquid\Tag;
 
-class PlatformSlotTag extends Tag
+class HostBlockTag extends Tag
 {
-    protected string $slotName = '';
+    protected string $blockType = '';
 
     public static function tagName(): string
     {
-        return 'platform_slot';
+        return 'host_block';
     }
 
     public function parse(TagParseContext $context): static
     {
-        $name = $context->params->expression();
+        $type = $context->params->expression();
 
-        if (! is_string($name) || trim($name) === '') {
-            throw new SyntaxException("The 'platform_slot' tag requires a quoted slot name string.");
+        if (! is_string($type) || trim($type) === '') {
+            throw new SyntaxException("The 'host_block' tag requires a quoted block type string.");
         }
 
-        $this->slotName = trim($name);
+        $this->blockType = trim($type);
 
         return $this;
     }
 
     public function render(RenderContext $context): string
     {
-        $renderer = $context->getRegister('render_platform_slot');
+        $renderer = $context->getRegister('render_host_block');
 
         if (! $renderer instanceof Closure) {
             return '';
         }
 
-        $result = $renderer($this->slotName, $context);
+        $result = $renderer($this->blockType, $context);
 
         return is_string($result) ? $result : '';
     }

@@ -8,7 +8,6 @@ use PagekitStudio\Blocks\BlockRegistry;
 use PagekitStudio\Blocks\Sources\ThemeStorageBlockSource;
 use PagekitStudio\Data\RenderRequest;
 use PagekitStudio\Enums\RenderMode;
-use PagekitStudio\Liquid\PlatformBlockRegistry;
 use PagekitStudio\Liquid\ThemeLiquidEnvironmentFactory;
 use PagekitStudio\Liquid\WebLiquidRenderer;
 use PagekitStudio\Pages\InMemorySectionSchemaRepository;
@@ -125,7 +124,6 @@ final class DefaultThemeTest extends TestCase
             tokenResolver: $tokenResolver,
             cssGenerator: new ThemeTokenCssGenerator($tokenResolver),
             liquidFactory: new ThemeLiquidEnvironmentFactory,
-            platformBlocks: new PlatformBlockRegistry,
             richTextSanitizer: $sanitizer,
             themeStorage: $storage,
             themeCompiler: $compiler,

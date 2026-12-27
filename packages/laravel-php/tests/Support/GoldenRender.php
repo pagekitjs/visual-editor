@@ -4,7 +4,6 @@ namespace PagekitStudio\Tests\Support;
 
 use PagekitStudio\Data\RenderRequest;
 use PagekitStudio\Enums\RenderMode;
-use PagekitStudio\Liquid\PlatformBlockRegistry;
 use PagekitStudio\Liquid\ThemeLiquidEnvironmentFactory;
 use PagekitStudio\Liquid\WebLiquidRenderer;
 use PagekitStudio\Pages\RichTextSanitizer;
@@ -43,7 +42,6 @@ final class GoldenRender
             tokenResolver: $tokenResolver,
             cssGenerator: new ThemeTokenCssGenerator($tokenResolver),
             liquidFactory: new ThemeLiquidEnvironmentFactory,
-            platformBlocks: new PlatformBlockRegistry,
             richTextSanitizer: $sanitizer,
             themeStorage: $storage,
             themeCompiler: $compiler,

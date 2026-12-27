@@ -4,6 +4,7 @@ namespace PagekitStudio\Settings;
 
 use InvalidArgumentException;
 use PagekitStudio\Data\ValidationIssue;
+use PagekitStudio\Rendering\HydrationContext;
 use PagekitStudio\Settings\Types\BooleanSettingType;
 use PagekitStudio\Settings\Types\ColorSettingType;
 use PagekitStudio\Settings\Types\LayoutEntrySettingType;
@@ -121,6 +122,20 @@ final class SettingTypeRegistry
         }
 
         return $this->get($typeName)->toCss($value, $definition, $tokens);
+    }
+
+    /**
+     * @param  array<string, mixed>  $definition
+     */
+    public function hydrate(mixed $value, array $definition, HydrationContext $context): mixed
+    {
+        $typeName = is_string($definition['type'] ?? null) ? $definition['type'] : '';
+
+        if (! $this->has($typeName)) {
+            return $value;
+        }
+
+        return $this->get($typeName)->hydrate($value, $definition, $context);
     }
 
     /**

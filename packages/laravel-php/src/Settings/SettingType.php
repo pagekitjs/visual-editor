@@ -3,6 +3,7 @@
 namespace PagekitStudio\Settings;
 
 use PagekitStudio\Data\ValidationIssue;
+use PagekitStudio\Rendering\HydrationContext;
 use PagekitStudio\Themes\TokenNamespace;
 
 interface SettingType
@@ -47,6 +48,14 @@ interface SettingType
      * @return list<string>
      */
     public function validationRules(array $definition): array;
+
+    /**
+     * Hydrate a raw setting value for template rendering (e.g. `palette_color` -> `ColorDrop`,
+     * `link_list` -> `MenuDrop`, `richtext` -> sanitized HTML).
+     *
+     * @param  array<string, mixed>  $definition
+     */
+    public function hydrate(mixed $value, array $definition, HydrationContext $context): mixed;
 
     /**
      * Manifest UI descriptor consumed by `@pagekitjs/visual-studio` (`schemas.ts`).
