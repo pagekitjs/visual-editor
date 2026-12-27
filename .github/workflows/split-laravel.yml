@@ -31,6 +31,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Verify LARAVEL_SPLIT_TOKEN is configured
         env:
@@ -81,11 +82,11 @@ jobs:
 
           # Always update main branch when triggered from main or workflow_dispatch
           if [ "${{ github.ref }}" = "refs/heads/main" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ -n "$TARGET_TAG" ]; then
-            git push "$MIRROR_URL" "${SPLIT_SHA}:refs/heads/main" --force
+            git -c http.https://github.com/.extraheader= push "$MIRROR_URL" "${SPLIT_SHA}:refs/heads/main" --force
           fi
 
           # Push normalized semver tag (e.g. v0.0.1) so Packagist auto-indexes the release
           if [ -n "$TARGET_TAG" ]; then
-            git push "$MIRROR_URL" "${SPLIT_SHA}:refs/tags/${TARGET_TAG}" --force
+            git -c http.https://github.com/.extraheader= push "$MIRROR_URL" "${SPLIT_SHA}:refs/tags/${TARGET_TAG}" --force
             echo "Published tag ${TARGET_TAG} to pagekitjs/studio-php"
           fi

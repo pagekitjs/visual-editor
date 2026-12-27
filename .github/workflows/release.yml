@@ -79,8 +79,8 @@ jobs:
           SPLIT_SHA=$(git subtree split --prefix=packages/laravel-php HEAD)
           MIRROR_URL="https://x-access-token:${SPLIT_TOKEN}@github.com/pagekitjs/studio-php.git"
 
-          git push "$MIRROR_URL" "${SPLIT_SHA}:refs/heads/main" --force
-          git push "$MIRROR_URL" "${SPLIT_SHA}:refs/tags/${TARGET_TAG}" --force
+          git -c http.https://github.com/.extraheader= push "$MIRROR_URL" "${SPLIT_SHA}:refs/heads/main" --force
+          git -c http.https://github.com/.extraheader= push "$MIRROR_URL" "${SPLIT_SHA}:refs/tags/${TARGET_TAG}" --force
           echo "Published ${TARGET_TAG} to pagekitjs/studio-php for Packagist"
 
       - name: Send Discord notification
