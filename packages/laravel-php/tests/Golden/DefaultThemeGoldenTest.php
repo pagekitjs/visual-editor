@@ -9,11 +9,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 final class DefaultThemeGoldenTest extends TestCase
 {
-    protected function defineEnvironment($app): void
-    {
-        $app['config']->set('pagekit-studio.css_var_prefix', '--theme-');
-    }
-
     /**
      * @return array<string, array{string, RenderMode}>
      */

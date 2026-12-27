@@ -3,6 +3,7 @@
 namespace PagekitStudio\Settings;
 
 use PagekitStudio\Data\ValidationIssue;
+use PagekitStudio\Themes\TokenNamespace;
 
 interface SettingType
 {
@@ -37,7 +38,7 @@ interface SettingType
      *
      * @param  array<string, mixed>  $definition
      */
-    public function toCss(mixed $value, array $definition): ?string;
+    public function toCss(mixed $value, array $definition, ?TokenNamespace $tokens = null): ?string;
 
     /**
      * Return Laravel validation rules for FormRequest / schema parity.

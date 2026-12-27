@@ -30,11 +30,6 @@ final class DefaultThemeTest extends TestCase
         return dirname(__DIR__).'/resources/themes/default';
     }
 
-    protected function defineEnvironment($app): void
-    {
-        $app['config']->set('pagekit-studio.css_var_prefix', '--theme-');
-    }
-
     public function test_default_theme_loads_compiles_and_lints_with_zero_issues(): void
     {
         $loader = new ThemePackageLoader;

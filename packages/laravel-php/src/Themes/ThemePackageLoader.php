@@ -121,7 +121,6 @@ class ThemePackageLoader
                     $sections[$sectionType] ??= [
                         'schema' => null,
                         'web' => null,
-                        'email' => null,
                         'style' => null,
                     ];
 
@@ -129,8 +128,6 @@ class ThemePackageLoader
                         $sections[$sectionType]['schema'] = $this->decodeJsonString($contents, $relativePath);
                     } elseif ($fileName === 'web.liquid') {
                         $sections[$sectionType]['web'] = $contents;
-                    } elseif ($fileName === 'email.mjml.liquid') {
-                        $sections[$sectionType]['email'] = $contents;
                     } elseif ($fileName === 'style.css') {
                         $sections[$sectionType]['style'] = $contents;
                     }

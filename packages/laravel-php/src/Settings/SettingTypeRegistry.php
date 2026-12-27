@@ -12,6 +12,7 @@ use PagekitStudio\Settings\Types\NumericSettingType;
 use PagekitStudio\Settings\Types\SelectSettingType;
 use PagekitStudio\Settings\Types\SpacingSettingType;
 use PagekitStudio\Settings\Types\TextSettingType;
+use PagekitStudio\Themes\TokenNamespace;
 
 final class SettingTypeRegistry
 {
@@ -111,7 +112,7 @@ final class SettingTypeRegistry
     /**
      * @param  array<string, mixed>  $definition
      */
-    public function toCss(mixed $value, array $definition): ?string
+    public function toCss(mixed $value, array $definition, ?TokenNamespace $tokens = null): ?string
     {
         $typeName = is_string($definition['type'] ?? null) ? $definition['type'] : '';
 
@@ -119,7 +120,7 @@ final class SettingTypeRegistry
             return null;
         }
 
-        return $this->get($typeName)->toCss($value, $definition);
+        return $this->get($typeName)->toCss($value, $definition, $tokens);
     }
 
     /**

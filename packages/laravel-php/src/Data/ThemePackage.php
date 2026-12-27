@@ -4,6 +4,8 @@ namespace PagekitStudio\Data;
 
 use PagekitStudio\Settings\SettingTypeRegistry;
 use PagekitStudio\Themes\Compiler\ThemeCompiler;
+use PagekitStudio\Themes\ThemeManifest;
+use PagekitStudio\Themes\TokenNamespace;
 
 readonly class ThemePackage
 {
@@ -45,6 +47,16 @@ readonly class ThemePackage
     public function semver(): string
     {
         return is_string($this->manifest['semver'] ?? null) ? $this->manifest['semver'] : '1.0.0';
+    }
+
+    public function themeManifest(): ThemeManifest
+    {
+        return ThemeManifest::fromArray($this->manifest);
+    }
+
+    public function tokens(): TokenNamespace
+    {
+        return $this->themeManifest()->tokens;
     }
 
     /**

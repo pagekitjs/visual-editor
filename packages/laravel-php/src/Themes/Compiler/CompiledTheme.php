@@ -2,6 +2,9 @@
 
 namespace PagekitStudio\Themes\Compiler;
 
+use PagekitStudio\Themes\ThemeManifest;
+use PagekitStudio\Themes\TokenNamespace;
+
 final readonly class CompiledTheme
 {
     /**
@@ -9,7 +12,7 @@ final readonly class CompiledTheme
      * @param  array<string, mixed>  $settingsSchema
      * @param  array<string, 'css'|'markup'>  $settingAffects
      * @param  array<string, array{schema: array<string, mixed>, web: ?string, private: bool}>  $blocks
-     * @param  array<string, array{schema: array<string, mixed>, web: ?string, email: ?string, style: ?string, accepts: list<string>}>  $sections
+     * @param  array<string, array{schema: array<string, mixed>, web: ?string, style: ?string, accepts: list<string>}>  $sections
      * @param  array<string, string>  $layouts
      * @param  array<string, array<string, mixed>>  $templates
      * @param  array<string, array<string, mixed>>  $bundles
@@ -78,5 +81,15 @@ final readonly class CompiledTheme
         }
 
         return $out;
+    }
+
+    public function themeManifest(): ThemeManifest
+    {
+        return ThemeManifest::fromArray($this->manifest);
+    }
+
+    public function tokens(): TokenNamespace
+    {
+        return $this->themeManifest()->tokens;
     }
 }

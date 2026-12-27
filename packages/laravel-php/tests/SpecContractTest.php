@@ -6,6 +6,7 @@ use PagekitStudio\Data\PatchOutcome;
 use PagekitStudio\Pages\PatchEngine;
 use PagekitStudio\Pages\RichTextSanitizer;
 use PagekitStudio\Pages\UrlSettingValidator;
+use PagekitStudio\Themes\ThemeManifest;
 use PHPUnit\Framework\TestCase;
 
 final class SpecContractTest extends TestCase
@@ -59,6 +60,45 @@ final class SpecContractTest extends TestCase
 
             foreach ($case['must_not_contain'] as $needle) {
                 $this->assertStringNotContainsStringIgnoringCase($needle, $cleaned);
+            }
+        }
+    }
+
+    public function test_theme_manifest_schema_and_fixtures_match_contract(): void
+    {
+        $schemaPath = dirname(__DIR__, 3).'/spec/theme.schema.json';
+        $schemaRaw = file_get_contents($schemaPath);
+        $this->assertNotFalse($schemaRaw);
+
+        /** @var array<string, mixed> $schema */
+        $schema = json_decode($schemaRaw, true, 512, JSON_THROW_ON_ERROR);
+        $this->assertSame('https://pagekit-studio.dev/spec/theme.schema.json', $schema['$id'] ?? null);
+
+        $valid = $this->fixture('theme.valid.json');
+        $this->assertSame([], ThemeManifest::validate($valid));
+
+        $manifest = ThemeManifest::fromArray($valid);
+        $this->assertSame('Bricknet', $manifest->name);
+        $this->assertSame('--theme-', $manifest->tokens->prefix());
+        $this->assertSame('snippets/theme-styles', $manifest->tokensDerive);
+        $this->assertSame('link', $manifest->assetDelivery);
+        $this->assertCount(1, $manifest->assetStyles);
+        $this->assertCount(1, $manifest->assetScripts);
+        $this->assertTrue($manifest->lintTokenPrefix);
+        $this->assertFalse($manifest->lintInlineScripts);
+
+        $invalid = $this->fixture('theme.invalid.json');
+
+        foreach ($invalid['cases'] as $case) {
+            $issues = ThemeManifest::validate($case['manifest']);
+            $rules = array_map(static fn ($issue): string => $issue->rule, $issues);
+
+            foreach ($case['expected_rules'] as $expectedRule) {
+                $this->assertContains(
+                    $expectedRule,
+                    $rules,
+                    "Expected theme.invalid.json case '{$case['name']}' to report rule '{$expectedRule}'.",
+                );
             }
         }
     }

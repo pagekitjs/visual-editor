@@ -22,12 +22,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Style Tag & CSS Custom Property Identifiers
+    | Style Tag Identifiers
     |--------------------------------------------------------------------------
     */
     'style_prefix' => 'studio-style-',
     'theme_tokens_style_id' => 'studio-theme-tokens',
-    'css_var_prefix' => '--theme-',
 
     /*
     |--------------------------------------------------------------------------

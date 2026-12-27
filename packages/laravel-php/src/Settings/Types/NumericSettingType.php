@@ -5,6 +5,7 @@ namespace PagekitStudio\Settings\Types;
 use PagekitStudio\Data\ValidationIssue;
 use PagekitStudio\Settings\AbstractSettingType;
 use PagekitStudio\Settings\SettingContext;
+use PagekitStudio\Themes\TokenNamespace;
 
 final class NumericSettingType extends AbstractSettingType
 {
@@ -51,7 +52,7 @@ final class NumericSettingType extends AbstractSettingType
         return $issues;
     }
 
-    public function toCss(mixed $value, array $definition): ?string
+    public function toCss(mixed $value, array $definition, ?TokenNamespace $tokens = null): ?string
     {
         if (! is_int($value) && ! is_float($value)) {
             return null;

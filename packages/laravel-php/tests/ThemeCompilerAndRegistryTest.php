@@ -17,6 +17,7 @@ use PagekitStudio\Settings\SettingTypeRegistry;
 use PagekitStudio\Support\Color\ColorMath;
 use PagekitStudio\Themes\Compiler\ThemeCompileException;
 use PagekitStudio\Themes\Compiler\ThemeCompiler;
+use PagekitStudio\Themes\TokenNamespace;
 
 class ThemeCompilerAndRegistryTest extends TestCase
 {
@@ -42,7 +43,10 @@ class ThemeCompilerAndRegistryTest extends TestCase
         $this->assertSame([], $registry->validate('#111827', ['type' => 'palette_color'], '/bg', $ctx));
         $this->assertNotEmpty($registry->validate('red; } body { display:none', ['type' => 'palette_color'], '/bg', $ctx));
 
-        $this->assertSame('var(--yp-palette-background)', $registry->toCss(['palette' => 'background'], ['type' => 'palette_color']));
+        $this->assertSame('var(--theme-palette-background)', $registry->toCss(['palette' => 'background'], ['type' => 'palette_color']));
+        $this->assertSame('var(--brand-palette-background)', $registry->toCss(['palette' => 'background'], ['type' => 'palette_color'], TokenNamespace::fromString('--brand-')));
+        $this->assertSame([], $registry->validate('var(--any-custom-token)', ['type' => 'color'], '/c', $ctx));
+        $this->assertSame('var(--any-custom-token)', $registry->toCss('var(--any-custom-token)', ['type' => 'color']));
         $this->assertNull($registry->toCss('#111; }</style><script>alert(1)</script>', ['type' => 'color']));
     }
 
@@ -84,7 +88,6 @@ class ThemeCompilerAndRegistryTest extends TestCase
                     ],
                 ],
                 'web' => '<section {{ section.editor_attributes }}>{% blocks %}</section>',
-                'email' => null,
                 'style' => null,
             ],
         ], [
@@ -138,7 +141,6 @@ class ThemeCompilerAndRegistryTest extends TestCase
                     'settings' => [['$include' => 'fragments/a']],
                 ],
                 'web' => '<section></section>',
-                'email' => null,
                 'style' => null,
             ],
         ]);
@@ -158,7 +160,6 @@ class ThemeCompilerAndRegistryTest extends TestCase
                     'settings' => [['id' => 'headline', 'type' => 'text', 'required' => true]],
                 ],
                 'web' => '<section></section>',
-                'email' => null,
                 'style' => null,
             ],
         ]);

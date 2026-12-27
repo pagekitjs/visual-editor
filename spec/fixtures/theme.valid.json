@@ -1,0 +1,25 @@
+{
+  "name": "Bricknet",
+  "slug": "default",
+  "semver": "3.0.0",
+  "schema_version": "2.0",
+  "min_platform_version": "2.0.0",
+  "description": "Reference v3 theme manifest with theme-owned token prefix, compiled assets, and opt-in lint rules.",
+  "tokens": {
+    "prefix": "--theme-",
+    "derive": "snippets/theme-styles"
+  },
+  "assets": {
+    "delivery": "link",
+    "styles": [
+      { "src": "assets/dist/app.css" }
+    ],
+    "scripts": [
+      { "src": "assets/dist/app.js", "defer": true }
+    ]
+  },
+  "lint": {
+    "token_prefix": true,
+    "inline_scripts": false
+  }
+}

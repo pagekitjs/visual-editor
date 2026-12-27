@@ -26,6 +26,7 @@ use PagekitStudio\Themes\Compiler\ThemeCompiler;
 use PagekitStudio\Themes\ThemePackageLoader;
 use PagekitStudio\Themes\ThemeTokenCssGenerator;
 use PagekitStudio\Themes\ThemeTokenResolver;
+use PagekitStudio\Themes\TokenNamespace;
 use RuntimeException;
 
 class WebLiquidRenderer implements Renderer
@@ -60,16 +61,20 @@ class WebLiquidRenderer implements Renderer
             extraAllowedClasses: $this->dropRegistry->allowedClasses(),
         );
 
+        $settingsSchema = $request->themeSettingsSchema !== [] ? $request->themeSettingsSchema : $package->settingsSchema;
+        $tokenNamespace = $package->tokens();
         $tokens = $this->tokenResolver->resolve(
-            $request->themeSettingsSchema !== [] ? $request->themeSettingsSchema : $package->settingsSchema,
+            $settingsSchema,
             $request->settings,
+            $tokenNamespace,
         );
         $tokensCss = $this->cssGenerator->generateRootCss(
-            $request->themeSettingsSchema !== [] ? $request->themeSettingsSchema : $package->settingsSchema,
+            $settingsSchema,
             $request->settings,
+            $tokenNamespace,
         );
 
-        $sharedDrops = $this->buildSharedDrops($request, $tokens['values']);
+        $sharedDrops = $this->buildSharedDrops($request, $tokens['values'], $settingsSchema, $tokenNamespace);
         $warnings = [];
         $renderedSections = [];
         $sectionStyles = [];
@@ -214,7 +219,8 @@ class WebLiquidRenderer implements Renderer
     {
         $package = $this->loadPackage($request);
         $schema = $request->themeSettingsSchema !== [] ? $request->themeSettingsSchema : $package->settingsSchema;
-        $tokensCss = $this->cssGenerator->generateRootCss($schema, $request->settings);
+        $tokenNamespace = $package->tokens();
+        $tokensCss = $this->cssGenerator->generateRootCss($schema, $request->settings, $tokenNamespace);
 
         if (! isset($package->files['snippets/theme-styles.liquid'])) {
             return $tokensCss;
@@ -225,8 +231,8 @@ class WebLiquidRenderer implements Renderer
             resourceLimits: $resourceLimits,
             extraAllowedClasses: $this->dropRegistry->allowedClasses(),
         );
-        $tokens = $this->tokenResolver->resolve($schema, $request->settings);
-        $sharedDrops = $this->buildSharedDrops($request, $tokens['values']);
+        $tokens = $this->tokenResolver->resolve($schema, $request->settings, $tokenNamespace);
+        $sharedDrops = $this->buildSharedDrops($request, $tokens['values'], $schema, $tokenNamespace);
 
         $ctx = $env->newRenderContext(staticData: $sharedDrops);
         $ctx->setRegister('theme_digest', $request->themeDigest);
@@ -263,9 +269,12 @@ class WebLiquidRenderer implements Renderer
             resourceLimits: $resourceLimits,
             extraAllowedClasses: $this->dropRegistry->allowedClasses(),
         );
+        $settingsSchema = $request->themeSettingsSchema !== [] ? $request->themeSettingsSchema : $package->settingsSchema;
+        $tokenNamespace = $package->tokens();
         $tokens = $this->tokenResolver->resolve(
-            $request->themeSettingsSchema !== [] ? $request->themeSettingsSchema : $package->settingsSchema,
+            $settingsSchema,
             $request->settings,
+            $tokenNamespace,
         );
 
         return $this->renderSingleSectionInternal(
@@ -274,7 +283,7 @@ class WebLiquidRenderer implements Renderer
             request: $request,
             sectionId: $sectionId,
             sectionData: $sectionData,
-            sharedDrops: $this->buildSharedDrops($request, $tokens['values']),
+            sharedDrops: $this->buildSharedDrops($request, $tokens['values'], $settingsSchema, $tokenNamespace),
         );
     }
 
@@ -341,9 +350,10 @@ class WebLiquidRenderer implements Renderer
             ? $compiled->sections[$type]['schema']
             : (is_array($sectionPackage['schema'] ?? null) ? $sectionPackage['schema'] : []);
         $requestPath = is_string($request->context['request_path'] ?? null) ? $request->context['request_path'] : '/';
-        $rawPalette = is_array($sharedDrops['theme']?->settings['color_palette'] ?? null)
-            ? $sharedDrops['theme']->settings['color_palette']
-            : (is_array($request->settings['color_palette'] ?? null) ? $request->settings['color_palette'] : []);
+        $tokenNamespace = $package->tokens();
+        $rawPalette = ($sharedDrops['theme'] ?? null) instanceof ThemeDrop
+            ? $sharedDrops['theme']->rawPalette()
+            : [];
 
         $resolvedSettings = $this->dynamicSources->resolveSettings($rawSettings, $sharedDrops);
         $sanitizedSettings = $this->hydrateSettingsDrops(
@@ -351,6 +361,7 @@ class WebLiquidRenderer implements Renderer
             is_array($schema['settings'] ?? null) ? $schema['settings'] : [],
             $rawPalette,
             $requestPath,
+            $tokenNamespace,
         );
 
         $sectionProvides = is_array($schema['provides'] ?? null) ? $schema['provides'] : [];
@@ -438,6 +449,7 @@ class WebLiquidRenderer implements Renderer
             $childScope,
             $rawPalette,
             $requestPath,
+            $tokenNamespace,
             $sectionDrop,
             &$renderBlockFn,
         ): string {
@@ -467,7 +479,7 @@ class WebLiquidRenderer implements Renderer
 
                 $resolvedBlockSettings = $this->dynamicSources->resolveSettings($rawBlockSettings, $staticScope);
                 $sanitizedBlockSettings = $this->sanitizeBlockSettings($resolvedBlockSettings, $schema, $blockType, $compiled);
-                $hydratedBlockSettings = $this->hydrateBlockSettingsDrops($sanitizedBlockSettings, $schema, $blockType, $package, $rawPalette, $requestPath);
+                $hydratedBlockSettings = $this->hydrateBlockSettingsDrops($sanitizedBlockSettings, $schema, $blockType, $package, $rawPalette, $requestPath, $tokenNamespace);
 
                 $isUuid = preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $blockId) === 1;
                 $dataBlockAttr = $isUuid ? $blockId : "{$sectionId}.{$blockId}";
@@ -565,7 +577,7 @@ class WebLiquidRenderer implements Renderer
             $rawBlockSettings = is_array($blockData['settings'] ?? null) ? $blockData['settings'] : [];
             $resolvedBlockSettings = $this->dynamicSources->resolveSettings($rawBlockSettings, $scope);
             $sanitizedBlockSettings = $this->sanitizeBlockSettings($resolvedBlockSettings, $sectionSchema, $childBlockType, $compiled);
-            $hydratedBlockSettings = $this->hydrateBlockSettingsDrops($sanitizedBlockSettings, $sectionSchema, $childBlockType, $package, $rawPalette, $requestPath);
+            $hydratedBlockSettings = $this->hydrateBlockSettingsDrops($sanitizedBlockSettings, $sectionSchema, $childBlockType, $package, $rawPalette, $requestPath, $package->tokens());
 
             $blockSchema = $compiled?->blocks[$childBlockType]['schema'] ?? [];
             $blockProvides = is_array($blockSchema['provides'] ?? null) ? $blockSchema['provides'] : [];
@@ -653,10 +665,15 @@ class WebLiquidRenderer implements Renderer
      * from `DropRegistry` merged with the core `theme` drop (core always wins).
      *
      * @param  array<string, mixed>  $resolvedTokens
+     * @param  array<string, mixed>  $settingsSchema
      * @return array<string, mixed>
      */
-    private function buildSharedDrops(RenderRequest $request, array $resolvedTokens): array
-    {
+    private function buildSharedDrops(
+        RenderRequest $request,
+        array $resolvedTokens,
+        array $settingsSchema = [],
+        ?TokenNamespace $tokens = null,
+    ): array {
         return array_merge(
             $this->dropRegistry->resolveForRequest($request),
             [
@@ -665,6 +682,8 @@ class WebLiquidRenderer implements Renderer
                     version: $request->themeVersion,
                     digest: $request->themeDigest,
                     settings: $resolvedTokens,
+                    settingsSchema: $settingsSchema,
+                    tokens: $tokens,
                 ),
             ],
         );
@@ -738,8 +757,13 @@ class WebLiquidRenderer implements Renderer
      * @param  array<string, string>  $palette
      * @return array<string, mixed>
      */
-    private function hydrateSettingsDrops(array $settings, array $defs, array $palette, string $requestPath): array
-    {
+    private function hydrateSettingsDrops(
+        array $settings,
+        array $defs,
+        array $palette,
+        string $requestPath,
+        ?TokenNamespace $tokens = null,
+    ): array {
         $typesById = [];
 
         foreach ($defs as $def) {
@@ -764,7 +788,7 @@ class WebLiquidRenderer implements Renderer
             $type = $typesById[$key] ?? null;
 
             if ($type === 'palette_color' && $value !== null && $value !== '') {
-                $drop = ColorDrop::fromValue($value, $palette);
+                $drop = ColorDrop::fromValue($value, $palette, $tokens);
                 if ($drop !== null) {
                     $settings[$key] = $drop;
                 }
@@ -789,6 +813,7 @@ class WebLiquidRenderer implements Renderer
         ThemePackage $package,
         array $palette,
         string $requestPath,
+        ?TokenNamespace $tokens = null,
     ): array {
         $defs = [];
         $sharedSchemaPath = "blocks/{$blockType}/schema.json";
@@ -809,7 +834,7 @@ class WebLiquidRenderer implements Renderer
             }
         }
 
-        return $this->hydrateSettingsDrops($settings, $defs, $palette, $requestPath);
+        return $this->hydrateSettingsDrops($settings, $defs, $palette, $requestPath, $tokens);
     }
 
     private function compilePackage(ThemePackage $package): ?CompiledTheme

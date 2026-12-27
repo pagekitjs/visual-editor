@@ -5,6 +5,7 @@ namespace PagekitStudio\Settings\Types;
 use PagekitStudio\Data\ValidationIssue;
 use PagekitStudio\Settings\AbstractSettingType;
 use PagekitStudio\Settings\SettingContext;
+use PagekitStudio\Themes\TokenNamespace;
 
 final class ColorSettingType extends AbstractSettingType
 {
@@ -13,6 +14,8 @@ final class ColorSettingType extends AbstractSettingType
     public const HEX_NO_ALPHA_PATTERN = '/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/';
 
     public const PALETTE_KEY_PATTERN = '/^[a-z][a-z0-9_]*$/';
+
+    public const COLOR_OR_VAR_PATTERN = '/^(#[0-9a-fA-F]{3,8}|var\(--[a-z][a-z0-9-]*\)|transparent)$/';
 
     public function __construct(
         private readonly string $typeName,
@@ -93,13 +96,13 @@ final class ColorSettingType extends AbstractSettingType
             return [new ValidationIssue($path, 'type', "Setting of type 'color' must be a string.")];
         }
 
-        if ($value !== '' && preg_match('/^(#[0-9a-fA-F]{3,8}|var\(--yp-[a-z0-9-]+\)|transparent)$/', $value) !== 1) {
+        if ($value !== '' && preg_match(self::COLOR_OR_VAR_PATTERN, $value) !== 1) {
             return [
                 new ValidationIssue(
                     path: $path,
                     rule: 'color_format',
-                    message: "Color '{$value}' must be a hex code, transparent, or a var(--yp-*) CSS token.",
-                    suggestion: 'Use a hex color like #111827 or a design token like var(--yp-color-primary).',
+                    message: "Color '{$value}' must be a hex code, transparent, or a var(--*) CSS custom property.",
+                    suggestion: 'Use a hex color like #111827 or a CSS variable like var(--theme-color-primary).',
                 ),
             ];
         }
@@ -107,11 +110,11 @@ final class ColorSettingType extends AbstractSettingType
         return [];
     }
 
-    public function toCss(mixed $value, array $definition): ?string
+    public function toCss(mixed $value, array $definition, ?TokenNamespace $tokens = null): ?string
     {
         if ($this->typeName === 'palette_color') {
             if (is_array($value) && is_string($value['palette'] ?? null) && preg_match(self::PALETTE_KEY_PATTERN, $value['palette']) === 1) {
-                return "var(--yp-palette-{$value['palette']})";
+                return ($tokens ?? TokenNamespace::default())->paletteVar($value['palette']);
             }
 
             if (is_string($value) && ($value === 'transparent' || preg_match(self::HEX_PATTERN, $value) === 1)) {
@@ -122,7 +125,7 @@ final class ColorSettingType extends AbstractSettingType
         }
 
         if ($this->typeName === 'color' && is_string($value) && $value !== '') {
-            return preg_match('/^(#[0-9a-fA-F]{3,8}|var\(--yp-[a-z0-9-]+\)|transparent)$/', $value) === 1
+            return preg_match(self::COLOR_OR_VAR_PATTERN, $value) === 1
                 ? $value
                 : null;
         }

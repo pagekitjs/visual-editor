@@ -12,7 +12,7 @@ interface PlatformBlockRenderer
     public function type(): string;
 
     /**
-     * Render the platform-owned HTML fragment styled exclusively via --yp-* CSS custom properties.
+     * Render the platform-owned HTML fragment styled via theme CSS custom properties.
      *
      * @param  array<string, mixed>  $settings
      * @param  array<string, mixed>  $context

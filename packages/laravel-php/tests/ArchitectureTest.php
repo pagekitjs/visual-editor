@@ -41,10 +41,7 @@ final class ArchitectureTest extends TestCase
         'Services/SectionEffectsResponseBuilder.php',
         'Storage/Drivers/FilesystemThemeStorage.php',
         'StudioServiceProvider.php',
-        'Themes/Compiler/ThemeCompiler.php',
         'Themes/ThemePackageLoader.php',
-        'Themes/ThemeTokenCssGenerator.php',
-        'Themes/ThemeTokenResolver.php',
     ];
 
     /**
@@ -54,20 +51,12 @@ final class ArchitectureTest extends TestCase
      */
     private const P2_ALLOW_LIST = [
         'Contracts/PlatformBlockRenderer.php',
-        'Liquid/Drops/ColorDrop.php',
-        'Liquid/Drops/ThemeDrop.php',
         'Liquid/PlatformBlockRegistry.php',
         'Liquid/Tags/PlatformBlockTag.php',
         'Liquid/Tags/PlatformSlotTag.php',
         'Liquid/ThemeLiquidExtension.php',
         'Liquid/WebLiquidRenderer.php',
-        'Settings/Types/ColorSettingType.php',
         'StudioServiceProvider.php',
-        'Themes/Compiler/ThemeCompiler.php',
-        'Themes/ThemeLinter.php',
-        'Themes/ThemePackageLoader.php',
-        'Themes/ThemeTokenCssGenerator.php',
-        'Themes/ThemeTokenResolver.php',
     ];
 
     public function test_p1_core_has_no_new_laravel_framework_leakage(): void
@@ -130,6 +119,13 @@ final class ArchitectureTest extends TestCase
         }
 
         $this->assertMatchesRatchetedAllowList('P2 (hardcoded monolith conventions)', $violations, self::P2_ALLOW_LIST);
+
+        $configContents = (string) file_get_contents(dirname(__DIR__).'/config/pagekit-studio.php');
+        $this->assertStringNotContainsString(
+            'css_var_prefix',
+            $configContents,
+            'Global css_var_prefix must not exist in config/pagekit-studio.php; token prefixes belong in each theme manifest.',
+        );
     }
 
     /**

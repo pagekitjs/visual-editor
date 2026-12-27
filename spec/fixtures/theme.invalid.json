@@ -1,0 +1,54 @@
+{
+  "cases": [
+    {
+      "name": "missing_required_fields",
+      "manifest": {
+        "name": "Broken",
+        "slug": "broken"
+      },
+      "expected_rules": ["manifest_required"]
+    },
+    {
+      "name": "invalid_semver_and_schema_version",
+      "manifest": {
+        "name": "Bad Version",
+        "slug": "bad-version",
+        "semver": "v1",
+        "schema_version": "1.0",
+        "min_platform_version": "2.0.0"
+      },
+      "expected_rules": ["invalid_semver", "schema_version"]
+    },
+    {
+      "name": "invalid_token_prefix",
+      "manifest": {
+        "name": "Bad Prefix",
+        "slug": "bad-prefix",
+        "semver": "1.0.0",
+        "schema_version": "2.0",
+        "min_platform_version": "2.0.0",
+        "tokens": {
+          "prefix": "theme"
+        }
+      },
+      "expected_rules": ["invalid_token_prefix"]
+    },
+    {
+      "name": "invalid_asset_delivery",
+      "manifest": {
+        "name": "Bad Delivery",
+        "slug": "bad-delivery",
+        "semver": "1.0.0",
+        "schema_version": "2.0",
+        "min_platform_version": "2.0.0",
+        "assets": {
+          "delivery": "cdn",
+          "styles": [
+            { "src": "" }
+          ]
+        }
+      },
+      "expected_rules": ["invalid_asset_delivery", "invalid_asset_entry"]
+    }
+  ]
+}

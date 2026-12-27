@@ -4,6 +4,7 @@ namespace PagekitStudio\Themes\Compiler;
 
 use PagekitStudio\Data\ThemePackage;
 use PagekitStudio\Settings\SettingTypeRegistry;
+use PagekitStudio\Themes\TokenNamespace;
 
 final class ThemeCompiler
 {
@@ -21,6 +22,7 @@ final class ThemeCompiler
             return $this->cache[$package->digest];
         }
 
+        $tokens = $package->tokens();
         $fragments = $this->extractFragments($package->files);
         $snippets = $this->extractPrefixFiles($package->files, 'snippets/', '.liquid');
         $assets = $this->extractPrefixFiles($package->files, 'assets/');
@@ -28,9 +30,10 @@ final class ThemeCompiler
         [$compiledSettingsSchema, $settingAffects] = $this->compileSettingsSchema(
             $package->settingsSchema,
             $fragments,
+            $tokens,
         );
 
-        $blocks = $this->compileSharedBlocks($package->files, $fragments);
+        $blocks = $this->compileSharedBlocks($package->files, $fragments, $tokens);
         $publicBlockTypes = array_keys(array_filter($blocks, static fn (array $b): bool => ! $b['private']));
 
         // Resolve container block accepts (e.g. `@theme` or explicit block lists)
@@ -92,6 +95,7 @@ final class ThemeCompiler
                 is_array($schema['settings'] ?? null) ? $schema['settings'] : [],
                 $fragments,
                 $sourceFile,
+                $tokens,
             );
 
             [$resolvedBlockDefs, $accepts] = $this->resolveSectionBlocks(
@@ -101,6 +105,7 @@ final class ThemeCompiler
                 publicBlockTypes: $publicBlockTypes,
                 fragments: $fragments,
                 sourceFile: $sourceFile,
+                tokens: $tokens,
             );
 
             $compiledSchema = $schema;
@@ -111,7 +116,6 @@ final class ThemeCompiler
             $sections[$sectionType] = [
                 'schema' => $compiledSchema,
                 'web' => is_string($sectionData['web'] ?? null) ? $sectionData['web'] : null,
-                'email' => is_string($sectionData['email'] ?? null) ? $sectionData['email'] : null,
                 'style' => is_string($sectionData['style'] ?? null) ? $sectionData['style'] : null,
                 'accepts' => $accepts,
             ];
@@ -195,7 +199,7 @@ final class ThemeCompiler
      * @param  array<string, array<int, mixed>>  $fragments
      * @return array<string, array{schema: array<string, mixed>, web: ?string, private: bool}>
      */
-    private function compileSharedBlocks(array $files, array $fragments): array
+    private function compileSharedBlocks(array $files, array $fragments, TokenNamespace $tokens): array
     {
         $raw = [];
 
@@ -245,6 +249,7 @@ final class ThemeCompiler
                 is_array($schema['settings'] ?? null) ? $schema['settings'] : [],
                 $fragments,
                 $sourceFile,
+                $tokens,
             );
 
             $compiled[$blockType] = [
@@ -271,6 +276,7 @@ final class ThemeCompiler
         array $publicBlockTypes,
         array $fragments,
         string $sourceFile,
+        TokenNamespace $tokens,
     ): array {
         $resolved = [];
         $accepts = [];
@@ -318,6 +324,7 @@ final class ThemeCompiler
                 is_array($entry['settings'] ?? null) ? $entry['settings'] : [],
                 $fragments,
                 $sourceFile,
+                $tokens,
             );
             $inlineDef = $entry;
             $inlineDef['settings'] = $compiledSettings;
@@ -337,7 +344,7 @@ final class ThemeCompiler
      * @param  array<string, array<int, mixed>>  $fragments
      * @return array{0: array<string, mixed>, 1: array<string, 'css'|'markup'>}
      */
-    private function compileSettingsSchema(array $rawSchema, array $fragments): array
+    private function compileSettingsSchema(array $rawSchema, array $fragments, TokenNamespace $tokens): array
     {
         if ($rawSchema === []) {
             return [[], []];
@@ -357,6 +364,7 @@ final class ThemeCompiler
                 is_array($group['settings'] ?? null) ? $group['settings'] : [],
                 $fragments,
                 'settings.schema.json',
+                $tokens,
             );
 
             foreach ($compiledSettings as $setting) {
@@ -390,8 +398,12 @@ final class ThemeCompiler
      * @param  array<string, array<int, mixed>>  $fragments
      * @return list<array<string, mixed>>
      */
-    private function compileSettingsList(array $rawSettings, array $fragments, string $sourceFile): array
-    {
+    private function compileSettingsList(
+        array $rawSettings,
+        array $fragments,
+        string $sourceFile,
+        TokenNamespace $tokens,
+    ): array {
         $expanded = $this->fragmentExpander->expand($rawSettings, $fragments, $sourceFile);
         $normalised = [];
 
@@ -421,11 +433,9 @@ final class ThemeCompiler
                 }
 
                 if (is_string($setting['css_var'] ?? null) && $setting['css_var'] !== '') {
-                    $prefix = (function_exists('app') && app()->bound('config') && is_string(config('pagekit-studio.css_var_prefix')))
-                        ? (string) config('pagekit-studio.css_var_prefix')
-                        : '--yp-';
+                    if (! $tokens->matches($setting['css_var'])) {
+                        $prefix = $tokens->prefix();
 
-                    if (preg_match('/^'.preg_quote($prefix, '/').'[a-z0-9-]+$/', $setting['css_var']) !== 1) {
                         throw new ThemeCompileException(
                             message: "Setting '{$setting['id']}' has invalid css_var '{$setting['css_var']}'. Must match /^".preg_quote($prefix, '/').'[a-z0-9-]+$/.',
                             sourceFile: $sourceFile,

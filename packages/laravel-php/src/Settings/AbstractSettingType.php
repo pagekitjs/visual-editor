@@ -3,6 +3,7 @@
 namespace PagekitStudio\Settings;
 
 use PagekitStudio\Data\ValidationIssue;
+use PagekitStudio\Themes\TokenNamespace;
 
 abstract class AbstractSettingType implements SettingType
 {
@@ -52,7 +53,7 @@ abstract class AbstractSettingType implements SettingType
     /**
      * @param  array<string, mixed>  $definition
      */
-    public function toCss(mixed $value, array $definition): ?string
+    public function toCss(mixed $value, array $definition, ?TokenNamespace $tokens = null): ?string
     {
         return null;
     }
