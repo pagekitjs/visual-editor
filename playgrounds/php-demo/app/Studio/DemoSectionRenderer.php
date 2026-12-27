@@ -4,15 +4,15 @@ namespace App\Studio;
 
 use App\Models\StudioDocument;
 use App\Models\StudioThemeSetting;
-use PagekitStudio\Laravel\Contracts\SectionRenderer;
-use PagekitStudio\Laravel\Contracts\TenantContext;
-use PagekitStudio\Laravel\Data\RenderedSectionPayload;
-use PagekitStudio\Laravel\Data\RenderRequest;
-use PagekitStudio\Laravel\Enums\DocumentChannel;
-use PagekitStudio\Laravel\Enums\RenderMode;
-use PagekitStudio\Laravel\Liquid\WebLiquidRenderer;
-use PagekitStudio\Laravel\Themes\ThemePackageLoader;
-use PagekitStudio\Laravel\Themes\ThemeTokenCssGenerator;
+use PagekitStudio\Contracts\SectionRenderer;
+use PagekitStudio\Contracts\TenantContext;
+use PagekitStudio\Data\RenderedSectionPayload;
+use PagekitStudio\Data\RenderRequest;
+use PagekitStudio\Enums\DocumentChannel;
+use PagekitStudio\Enums\RenderMode;
+use PagekitStudio\Liquid\WebLiquidRenderer;
+use PagekitStudio\Themes\ThemePackageLoader;
+use PagekitStudio\Themes\ThemeTokenCssGenerator;
 
 /**
  * Bridges `StudioController` preview & partial-section endpoints to `WebLiquidRenderer`.

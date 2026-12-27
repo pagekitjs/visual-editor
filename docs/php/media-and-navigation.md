@@ -19,7 +19,7 @@ Supported media kinds: `image`, `video`, `audio`, and `file`. Uploaded items per
 
 ## Navigation & Menus (`MenuResolver`)
 
-Implement `PagekitStudio\Laravel\Contracts\MenuResolver` to resolve `link_list` setting handles (e.g. `main-menu`) into `MenuDrop` objects before Liquid renders:
+Implement `PagekitStudio\Contracts\MenuResolver` to resolve `link_list` setting handles (e.g. `main-menu`) into `MenuDrop` objects before Liquid renders:
 
 ```liquid
 {% for link in block.settings.menu.links %}

@@ -2,9 +2,9 @@
 
 namespace App\Studio;
 
-use PagekitStudio\Laravel\Contracts\MenuResolver;
-use PagekitStudio\Laravel\Liquid\Drops\MenuDrop;
-use PagekitStudio\Laravel\Liquid\Drops\MenuItemDrop;
+use PagekitStudio\Contracts\MenuResolver;
+use PagekitStudio\Liquid\Drops\MenuDrop;
+use PagekitStudio\Liquid\Drops\MenuItemDrop;
 
 /**
  * Sample navigation menu resolver for the playground theme's `link_list` settings.

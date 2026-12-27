@@ -1,6 +1,6 @@
 # Schema Reference
 
-Every setting is declared **once** in `schema.json` (or a fragment). `ThemeCompiler` normalizes and validates it through `SettingTypeRegistry`; `@pagekit-studio/vue` maps it 1:1 to a Pagekit `PropertyField`. **Unknown setting types fail loudly at compile time.**
+Every setting is declared **once** in `schema.json` (or a fragment). `ThemeCompiler` normalizes and validates it through `SettingTypeRegistry`; `@pagekitjs/visual-studio` maps it 1:1 to a Pagekit `PropertyField`. **Unknown setting types fail loudly at compile time.**
 
 ## Common Setting Attributes
 

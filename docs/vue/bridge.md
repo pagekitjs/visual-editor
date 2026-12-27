@@ -1,11 +1,11 @@
 # HTTP Bridge & Media Library
 
-`@pagekit-studio/vue` keeps all UI components strictly decoupled from HTTP transport through the `CustomizerBridge` interface. Every optional capability (`listMedia`, `uploadMedia`, `updateMedia`, `deleteMedia`) degrades gracefully when omitted.
+`@pagekitjs/visual-studio` keeps all UI components strictly decoupled from HTTP transport through the `CustomizerBridge` interface. Every optional capability (`listMedia`, `uploadMedia`, `updateMedia`, `deleteMedia`) degrades gracefully when omitted.
 
 ## Configuring `createHttpBridge`
 
 ```ts
-import { createHttpBridge } from '@pagekit-studio/vue';
+import { createHttpBridge } from '@pagekitjs/visual-studio';
 
 const bridge = createHttpBridge({
   baseUrl: '/my-workspace/studio/api',

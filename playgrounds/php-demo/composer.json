@@ -15,7 +15,7 @@
         "laravel/fortify": "^1.45.0",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
-        "pagekit-studio/laravel-php": "@dev"
+        "pagekitjs/studio-php": "@dev"
     },
     "require-dev": {
         "fakerphp/faker": "^1.24",

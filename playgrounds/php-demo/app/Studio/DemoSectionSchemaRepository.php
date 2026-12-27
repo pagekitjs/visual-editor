@@ -2,9 +2,9 @@
 
 namespace App\Studio;
 
-use PagekitStudio\Laravel\Contracts\SectionSchemaRepository;
-use PagekitStudio\Laravel\Themes\Compiler\ThemeCompiler;
-use PagekitStudio\Laravel\Themes\ThemePackageLoader;
+use PagekitStudio\Contracts\SectionSchemaRepository;
+use PagekitStudio\Themes\Compiler\ThemeCompiler;
+use PagekitStudio\Themes\ThemePackageLoader;
 
 /**
  * Loads compiled section schemas directly from the published `resources/themes/default` theme.

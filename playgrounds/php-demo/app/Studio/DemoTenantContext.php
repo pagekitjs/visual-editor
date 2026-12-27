@@ -2,7 +2,7 @@
 
 namespace App\Studio;
 
-use PagekitStudio\Laravel\Contracts\TenantContext;
+use PagekitStudio\Contracts\TenantContext;
 
 /**
  * Single-tenant demo context for the local playground.

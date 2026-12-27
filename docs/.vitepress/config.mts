@@ -174,7 +174,7 @@ export default defineConfig({
       '/shared/': sharedStandaloneSidebar,
     },
 
-    socialLinks: [{ icon: 'github', link: 'https://github.com/pagekit-studio/pagekit-studio' }],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/pagekitjs/visual-editor' }],
 
     footer: {
       message: 'Released under the MIT License.',

@@ -83,7 +83,7 @@ Always output <code v-pre>{{ section.editor_attributes }}</code> on the section 
 Run `ThemeLinter` in CI or during theme upload:
 
 ```php
-$issues = app(\PagekitStudio\Laravel\Themes\ThemeLinter::class)->lint($package);
+$issues = app(\PagekitStudio\Themes\ThemeLinter::class)->lint($package);
 ```
 
 `ThemeLinter` validates:

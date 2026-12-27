@@ -5,14 +5,14 @@
 Pagekit Studio stays completely decoupled from your database schema, tenancy model, and authentication. Bind your application's contract implementations inside `AppServiceProvider::register()`:
 
 ```php
-use PagekitStudio\Laravel\Contracts\MenuResolver;
-use PagekitStudio\Laravel\Contracts\PageRepository;
-use PagekitStudio\Laravel\Contracts\SectionRenderer;
-use PagekitStudio\Laravel\Contracts\SectionSchemaRepository;
-use PagekitStudio\Laravel\Contracts\TenantContext;
-use PagekitStudio\Laravel\Contracts\ThemeSettingsRepository;
-use PagekitStudio\Laravel\Storage\Contracts\ThemeStorage;
-use PagekitStudio\Laravel\Storage\Drivers\LocalDirectoryThemeStorage;
+use PagekitStudio\Contracts\MenuResolver;
+use PagekitStudio\Contracts\PageRepository;
+use PagekitStudio\Contracts\SectionRenderer;
+use PagekitStudio\Contracts\SectionSchemaRepository;
+use PagekitStudio\Contracts\TenantContext;
+use PagekitStudio\Contracts\ThemeSettingsRepository;
+use PagekitStudio\Storage\Contracts\ThemeStorage;
+use PagekitStudio\Storage\Drivers\LocalDirectoryThemeStorage;
 
 public function register(): void
 {

@@ -8,8 +8,8 @@ Canonical rules, architectural boundaries, and verification requirements for AI 
 
 **Pagekit Studio** is a standalone, multi-framework monorepo providing a reusable visual theme & document studio for the **Laravel ecosystem**:
 
-- **`packages/vue`** (`@pagekit-studio/vue`) — Vue 3.5+ studio UI, plugins, media library, HTTP bridge adapters, and compiled `preview-runtime.iife.js`.
-- **`packages/laravel-php`** (`pagekit-studio/laravel-php`) — [Laravel PHP](https://laravel.com/php) integration (`StudioServiceProvider`, Composer).
+- **`packages/vue`** (`@pagekitjs/visual-studio`) — Vue 3.5+ studio UI, plugins, media library, HTTP bridge adapters, and compiled `preview-runtime.iife.js`.
+- **`packages/laravel-php`** (`pagekitjs/studio-php`) — [Laravel PHP](https://laravel.com/php) integration (`StudioServiceProvider`, Composer).
 - **`packages/laravel-go`** (`github.com/pagekit-studio/pagekit-studio/packages/laravel-go`) — [Laravel Go](https://laravel.com/go) integration (`github.com/laravel/go-framework`, implements `laravel.Package`).
 - **`packages/laravel-rust`** (`pagekit-studio-laravel`) — [Laravel Rust](https://laravel.com/rust) integration (`laravel-rust` crate with `default-features = false` + `StudioServiceProvider`).
 - **`spec/`** — Language-agnostic JSON Schemas (`document`, `patch-ops`, `manifest`) and shared contract fixtures.
@@ -56,7 +56,7 @@ Canonical rules, architectural boundaries, and verification requirements for AI 
 - Any upload/media UI change must preserve keyboard accessibility, drag-and-drop safety, and object URL revocation on unmount.
 
 ### `packages/laravel-php`
-- Follow PSR-4 (`PagekitStudio\Laravel\`) and standard Laravel service provider conventions.
+- Follow PSR-4 (`PagekitStudio\`) and standard Laravel service provider conventions.
 - Keep host-app dependencies behind interfaces in `src/Contracts/`.
 - Format with Pint; keep PHPStan clean with explicit parameter and return types.
 

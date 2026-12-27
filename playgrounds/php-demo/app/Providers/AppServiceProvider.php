@@ -13,14 +13,14 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
-use PagekitStudio\Laravel\Contracts\DocumentRepository;
-use PagekitStudio\Laravel\Contracts\MenuResolver;
-use PagekitStudio\Laravel\Contracts\SectionRenderer;
-use PagekitStudio\Laravel\Contracts\SectionSchemaRepository;
-use PagekitStudio\Laravel\Contracts\TenantContext;
-use PagekitStudio\Laravel\Contracts\ThemeSettingsRepository;
-use PagekitStudio\Laravel\Storage\Contracts\ThemeStorage;
-use PagekitStudio\Laravel\Storage\Drivers\LocalDirectoryThemeStorage;
+use PagekitStudio\Contracts\DocumentRepository;
+use PagekitStudio\Contracts\MenuResolver;
+use PagekitStudio\Contracts\SectionRenderer;
+use PagekitStudio\Contracts\SectionSchemaRepository;
+use PagekitStudio\Contracts\TenantContext;
+use PagekitStudio\Contracts\ThemeSettingsRepository;
+use PagekitStudio\Storage\Contracts\ThemeStorage;
+use PagekitStudio\Storage\Drivers\LocalDirectoryThemeStorage;
 
 class AppServiceProvider extends ServiceProvider
 {

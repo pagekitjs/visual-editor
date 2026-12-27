@@ -36,4 +36,4 @@ If you use the bundled `default` starter theme, set `theme_tokens_style_id` to `
 
 ## Publishing Note
 
-Composer/Packagist does not install directly from a monorepo subdirectory. When releasing `pagekit-studio/laravel-php`, `.github/workflows/split-laravel.yml` mirrors `packages/laravel-php/` to a read-only split repository.
+Composer/Packagist does not install directly from a monorepo subdirectory. When releasing `pagekitjs/studio-php`, `.github/workflows/split-laravel.yml` mirrors `packages/laravel-php/` to a read-only split repository.

@@ -2,7 +2,7 @@
 
 Pagekit Studio uses a sandboxed `0x15f/liquid` environment (`TemplatePolicy` + `ResourceLimits`) so theme templates can never access arbitrary PHP objects, Eloquent models, or methods outside an explicit whitelist.
 
-To keep `pagekit-studio/laravel-php` domain-agnostic, the package ships **only core engine drops** and provides a clean contract + registry for host applications to expose their own domain objects (`document`, `workspace`, `product`, `member`, `post`, `cart`, etc.).
+To keep `pagekitjs/studio-php` domain-agnostic, the package ships **only core engine drops** and provides a clean contract + registry for host applications to expose their own domain objects (`document`, `workspace`, `product`, `member`, `post`, `cart`, etc.).
 
 ## Core Drops vs. Host Drops
 
@@ -26,14 +26,14 @@ Everything specific to your domain — `document`, `workspace`, `product`, `memb
 
 ## Creating a Custom Drop
 
-Extend `PagekitStudio\Laravel\Liquid\Drops\StudioDrop` (a thin wrapper around `Keepsuit\Liquid\Drop`) and expose only safe, read-only public properties or methods:
+Extend `PagekitStudio\Liquid\Drops\StudioDrop` (a thin wrapper around `Keepsuit\Liquid\Drop`) and expose only safe, read-only public properties or methods:
 
 ```php
 <?php
 
 namespace App\Studio\Drops;
 
-use PagekitStudio\Laravel\Liquid\Drops\StudioDrop;
+use PagekitStudio\Liquid\Drops\StudioDrop;
 
 class ProductDrop extends StudioDrop
 {
@@ -73,15 +73,15 @@ Registering a drop through Pagekit Studio automatically handles three things:
 
 ### Option A: `DropProvider` Class + Config (Recommended)
 
-Implement `PagekitStudio\Laravel\Liquid\Contracts\DropProvider`:
+Implement `PagekitStudio\Liquid\Contracts\DropProvider`:
 
 ```php
 <?php
 
 namespace App\Studio\Drops;
 
-use PagekitStudio\Laravel\Data\RenderRequest;
-use PagekitStudio\Laravel\Liquid\Contracts\DropProvider;
+use PagekitStudio\Data\RenderRequest;
+use PagekitStudio\Liquid\Contracts\DropProvider;
 
 class StorefrontDropProvider implements DropProvider
 {
@@ -142,7 +142,7 @@ Then add it to `config/pagekit-studio.php` (resolved through Laravel's container
 In any service provider's `boot()` method:
 
 ```php
-use PagekitStudio\Laravel\Facades\Studio;
+use PagekitStudio\Facades\Studio;
 
 public function boot(): void
 {
@@ -155,8 +155,8 @@ public function boot(): void
 For a single drop without creating a separate provider class:
 
 ```php
-use PagekitStudio\Laravel\Data\RenderRequest;
-use PagekitStudio\Laravel\Facades\Studio;
+use PagekitStudio\Data\RenderRequest;
+use PagekitStudio\Facades\Studio;
 
 Studio::drop(
     name: 'store',
@@ -212,5 +212,5 @@ Then in any Liquid layout, section, or block template:
 Resolve `DropCatalog` from the container to export core + host-registered drops (for docs, autocomplete, or MCP tooling):
 
 ```php
-$catalog = app(\PagekitStudio\Laravel\Liquid\Drops\DropCatalog::class)->toArray();
+$catalog = app(\PagekitStudio\Liquid\Drops\DropCatalog::class)->toArray();
 ```

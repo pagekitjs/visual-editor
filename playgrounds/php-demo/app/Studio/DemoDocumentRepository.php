@@ -5,12 +5,12 @@ namespace App\Studio;
 use App\Models\StudioDocument;
 use App\Models\StudioThemeSetting;
 use Illuminate\Support\Facades\DB;
-use PagekitStudio\Laravel\Blocks\BlockContext;
-use PagekitStudio\Laravel\Contracts\DocumentRepository;
-use PagekitStudio\Laravel\Contracts\TenantContext;
-use PagekitStudio\Laravel\Documents\DocumentValidator;
-use PagekitStudio\Laravel\Documents\PatchEngine;
-use PagekitStudio\Laravel\Exceptions\DocumentPatchException;
+use PagekitStudio\Blocks\BlockContext;
+use PagekitStudio\Contracts\DocumentRepository;
+use PagekitStudio\Contracts\TenantContext;
+use PagekitStudio\Documents\DocumentValidator;
+use PagekitStudio\Documents\PatchEngine;
+use PagekitStudio\Exceptions\DocumentPatchException;
 
 /**
  * Eloquent-backed `DocumentRepository` implementing optimistic concurrency (`base_version`),

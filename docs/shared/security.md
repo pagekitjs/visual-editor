@@ -1,6 +1,6 @@
 # Security Invariants
 
-Pagekit Studio enforces strict, non-negotiable security invariants across `@pagekit-studio/vue` and every backend runtime (PHP, Go, Rust).
+Pagekit Studio enforces strict, non-negotiable security invariants across `@pagekitjs/visual-studio` and every backend runtime (PHP, Go, Rust).
 
 ## Preview & Iframe Isolation
 

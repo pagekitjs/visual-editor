@@ -9,12 +9,12 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
-use PagekitStudio\Laravel\Blocks\BlockContext;
-use PagekitStudio\Laravel\Blocks\BlockRegistry;
-use PagekitStudio\Laravel\Contracts\SectionSchemaRepository;
-use PagekitStudio\Laravel\Contracts\TenantContext;
-use PagekitStudio\Laravel\Data\StudioBootstrap;
-use PagekitStudio\Laravel\Themes\ThemePackageLoader;
+use PagekitStudio\Blocks\BlockContext;
+use PagekitStudio\Blocks\BlockRegistry;
+use PagekitStudio\Contracts\SectionSchemaRepository;
+use PagekitStudio\Contracts\TenantContext;
+use PagekitStudio\Data\StudioBootstrap;
+use PagekitStudio\Themes\ThemePackageLoader;
 
 class StudioPageController extends Controller
 {

@@ -39,12 +39,12 @@ Enable only the features your application uses in `Cargo.toml`:
 pagekit-studio-laravel = { version = "0.1", features = ["inertia", "minijinja"] }
 ```
 
-## Frontend Studio (`@pagekit-studio/vue`)
+## Frontend Studio (`@pagekitjs/visual-studio`)
 
 Install the Vue 3 visual editor package in your frontend workspace:
 
 ```bash
-npm install @pagekit-studio/vue
+npm install @pagekitjs/visual-studio
 ```
 
 See the [Vue Studio Overview](/vue/overview) for mounting `<PagekitStudio>` and configuring `createHttpBridge`.

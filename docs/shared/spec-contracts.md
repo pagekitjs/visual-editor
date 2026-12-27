@@ -1,6 +1,6 @@
 # Spec Contracts
 
-All wire formats between `@pagekit-studio/vue` and the backend packages (`laravel-php`, `laravel-go`, `laravel-rust`) are defined as language-agnostic JSON Schemas in `spec/`.
+All wire formats between `@pagekitjs/visual-studio` and the backend packages (`laravel-php`, `laravel-go`, `laravel-rust`) are defined as language-agnostic JSON Schemas in `spec/`.
 
 ## Schema Files
 

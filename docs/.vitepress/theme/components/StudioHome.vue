@@ -16,7 +16,7 @@ const cards: FrameworkCard[] = [
     stable: true,
     description:
       'Full ServiceProvider integration, Artisan installer, sandboxed Liquid renderer, ThemeCompiler, and Route::studio() macro.',
-    pkg: 'pagekit-studio/laravel-php',
+    pkg: 'pagekitjs/studio-php',
   },
   {
     title: 'Laravel Go',
@@ -43,7 +43,7 @@ const cards: FrameworkCard[] = [
     stable: true,
     description:
       'Visual editor shell, property inspectors, persistent Media Library, HTTP bridge adapters, and preview-runtime.iife.js.',
-    pkg: '@pagekit-studio/vue',
+    pkg: '@pagekitjs/visual-studio',
   },
 ];
 </script>

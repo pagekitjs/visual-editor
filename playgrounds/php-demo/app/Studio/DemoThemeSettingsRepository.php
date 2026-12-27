@@ -3,8 +3,8 @@
 namespace App\Studio;
 
 use App\Models\StudioThemeSetting;
-use PagekitStudio\Laravel\Contracts\TenantContext;
-use PagekitStudio\Laravel\Contracts\ThemeSettingsRepository;
+use PagekitStudio\Contracts\TenantContext;
+use PagekitStudio\Contracts\ThemeSettingsRepository;
 
 /**
  * Persists global theme tokens and chrome section overrides (`header_section`, `footer_section`).

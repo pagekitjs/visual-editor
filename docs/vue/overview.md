@@ -1,6 +1,6 @@
 # Vue 3 Studio Overview
 
-`@pagekit-studio/vue` (`packages/vue`) is the standalone Vue 3.5+ visual editor shell shared across Laravel PHP, Laravel Go, and Laravel Rust backends.
+`@pagekitjs/visual-studio` (`packages/vue`) is the standalone Vue 3.5+ visual editor shell shared across Laravel PHP, Laravel Go, and Laravel Rust backends.
 
 ## Source Layout
 
@@ -31,8 +31,8 @@ Import the studio component, its stylesheet, and the HTTP bridge factory from th
 
 ```vue
 <script setup lang="ts">
-import { PagekitStudio, createHttpBridge } from '@pagekit-studio/vue';
-import '@pagekit-studio/vue/style.css';
+import { PagekitStudio, createHttpBridge } from '@pagekitjs/visual-studio';
+import '@pagekitjs/visual-studio/style.css';
 import { computed } from 'vue';
 
 const props = defineProps<{ studio: Record<string, any> }>();

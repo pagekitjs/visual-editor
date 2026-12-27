@@ -2,8 +2,8 @@
 
 namespace App\Studio\Drops;
 
-use PagekitStudio\Laravel\Data\RenderRequest;
-use PagekitStudio\Laravel\Liquid\Contracts\DropProvider;
+use PagekitStudio\Data\RenderRequest;
+use PagekitStudio\Liquid\Contracts\DropProvider;
 
 /**
  * Registers the demo application's custom Liquid drops (`workspace`, `document`,

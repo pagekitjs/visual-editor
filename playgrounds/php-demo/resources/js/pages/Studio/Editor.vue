@@ -11,8 +11,8 @@ import {
     type StudioConfig,
     type ThemeMeta,
     type ThemePreset,
-} from '@pagekit-studio/vue';
-import '@pagekit-studio/vue/style.css';
+} from '@pagekitjs/visual-studio';
+import '@pagekitjs/visual-studio/style.css';
 import { computed } from 'vue';
 
 interface StudioBootstrapPayload {

@@ -2,7 +2,7 @@
 
 namespace App\Studio\Drops;
 
-use PagekitStudio\Laravel\Liquid\Drops\StudioDrop;
+use PagekitStudio\Liquid\Drops\StudioDrop;
 
 /**
  * Host-application Liquid drop representing a featured or attached product.

@@ -2,7 +2,7 @@
 
 ## Meet Pagekit Studio
 
-Pagekit Studio for Laravel PHP (`pagekit-studio/laravel-php`) pairs with `@pagekit-studio/vue` to bring a full visual theme and document editor into any Laravel application — completely decoupled from your database schema, tenancy model, and authentication.
+Pagekit Studio for Laravel PHP (`pagekitjs/studio-php`) pairs with `@pagekitjs/visual-studio` to bring a full visual theme and document editor into any Laravel application — completely decoupled from your database schema, tenancy model, and authentication.
 
 For a complete, runnable reference implementation, see `playgrounds/php-demo` in the monorepo.
 
@@ -13,7 +13,7 @@ For a complete, runnable reference implementation, see `playgrounds/php-demo` in
 Install the Composer package:
 
 ```bash
-composer require pagekit-studio/laravel-php
+composer require pagekitjs/studio-php
 ```
 
 `StudioServiceProvider` is auto-discovered via `composer.json`.
@@ -35,7 +35,7 @@ composer require pagekit-studio/laravel-php
 Install the Vue 3 studio package:
 
 ```bash
-npm install @pagekit-studio/vue
+npm install @pagekitjs/visual-studio
 ```
 
 ## Running the Installer
@@ -100,8 +100,8 @@ Pass a `StudioBootstrap::toArray()` payload from your controller to your Inertia
 
 ```vue
 <script setup lang="ts">
-import { PagekitStudio, createHttpBridge } from '@pagekit-studio/vue';
-import '@pagekit-studio/vue/style.css';
+import { PagekitStudio, createHttpBridge } from '@pagekitjs/visual-studio';
+import '@pagekitjs/visual-studio/style.css';
 import { computed } from 'vue';
 
 const props = defineProps<{ studio: Record<string, any> }>();

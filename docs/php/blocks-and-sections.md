@@ -16,8 +16,8 @@ In addition to theme files, host apps can register blocks via PHP or config.
 ### Via `BlockDefinition` Builder
 
 ```php
-use PagekitStudio\Laravel\Blocks\BlockDefinition;
-use PagekitStudio\Laravel\Blocks\BlockRegistry;
+use PagekitStudio\Blocks\BlockDefinition;
+use PagekitStudio\Blocks\BlockRegistry;
 
 $definition = BlockDefinition::section('announcement')
     ->name('Announcement Bar')
@@ -32,7 +32,7 @@ $definition = BlockDefinition::section('announcement')
 
 ### Custom `BlockSource`
 
-Implement `PagekitStudio\Laravel\Blocks\Contracts\BlockSource` and register it with `BlockRegistry`:
+Implement `PagekitStudio\Blocks\Contracts\BlockSource` and register it with `BlockRegistry`:
 
 ```php
 final class MyPluginBlockSource implements BlockSource
@@ -47,7 +47,7 @@ app(BlockRegistry::class)->register(new MyPluginBlockSource);
 
 ### Platform-Owned Dynamic Blocks
 
-Implement `PagekitStudio\Laravel\Contracts\PlatformBlockRenderer` and register it with `PlatformBlockRegistry` to render server-owned fragments (e.g., checkout forms, lead forms, live feeds) while keeping them styled via theme CSS custom properties.
+Implement `PagekitStudio\Contracts\PlatformBlockRenderer` and register it with `PlatformBlockRegistry` to render server-owned fragments (e.g., checkout forms, lead forms, live feeds) while keeping them styled via theme CSS custom properties.
 
 ## Presets
 

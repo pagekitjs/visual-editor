@@ -1,6 +1,6 @@
 # Schema Reference
 
-Every setting is declared **once** in `schema.json` (or a reusable fragment) and validated against the shared `spec/manifest.schema.json` contract. `@pagekit-studio/vue` maps each setting type 1:1 to a studio property field.
+Every setting is declared **once** in `schema.json` (or a reusable fragment) and validated against the shared `spec/manifest.schema.json` contract. `@pagekitjs/visual-studio` maps each setting type 1:1 to a studio property field.
 
 ## Common Setting Attributes
 
@@ -18,4 +18,4 @@ Every setting is declared **once** in `schema.json` (or a reusable fragment) and
 
 ## Supported Setting Types
 
-See the full 22-type table in [Laravel PHP Schema Reference](/php/schema-reference#registered-setting-types) — all setting types are shared across PHP, Go, Rust, and `@pagekit-studio/vue`.
+See the full 22-type table in [Laravel PHP Schema Reference](/php/schema-reference#registered-setting-types) — all setting types are shared across PHP, Go, Rust, and `@pagekitjs/visual-studio`.

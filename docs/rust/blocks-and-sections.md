@@ -11,6 +11,6 @@ Pagekit Studio enforces the same **Section vs Block** hierarchy across PHP, Go, 
 
 ## Manifest Contract
 
-Every backend package emits a `BlockManifest` matching `spec/manifest.schema.json` and `spec/fixtures/manifest.sample.json` so `@pagekit-studio/vue` renders the exact same picker, constraints, and property inspector regardless of backend runtime.
+Every backend package emits a `BlockManifest` matching `spec/manifest.schema.json` and `spec/fixtures/manifest.sample.json` so `@pagekitjs/visual-studio` renders the exact same picker, constraints, and property inspector regardless of backend runtime.
 
 See [Spec Contracts](/shared/spec-contracts) for full schema details.
