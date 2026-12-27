@@ -1,4 +1,4 @@
-# @pagekit-studio/vue
+# @pagekitjs/visual-studio
 
 Vue 3 visual studio package for Pagekit Studio.
 
