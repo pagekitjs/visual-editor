@@ -47,6 +47,7 @@ export function useStudioStore(options: UseStudioStoreOptions) {
     const versionNumber = ref<number>(options.initialVersion);
     const saveState = ref<SaveState>('saved');
     const validationIssues = ref<ValidationIssue[]>([]);
+    const validationWarnings = ref<ValidationIssue[]>([]);
     const conflictCurrentVersion = ref<number | null>(null);
     const pendingOps = ref<StudioPatchOp[]>([]);
 
@@ -73,6 +74,7 @@ export function useStudioStore(options: UseStudioStoreOptions) {
         inFlight = true;
         saveState.value = 'saving';
         validationIssues.value = [];
+        validationWarnings.value = [];
         conflictCurrentVersion.value = null;
 
         try {
@@ -157,6 +159,7 @@ export function useStudioStore(options: UseStudioStoreOptions) {
             const nextVersion = res.version_number ?? versionNumber.value + 1;
             versionNumber.value = nextVersion;
             syncedContent.value = cloneJson(res.content);
+            validationWarnings.value = res.warnings ?? [];
 
             if (pendingOps.value.length === 0) {
                 content.value = cloneJson(res.content);
@@ -304,6 +307,7 @@ export function useStudioStore(options: UseStudioStoreOptions) {
         versionNumber,
         saveState,
         validationIssues,
+        validationWarnings,
         conflictCurrentVersion,
         hasUnsavedChanges,
         dispatchOps,

@@ -202,6 +202,9 @@ export function createHttpBridge(
                 issues: Array.isArray(data.issues)
                     ? (data.issues as ApplyOpsResponse['issues'])
                     : undefined,
+                warnings: Array.isArray(data.warnings)
+                    ? (data.warnings as ApplyOpsResponse['warnings'])
+                    : undefined,
             };
         },
 

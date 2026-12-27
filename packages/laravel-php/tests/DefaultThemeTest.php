@@ -143,7 +143,7 @@ final class DefaultThemeTest extends TestCase
             $this->assertArrayHasKey($templateKey, $package->templates);
             $page = $package->templates[$templateKey];
 
-            $issues = $validator->validate($page, null, $sectionSchemas, $blockSchemas);
+            $issues = $validator->strict()->validate($page, null, $sectionSchemas, $blockSchemas);
             $this->assertSame([], $issues, "Template '{$templateKey}' failed PageValidator.");
 
             foreach ([RenderMode::Editor, RenderMode::Live] as $mode) {

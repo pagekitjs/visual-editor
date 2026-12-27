@@ -90,25 +90,19 @@ final class DemoDocumentRepository implements PageRepository
                 ];
             }
 
-            $issues = $this->validator->validate(
+            $validation = $this->validator->forDraft()->check(
                 $outcome->content,
                 '3.0.0',
                 $this->schemaRepository->forThemeVersion('3.0.0'),
                 $this->schemaRepository->blockSchemas(),
             );
 
-            if ($issues !== []) {
+            if ($validation->fails()) {
                 return [
                     'status' => 422,
                     'body' => [
                         'message' => 'Document validation failed.',
-                        'issues' => array_map(
-                            static fn ($issue): array => [
-                                'path' => $issue->path,
-                                'message' => $issue->message,
-                            ],
-                            $issues,
-                        ),
+                        'issues' => $validation->errorsToArray(),
                     ],
                 ];
             }
@@ -126,6 +120,7 @@ final class DemoDocumentRepository implements PageRepository
                     'content' => $document->draft_content,
                     'applied_ops' => $outcome->appliedOps,
                     'inverse_ops' => $outcome->inverseOps,
+                    'warnings' => $validation->warningsToArray(),
                 ],
             ];
         });

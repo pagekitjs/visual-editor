@@ -231,6 +231,7 @@ export interface ApplyOpsResponse {
     inverse_ops?: StudioPatchOp[];
     current_version?: number | null;
     issues?: ValidationIssue[];
+    warnings?: ValidationIssue[];
 }
 
 export interface RemotePageState {

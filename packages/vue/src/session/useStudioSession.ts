@@ -161,9 +161,14 @@ export function useStudioSession(options: UseStudioSessionOptions) {
             options.onValidationError?.(issues);
 
             if (issues.length > 0) {
+                const first = issues[0];
+                const detail = first?.path
+                    ? `${first.path}: ${first.message}`
+                    : (first?.message ?? 'Check block settings.');
+
                 editor?.ui.toast({
                     title: 'Save blocked by validation',
-                    description: issues[0]?.message ?? 'Check block settings.',
+                    description: detail,
                     type: 'error',
                 });
             }
@@ -441,37 +446,37 @@ export function useStudioSession(options: UseStudioSessionOptions) {
                 unsavedPrompt,
                 onBack: options.onBack
                     ? () => {
-                          guardAction(
-                              hasUnsavedChanges.value,
-                              {
-                                  title: 'Unsaved changes',
-                                  message:
-                                      'You have unsaved edits. Leaving this page will discard them.',
-                                  confirmLabel: 'Discard & Leave',
-                              },
-                              () => {
-                                  bypassBeforeUnload = true;
-                                  options.onBack?.();
-                              },
-                          );
-                      }
+                        guardAction(
+                            hasUnsavedChanges.value,
+                            {
+                                title: 'Unsaved changes',
+                                message:
+                                    'You have unsaved edits. Leaving this page will discard them.',
+                                confirmLabel: 'Discard & Leave',
+                            },
+                            () => {
+                                bypassBeforeUnload = true;
+                                options.onBack?.();
+                            },
+                        );
+                    }
                     : undefined,
                 onNavigatePage: options.onNavigatePage
                     ? (url, page) => {
-                          guardAction(
-                              hasUnsavedChanges.value,
-                              {
-                                  title: 'Unsaved changes',
-                                  message:
-                                      'You have unsaved edits on this page. Switching pages will discard them.',
-                                  confirmLabel: 'Discard & Switch',
-                              },
-                              () => {
-                                  bypassBeforeUnload = true;
-                                  options.onNavigatePage?.(url, page);
-                              },
-                          );
-                      }
+                        guardAction(
+                            hasUnsavedChanges.value,
+                            {
+                                title: 'Unsaved changes',
+                                message:
+                                    'You have unsaved edits on this page. Switching pages will discard them.',
+                                confirmLabel: 'Discard & Switch',
+                            },
+                            () => {
+                                bypassBeforeUnload = true;
+                                options.onNavigatePage?.(url, page);
+                            },
+                        );
+                    }
                     : undefined,
             }),
         ];
