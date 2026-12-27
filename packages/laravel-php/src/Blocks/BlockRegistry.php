@@ -4,9 +4,9 @@ namespace PagekitStudio\Blocks;
 
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Support\Facades\Log;
-use RuntimeException;
 use PagekitStudio\Blocks\Contracts\BlockSource;
 use PagekitStudio\Support\TenantCacheKey;
+use RuntimeException;
 
 final class BlockRegistry
 {

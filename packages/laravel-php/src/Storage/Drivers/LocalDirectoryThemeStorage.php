@@ -4,11 +4,11 @@ namespace PagekitStudio\Storage\Drivers;
 
 use FilesystemIterator;
 use InvalidArgumentException;
+use PagekitStudio\Storage\Contracts\ThemeStorage;
+use PagekitStudio\Storage\Data\ThemeDescriptor;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
-use PagekitStudio\Storage\Contracts\ThemeStorage;
-use PagekitStudio\Storage\Data\ThemeDescriptor;
 
 /**
  * Read-only `ThemeStorage` driver serving first-party themes directly from a

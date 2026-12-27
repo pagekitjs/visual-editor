@@ -3,12 +3,12 @@
 namespace PagekitStudio\Themes;
 
 use FilesystemIterator;
+use PagekitStudio\Data\ThemePackage;
+use PagekitStudio\Storage\Contracts\ThemeStorage;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use RuntimeException;
 use SplFileInfo;
-use PagekitStudio\Data\ThemePackage;
-use PagekitStudio\Storage\Contracts\ThemeStorage;
 
 class ThemePackageLoader
 {

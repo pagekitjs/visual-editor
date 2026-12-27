@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pagekit Studio</title>
+    
+      <link rel="icon" type="image/svg+xml" href="/_theme/b7d2632c267bb8977a88f2860e6a227e50b26f11f3fb1c2c34bd23b151284652/assets/images/favicon.svg">
+    
+    <link rel="stylesheet" href="/_theme/b7d2632c267bb8977a88f2860e6a227e50b26f11f3fb1c2c34bd23b151284652/assets/base.css">
+    <style id="studio-theme-tokens">
+      :root {
+  --theme-logo-height: 32px;
+  --theme-logo-height-mobile: 28px;
+  --theme-page-width: 1440px;
+  --theme-radius-card: 0px;
+  --theme-radius-button: 0px;
+  --theme-button-border-width: 1px;
+  --theme-button-py: 14px;
+  --theme-button-px: 24px;
+  --theme-radius-badge: 999px;
+  --theme-radius-input: 0px;
+  --theme-icon-stroke: 1.75;
+  --theme-motion-duration: 240ms;
+}
+      :root {--theme-palette-background: #ffffff;
+    --theme-palette-background-rgb: 255, 255, 255;--theme-palette-foreground: #222e3c;
+    --theme-palette-foreground-rgb: 34, 46, 60;--theme-palette-color1: #fb4d17;
+    --theme-palette-color1-rgb: 251, 77, 23;--theme-palette-color2: #698996;
+    --theme-palette-color2-rgb: 105, 137, 150;--theme-palette-surface: #ffe1d5;
+    --theme-palette-surface-rgb: 255, 225, 213;--theme-palette-surface_subtle: #fff6f2;
+    --theme-palette-surface_subtle-rgb: 255, 246, 242;--theme-palette-muted: #616161;
+    --theme-palette-muted-rgb: 97, 97, 97;--theme-palette-border: #c8c8c8;
+    --theme-palette-border-rgb: 200, 200, 200;--theme-palette-lightest: #ffffff;
+    --theme-palette-lightest-rgb: 255, 255, 255;--theme-palette-darkest: #222e3c;
+    --theme-palette-darkest-rgb: 34, 46, 60;--theme-palette-lightest: #ffffff;
+  --theme-palette-darkest: #222e3c;
+  --theme-page-bg: var(--theme-palette-background);--theme-text: var(--theme-palette-foreground, #222e3c);--theme-btn-primary-bg: var(--theme-palette-foreground);
+  --theme-btn-primary-text: var(--theme-palette-background);
+  --theme-btn-primary-border: var(--theme-palette-foreground);
+  --theme-btn-accent-bg: var(--theme-palette-color1);
+  --theme-btn-accent-text: var(--theme-palette-background);
+  --theme-btn-secondary-bg: transparent;
+  --theme-btn-secondary-text: var(--theme-palette-foreground);
+  --theme-btn-secondary-border: var(--theme-palette-foreground);
+  --theme-badge-bg: var(--theme-palette-surface_subtle);
+  --theme-badge-text: var(--theme-palette-color1);
+  --theme-input-bg: var(--theme-palette-background);
+  --theme-input-border: var(--theme-palette-border);
+  --theme-drawer-bg: var(--theme-palette-background);
+  --theme-drawer-text: var(--theme-palette-foreground);
+  --theme-drawer-border: var(--theme-palette-border);
+  --theme-type-p-size: clamp(1.0125rem, 1.406vw, 1.125rem);
+  --theme-type-p-lh: 1.625;
+  --theme-type-h1-size: clamp(2.5rem, 6.25vw, 5rem);
+  --theme-type-h1-lh: 1.1;
+  --theme-type-h1-ls: -0.02em;
+  --theme-type-h1-case: none;
+  --theme-type-h2-size: clamp(2.275rem, 4.375vw, 3.5rem);
+  --theme-type-h2-lh: 1.2;
+  --theme-type-h2-ls: -0.015em;
+  --theme-type-h2-case: none;
+  --theme-type-h3-size: clamp(1.56rem, 2.5vw, 2rem);
+  --theme-type-h3-lh: 1.25;
+  --theme-type-h4-size: clamp(1.275rem, 1.875vw, 1.5rem);
+  --theme-type-h4-lh: 1.3;
+  --theme-type-h5-size: clamp(1.125rem, 1.563vw, 1.25rem);
+  --theme-type-h5-lh: 1.35;
+  --theme-type-h6-size: 0.875rem;
+  --theme-type-h6-lh: 1.4;
+  --theme-type-h6-ls: 0.04em;
+  --theme-type-h6-case: none;--theme-card-shadow: none;}
+
+    </style>
+    <style nonce="__NONCE__">
+.yp-platform-block {
+  font-family: var(--yp-font-body, Inter, system-ui, sans-serif);
+  color: var(--yp-color-text, #0f172a);
+}
+.yp-platform-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin-bottom: 1rem;
+}
+.yp-platform-field label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--yp-color-text, #0f172a);
+}
+.yp-platform-field input {
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--yp-color-border, #e2e8f0);
+  border-radius: var(--yp-radius-md, 8px);
+  background-color: var(--yp-color-bg, #ffffff);
+  color: var(--yp-color-text, #0f172a);
+}
+.yp-platform-cookie-consent {
+  position: fixed;
+  inset-inline: 1rem;
+  bottom: 1rem;
+  max-width: 42rem;
+  margin-inline: auto;
+  padding: 1rem 1.25rem;
+  background-color: var(--yp-color-surface, #f8fafc);
+  border: 1px solid var(--yp-color-border, #e2e8f0);
+  border-radius: var(--yp-radius-card, 12px);
+  box-shadow: var(--yp-shadow-md, 0 4px 16px rgba(15, 23, 42, 0.06));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+</style>
+  </head>
+  <body class="bn-body">
+    <!--BEGIN region: header-->
+<header
+  id="pk-main_header"
+  class="bn-header"
+  data-bn-header
+  data-sticky="true"
+  aria-label="Site header"
+  data-block="main_header" data-block-type="section:header" data-section-id="main_header" data-section-type="header"
+>
+  <div class="bn-header__inner"><a
+  href="/"
+  class="bn-logo"
+  aria-label="Bricknet"
+  data-block="main_header.logo_1" data-block-id="logo_1" data-block-type="logo"
+  style=""
+><img src="/_theme/b7d2632c267bb8977a88f2860e6a227e50b26f11f3fb1c2c34bd23b151284652/assets/images/logo-white.svg" alt="Bricknet" class="bn-logo__white" width="164" height="32">
+      <img src="/_theme/b7d2632c267bb8977a88f2860e6a227e50b26f11f3fb1c2c34bd23b151284652/assets/images/logo-color.svg" alt="Bricknet" class="bn-logo__color" width="164" height="32"></a>
+<nav
+  class="bn-menu bn-menu--pill-glass"
+  aria-label="Primary navigation"
+  data-block="main_header.nav_1" data-block-id="nav_1" data-block-type="menu"
+  style=""
+><ul class="bn-menu__list"><li class="bn-menu__item">
+            <a href="/" class="bn-menu__link">Home</a>
+          </li><li class="bn-menu__item">
+            <a href="/about" class="bn-menu__link">About</a>
+          </li><li class="bn-menu__item">
+            <a href="/projects" class="bn-menu__link">Projects</a>
+          </li><li class="bn-menu__item">
+            <a href="/contact" class="bn-menu__link">Contact Us</a>
+          </li></ul></nav>
+<a
+  href="/contact"
+  class="bn-btn bn-btn--header-cta bn-btn--4"
+  
+  data-block="main_header.cta_1" data-block-id="cta_1" data-block-type="button"
+  style=""
+>
+  <span>Let's Talk!</span></a>
+<button
+      type="button"
+      class="bn-header__mobile-toggle"
+      data-bn-drawer-open
+      aria-label="Open mobile menu"
+      aria-expanded="false"
+      aria-controls="drawer-main_header"
+    >
+      <svg class="bn-icon " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+<div id="drawer-main_header" class="bn-drawer" data-bn-drawer aria-hidden="true" aria-label="Mobile navigation">
+  <div class="bn-drawer__backdrop" data-bn-drawer-close></div>
+  <div class="bn-drawer__panel">
+    <div class="bn-drawer__top">
+      <a href="/" class="bn-logo"><img src="/_theme/b7d2632c267bb8977a88f2860e6a227e50b26f11f3fb1c2c34bd23b151284652/assets/images/logo-color.svg" alt="Bricknet" width="164" height="32"></a>
+      <button type="button" class="bn-drawer__close" data-bn-drawer-close aria-label="Close mobile menu">
+        <svg class="bn-icon " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <nav class="bn-drawer__nav" aria-label="Mobile navigation links">
+      <ul class="bn-menu__list">
+        <li class="bn-menu__item"><a href="/" class="bn-menu__link">Home</a></li>
+        <li class="bn-menu__item"><a href="/about" class="bn-menu__link">About</a></li>
+        <li class="bn-menu__item"><a href="/projects" class="bn-menu__link">Projects</a></li>
+        <li class="bn-menu__item"><a href="/contact" class="bn-menu__link">Contact Us</a></li>
+      </ul>
+    </nav><div class="bn-drawer__bottom">
+        <a href="/contact" class="bn-btn bn-btn--outline-dark bn-btn--full">Let's Talk!</a>
+      </div></div>
+</div>
+
+<!--END region: header-->
+    <main id="main-content" class="bn-main">
+      <!--BEGIN region: main-->
+<section
+  id="pk-hero"
+  class="pk-section pk-section--page bn-hero bn-hero--light"
+  data-block="hero" data-block-type="section:hero" data-section-id="hero" data-section-type="hero"
+  style="--section-bg: var(--theme-palette-background, #ffffff);--section-text: var(--theme-text);"
+><div
+    class="pk-section__content"
+    style="--layout-align-x: center;--layout-gap: 28px;"
+  ><!-- BEGIN children: hero --><span
+  class="bn-label bn-label--hero-dot-dark"
+  data-block="hero.c_badge" data-block-id="c_badge" data-block-type="badge"
+  style=""
+><span class="bn-label__dot" aria-hidden="true"></span><span>Our Contact</span>
+</span>
+<h1
+  class="pk-type-h1"
+  data-block="hero.c_title" data-block-id="c_title" data-block-type="heading"
+  style="text-align:center;max-width:1120px;width:100%;margin-inline:auto;"
+>Let's Talk About Your Project</h1>
+<div
+  class="pk-type-p"
+  data-block="hero.c_sub" data-block-id="c_sub" data-block-type="text"
+  style="text-align:center;max-width:750px;width:100%;margin-inline:auto;"
+>
+  <p>Whether you're planning, building, or renovating, we're here to help. Reach out today and let's build something exceptional together.</p>
+</div>
+<!-- END children: hero --></div>
+</section>
+
+
+<section
+  id="pk-contact_split"
+  class="pk-section pk-section--page"
+  data-block="contact_split" data-block-type="section:columns" data-section-id="contact_split" data-section-type="columns"
+  style="--section-bg: var(--theme-palette-foreground, #222e3c);--section-text: var(--theme-palette-lightest);"
+><div
+    class="pk-section__content"
+    style=""
+  ><!-- BEGIN children: contact_split --><div class="pk-columns" style="--columns-template:minmax(0, 1fr) minmax(0, 1fr);--columns-gap:80px;--columns-align:start;"><div
+  class="pk-group"
+  data-block="contact_split.details_col" data-block-id="details_col" data-block-type="group"
+  style="--group-direction:column;--group-align:flex-start;--group-justify:flex-start;--group-gap:32px;--group-wrap:nowrap;"
+><span
+  class="bn-label bn-label--solid-dark-orange"
+  data-block="contact_split.cd_badge" data-block-id="cd_badge" data-block-type="badge"
+  style=""
+><span>Contact Details</span>
+</span>
+<h2
+  class="pk-type-h2"
+  data-block="contact_split.cd_head" data-block-id="cd_head" data-block-type="heading"
+  style="text-align:left;max-width:980px;width:100%;"
+>Let's Work Together</h2>
+<div
+  class="pk-type-p"
+  data-block="contact_split.cd_sub" data-block-id="cd_sub" data-block-type="text"
+  style="text-align:left;max-width:840px;width:100%;"
+>
+  <p>Whether you have a question, need more details about our services, or want to discuss a potential collaboration, we're here to help.</p>
+</div>
+<div
+  class="pk-grid"
+  data-block="contact_split.cd_top_row" data-block-id="cd_top_row" data-block-type="grid"
+  style="--grid-cols:2;--grid-col-gap:32px;--grid-row-gap:24px;"
+><div
+  class="bn-contact-info bn-contact-info--stacked"
+  data-block="contact_split.ci_email" data-block-id="ci_email" data-block-type="contact_info_item"
+>
+  <h3 class="bn-contact-info__label">Message Us</h3>
+  <div style="display:flex;flex-direction:column;gap:8px;"><p class="bn-contact-info__value">contact@bricknetbuilds.com</p></div>
+</div>
+<div
+  class="bn-contact-info bn-contact-info--stacked"
+  data-block="contact_split.ci_phone" data-block-id="ci_phone" data-block-type="contact_info_item"
+>
+  <h3 class="bn-contact-info__label">Call Us</h3>
+  <div style="display:flex;flex-direction:column;gap:8px;"><p class="bn-contact-info__value">(555) 483-2190</p></div>
+</div>
+</div>
+<div
+  class="bn-contact-info bn-contact-info--split-row"
+  data-block="contact_split.ci_loc" data-block-id="ci_loc" data-block-type="contact_info_item"
+>
+  <h3 class="bn-contact-info__label">Location</h3>
+  <div style="display:flex;flex-direction:column;gap:8px;"><p class="bn-contact-info__value">82 Westfield Industrial Blvd, San Diego, CA 92101</p></div>
+</div>
+<div
+  class="bn-contact-info bn-contact-info--split-row"
+  data-block="contact_split.ci_hours" data-block-id="ci_hours" data-block-type="contact_info_item"
+>
+  <h3 class="bn-contact-info__label">Business Hours</h3>
+  <div style="display:flex;flex-direction:column;gap:8px;"><p class="bn-contact-info__value">Monday - Friday, 8:00 AM - 6:00 PM</p><p class="bn-contact-info__value">Saturday: 9:00 AM - 2:00 PM</p><p class="bn-contact-info__value">Sunday: Closed</p></div>
+</div>
+</div>
+<form
+  action="#"
+  method="post"
+  class="bn-contact-form"
+  data-bn-form
+  data-success-message="Thank you! Your message has been sent successfully."
+  aria-label="Send Us Message!"
+  data-block="contact_split.form_col" data-block-id="form_col" data-block-type="contact_form"
+  style=""
+>
+  <h2 class="bn-contact-form__title">Send Us Message!</h2>
+  <div class="bn-input-group">
+    <label for="cf-name-form_col">Full Name*</label>
+    <input id="cf-name-form_col" type="text" name="fullName" required placeholder="Your name">
+  </div>
+  <div class="bn-input-group">
+    <label for="cf-email-form_col">Email Address*</label>
+    <input id="cf-email-form_col" type="email" name="email" required placeholder="Your email">
+  </div>
+  <div class="bn-form-row">
+    <div class="bn-input-group">
+      <label for="cf-phone-form_col">Phone Number*</label>
+      <input id="cf-phone-form_col" type="tel" name="phone" required placeholder="Your phone number">
+    </div>
+    <div class="bn-input-group">
+      <label for="cf-type-form_col">Project Type*</label>
+      <select id="cf-type-form_col" name="projectType" required>
+        <option value="" disabled selected>Select project type</option></select>
+    </div>
+  </div>
+  <div class="bn-input-group">
+    <label for="cf-msg-form_col">Message*</label>
+    <textarea id="cf-msg-form_col" name="message" rows="5" required placeholder="Tell us about your project..."></textarea>
+  </div>
+  <p class="bn-form-status" data-bn-form-status hidden role="status"></p>
+  <div>
+    <button type="submit" class="bn-btn bn-btn--solid-orange">
+      <span>Send Message</span>
+      <svg class="bn-icon bn-btn__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+    </button>
+  </div>
+</form>
+</div><!-- END children: contact_split --></div>
+</section>
+
+
+<section
+  id="pk-map"
+  class="pk-section pk-section--page"
+  data-block="map" data-block-type="section:map_section" data-section-id="map" data-section-type="map_section"
+  style=""
+><div
+    class="pk-section__content"
+    style=""
+  ><!-- BEGIN children: map --><header class="bn-section-head bn-section-head--center"><span class="bn-label bn-label--outline-orange">Our Location</span><h2 class="pk-type-h2">Find Us on the Map</h2></header><div
+  class="bn-map"
+  data-block="map.m1" data-block-id="m1" data-block-type="map_embed"
+  style="--map-height:620px;"
+>
+  <iframe
+    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3224.779676193483!2d-79.78655032410002!3d36.074477672462876!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x88531f788d8b10f5%3A0xb752ae29e59d143b!2sPeter%20Draws!5e0!3m2!1sen!2sid!4v1757708841340!5m2!1sen!2sid"
+    title="Bricknet Office Location"
+    loading="lazy"
+    referrerpolicy="no-referrer-when-downgrade"
+    allowfullscreen
+  ></iframe>
+</div>
+<!-- END children: map --></div>
+</section>
+
+
+<section
+  id="pk-faq"
+  class="pk-section pk-section--page"
+  data-block="faq" data-block-type="section:faq" data-section-id="faq" data-section-type="faq"
+  style=""
+><div
+    class="pk-section__content"
+    style=""
+  ><!-- BEGIN children: faq --><header class="bn-section-head bn-section-head--center"><span class="bn-label bn-label--solid-orange">FAQs</span><h2 class="pk-type-h2">Need Help Before You Build?</h2><p class="bn-muted" style="margin:0;max-width:720px;">Find quick answers to the most common inquiries from new and returning clients</p></header>
+  <div class="bn-faq-list"><details
+  class="bn-faq-item"
+  
+  data-block="faq.q1" data-block-id="q1" data-block-type="faq_item"
+>
+  <summary>
+    <div class="bn-faq-item__head"><span class="bn-faq-item__num">01</span><span class="bn-faq-item__q">What areas do you serve?</span>
+    </div>
+    <span class="bn-faq-item__caret">
+      <svg class="bn-icon " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+    </span>
+  </summary>
+  <div class="bn-faq-item__answer"><p>We primarily serve clients across California, and we are open to select projects in neighboring states based on scope and timeline.</p></div>
+</details>
+<details
+  class="bn-faq-item"
+  
+  data-block="faq.q2" data-block-id="q2" data-block-type="faq_item"
+>
+  <summary>
+    <div class="bn-faq-item__head"><span class="bn-faq-item__num">02</span><span class="bn-faq-item__q">How early should I contact you for a new project?</span>
+    </div>
+    <span class="bn-faq-item__caret">
+      <svg class="bn-icon " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+    </span>
+  </summary>
+  <div class="bn-faq-item__answer"><p>We recommend reaching out 2 to 4 months ahead of your target start date so we can align on design, permitting, and scheduling.</p></div>
+</details>
+<details
+  class="bn-faq-item"
+  
+  data-block="faq.q3" data-block-id="q3" data-block-type="faq_item"
+>
+  <summary>
+    <div class="bn-faq-item__head"><span class="bn-faq-item__num">03</span><span class="bn-faq-item__q">Do you offer free consultations?</span>
+    </div>
+    <span class="bn-faq-item__caret">
+      <svg class="bn-icon " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+    </span>
+  </summary>
+  <div class="bn-faq-item__answer"><p>Yes, we offer a complimentary initial consultation to discuss your project goals, timeline, and estimated budget.</p></div>
+</details>
+<details
+  class="bn-faq-item"
+  
+  data-block="faq.q4" data-block-id="q4" data-block-type="faq_item"
+>
+  <summary>
+    <div class="bn-faq-item__head"><span class="bn-faq-item__num">04</span><span class="bn-faq-item__q">Can you help with permits and documentation?</span>
+    </div>
+    <span class="bn-faq-item__caret">
+      <svg class="bn-icon " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+    </span>
+  </summary>
+  <div class="bn-faq-item__answer"><p>Absolutely. Our project management team handles architectural submissions, zoning compliance, and municipal permits end-to-end.</p></div>
+</details>
+<details
+  class="bn-faq-item"
+  
+  data-block="faq.q5" data-block-id="q5" data-block-type="faq_item"
+>
+  <summary>
+    <div class="bn-faq-item__head"><span class="bn-faq-item__num">05</span><span class="bn-faq-item__q">Do you work with custom designs or only in-house plans?</span>
+    </div>
+    <span class="bn-faq-item__caret">
+      <svg class="bn-icon " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+    </span>
+  </summary>
+  <div class="bn-faq-item__answer"><p>We collaborate seamlessly with your independent architects and designers, or provide full in-house design-build planning.</p></div>
+</details>
+</div><!-- END children: faq --></div>
+</section>
+
+
+<section
+  id="pk-cta_split"
+  class="pk-section pk-section--full bn-cta-banner--split"
+  data-block="cta_split" data-block-type="section:cta_banner" data-section-id="cta_split" data-section-type="cta_banner"
+  style="padding-block: 0px 0px;    padding-inline: 0px 0px;margin-block: 0px 0px;--section-bg: var(--theme-palette-surface, #ffe1d5);--section-text: var(--theme-text);"
+><div
+    class="pk-section__content"
+    style=""
+  ><!-- BEGIN children: cta_split --><div class="bn-cta-split">
+      <div class="bn-cta-split__body"><h2 class="pk-type-h2">Find the Right Service for Your Build</h2><p style="margin:0;">Explore our construction services for new homes, residences, expansions, and renovations.</p><div style="display:flex;flex-wrap:wrap;gap:16px;"><a
+  href="/projects"
+  class="bn-btn bn-btn--solid-dark bn-btn--3"
+  
+  data-block="cta_split.cs_btn" data-block-id="cs_btn" data-block-type="button"
+  style=""
+>
+  <span>View All Projects</span></a>
+</div>
+      </div>
+      <div class="bn-cta-split__media">
+        <img src="/_theme/default/assets/images/picture-minihero-2x.webp" alt="Find the Right Service for Your Build" loading="lazy" decoding="async">
+      </div>
+    </div><!-- END children: cta_split --></div>
+</section>
+
+
+<!--END region: main-->
+    </main>
+    <!--BEGIN region: footer-->
+<footer
+  id="pk-main_footer"
+  class="pk-section pk-section--page bn-footer"
+  data-block="main_footer" data-block-type="section:footer" data-section-id="main_footer" data-section-type="footer"
+  style="--section-bg: var(--theme-palette-foreground, #222e3c);--section-text: var(--theme-palette-lightest);"
+><div
+    class="pk-section__content"
+    style=""
+  ><!-- BEGIN children: main_footer --><div class="bn-footer__top"><div
+  class="pk-group"
+  data-block="main_footer.brand_col" data-block-id="brand_col" data-block-type="group"
+  style="--group-direction:column;--group-align:stretch;--group-justify:flex-start;--group-gap:36px;--group-wrap:nowrap;"
+><a
+  href="/"
+  class="bn-logo"
+  aria-label="Bricknet"
+  data-block="main_footer.f_logo" data-block-id="f_logo" data-block-type="logo"
+  style=""
+><img src="/_theme/b7d2632c267bb8977a88f2860e6a227e50b26f11f3fb1c2c34bd23b151284652/assets/images/logo-multi-color.svg" alt="Bricknet" width="208" height="40"></a>
+<div
+  class="bn-newsletter"
+  data-block="main_footer.f_nl" data-block-id="f_nl" data-block-type="newsletter_form"
+  style=""
+><div><h3 class="bn-newsletter__title">Subscribe for Updates</h3><p class="bn-newsletter__desc">Get updates, tips, and industry news delivered to your inbox</p></div><form
+    action="#"
+    method="post"
+    data-bn-form
+    data-success-message="Thank you for subscribing!"
+    aria-label="Newsletter subscription"
+  >
+    <div class="bn-newsletter__box">
+      <label for="nl-f_nl" class="sr-only">Email address</label>
+      <input
+        id="nl-f_nl"
+        type="email"
+        name="email"
+        required
+        class="bn-newsletter__input"
+        placeholder="Enter your email address"
+      >
+      <button type="submit" class="bn-btn bn-btn--solid-orange bn-btn--sm">
+        Subscribe
+      </button>
+    </div>
+    <p class="bn-form-status" data-bn-form-status hidden role="status"></p>
+  </form>
+</div>
+</div>
+<div
+  class="pk-group"
+  data-block="main_footer.nav_cols" data-block-id="nav_cols" data-block-type="group"
+  style="--group-direction:row;--group-align:flex-start;--group-justify:flex-start;--group-gap:64px;--group-wrap:nowrap;"
+><nav
+  class="bn-menu bn-menu--footer-column"
+  aria-label="Company"
+  data-block="main_footer.col_company" data-block-id="col_company" data-block-type="menu"
+  style=""
+><h3 class="bn-menu__heading">Company</h3><ul class="bn-menu__list"><li class="bn-menu__item">
+            <a href="/" class="bn-menu__link">Home</a>
+          </li><li class="bn-menu__item">
+            <a href="/about" class="bn-menu__link">About</a>
+          </li><li class="bn-menu__item">
+            <a href="/projects" class="bn-menu__link">Projects</a>
+          </li><li class="bn-menu__item">
+            <a href="/project-details" class="bn-menu__link">Blog</a>
+          </li></ul></nav>
+<nav
+  class="bn-menu bn-menu--footer-column"
+  aria-label="Social Media"
+  data-block="main_footer.col_social" data-block-id="col_social" data-block-type="social_links"
+  style=""
+><h3 class="bn-menu__heading">Social Media</h3><ul class="bn-menu__list">
+    <li class="bn-menu__item"><a href="https://x.com" target="_blank" rel="noopener noreferrer" class="bn-menu__link">Twitter/X</a></li>
+    <li class="bn-menu__item"><a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="bn-menu__link">Instagram</a></li>
+    <li class="bn-menu__item"><a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="bn-menu__link">Facebook</a></li>
+    <li class="bn-menu__item"><a href="https://pinterest.com" target="_blank" rel="noopener noreferrer" class="bn-menu__link">Pinterest</a></li>
+    <li class="bn-menu__item"><a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="bn-menu__link">LinkedIn</a></li>
+  </ul>
+</nav>
+<nav
+  class="bn-menu bn-menu--footer-column"
+  aria-label="Support"
+  data-block="main_footer.col_support" data-block-id="col_support" data-block-type="menu"
+  style=""
+><h3 class="bn-menu__heading">Support</h3><ul class="bn-menu__list"><li class="bn-menu__item">
+            <a href="/contact" class="bn-menu__link">Contact Us</a>
+          </li><li class="bn-menu__item">
+            <a href="/contact#faq" class="bn-menu__link">FAQ</a>
+          </li><li class="bn-menu__item">
+            <a href="/contact" class="bn-menu__link">Help Center</a>
+          </li></ul></nav>
+</div>
+</div>
+  <div class="bn-footer__bottom">
+    <p style="margin:0;">© 2025 Bricknet. All Rights Reserved</p><a href="#">Privacy Policy & Terms of Use</a></div><!-- END children: main_footer --></div>
+</footer>
+
+
+<!--END region: footer-->
+    <script
+      
+        nonce="__NONCE__"
+      
+      src="/_theme/b7d2632c267bb8977a88f2860e6a227e50b26f11f3fb1c2c34bd23b151284652/assets/theme.js"
+      defer
+    ></script>
+  </body>
+</html>

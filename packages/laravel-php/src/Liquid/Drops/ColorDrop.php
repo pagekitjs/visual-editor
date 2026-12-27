@@ -3,8 +3,8 @@
 namespace PagekitStudio\Liquid\Drops;
 
 use Keepsuit\Liquid\Drop;
-use Stringable;
 use PagekitStudio\Support\Color\ColorMath;
+use Stringable;
 
 class ColorDrop extends Drop implements Stringable
 {

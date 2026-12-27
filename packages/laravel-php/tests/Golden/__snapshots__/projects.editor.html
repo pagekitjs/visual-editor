@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pagekit Studio</title>
+    
+      <link rel="icon" type="image/svg+xml" href="/_theme/b7d2632c267bb8977a88f2860e6a227e50b26f11f3fb1c2c34bd23b151284652/assets/images/favicon.svg">
+    
+    <link rel="stylesheet" href="/_theme/b7d2632c267bb8977a88f2860e6a227e50b26f11f3fb1c2c34bd23b151284652/assets/base.css">
+    <style id="studio-theme-tokens">
+      :root {
+  --theme-logo-height: 32px;
+  --theme-logo-height-mobile: 28px;
+  --theme-page-width: 1440px;
+  --theme-radius-card: 0px;
+  --theme-radius-button: 0px;
+  --theme-button-border-width: 1px;
+  --theme-button-py: 14px;
+  --theme-button-px: 24px;
+  --theme-radius-badge: 999px;
+  --theme-radius-input: 0px;
+  --theme-icon-stroke: 1.75;
+  --theme-motion-duration: 240ms;
+}
+      :root {--theme-palette-background: #ffffff;
+    --theme-palette-background-rgb: 255, 255, 255;--theme-palette-foreground: #222e3c;
+    --theme-palette-foreground-rgb: 34, 46, 60;--theme-palette-color1: #fb4d17;
+    --theme-palette-color1-rgb: 251, 77, 23;--theme-palette-color2: #698996;
+    --theme-palette-color2-rgb: 105, 137, 150;--theme-palette-surface: #ffe1d5;
+    --theme-palette-surface-rgb: 255, 225, 213;--theme-palette-surface_subtle: #fff6f2;
+    --theme-palette-surface_subtle-rgb: 255, 246, 242;--theme-palette-muted: #616161;
+    --theme-palette-muted-rgb: 97, 97, 97;--theme-palette-border: #c8c8c8;
+    --theme-palette-border-rgb: 200, 200, 200;--theme-palette-lightest: #ffffff;
+    --theme-palette-lightest-rgb: 255, 255, 255;--theme-palette-darkest: #222e3c;
+    --theme-palette-darkest-rgb: 34, 46, 60;--theme-palette-lightest: #ffffff;
+  --theme-palette-darkest: #222e3c;
+  --theme-page-bg: var(--theme-palette-background);--theme-text: var(--theme-palette-foreground, #222e3c);--theme-btn-primary-bg: var(--theme-palette-foreground);
+  --theme-btn-primary-text: var(--theme-palette-background);
+  --theme-btn-primary-border: var(--theme-palette-foreground);
+  --theme-btn-accent-bg: var(--theme-palette-color1);
+  --theme-btn-accent-text: var(--theme-palette-background);
+  --theme-btn-secondary-bg: transparent;
+  --theme-btn-secondary-text: var(--theme-palette-foreground);
+  --theme-btn-secondary-border: var(--theme-palette-foreground);
+  --theme-badge-bg: var(--theme-palette-surface_subtle);
+  --theme-badge-text: var(--theme-palette-color1);
+  --theme-input-bg: var(--theme-palette-background);
+  --theme-input-border: var(--theme-palette-border);
+  --theme-drawer-bg: var(--theme-palette-background);
+  --theme-drawer-text: var(--theme-palette-foreground);
+  --theme-drawer-border: var(--theme-palette-border);
+  --theme-type-p-size: clamp(1.0125rem, 1.406vw, 1.125rem);
+  --theme-type-p-lh: 1.625;
+  --theme-type-h1-size: clamp(2.5rem, 6.25vw, 5rem);
+  --theme-type-h1-lh: 1.1;
+  --theme-type-h1-ls: -0.02em;
+  --theme-type-h1-case: none;
+  --theme-type-h2-size: clamp(2.275rem, 4.375vw, 3.5rem);
+  --theme-type-h2-lh: 1.2;
+  --theme-type-h2-ls: -0.015em;
+  --theme-type-h2-case: none;
+  --theme-type-h3-size: clamp(1.56rem, 2.5vw, 2rem);
+  --theme-type-h3-lh: 1.25;
+  --theme-type-h4-size: clamp(1.275rem, 1.875vw, 1.5rem);
+  --theme-type-h4-lh: 1.3;
+  --theme-type-h5-size: clamp(1.125rem, 1.563vw, 1.25rem);
+  --theme-type-h5-lh: 1.35;
+  --theme-type-h6-size: 0.875rem;
+  --theme-type-h6-lh: 1.4;
+  --theme-type-h6-ls: 0.04em;
+  --theme-type-h6-case: none;--theme-card-shadow: none;}
+
+    </style>
+    <style nonce="__NONCE__">
+.yp-platform-block {
+  font-family: var(--yp-font-body, Inter, system-ui, sans-serif);
+  color: var(--yp-color-text, #0f172a);
+}
+.yp-platform-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin-bottom: 1rem;
+}
+.yp-platform-field label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--yp-color-text, #0f172a);
+}
+.yp-platform-field input {
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--yp-color-border, #e2e8f0);
+  border-radius: var(--yp-radius-md, 8px);
+  background-color: var(--yp-color-bg, #ffffff);
+  color: var(--yp-color-text, #0f172a);
+}
+.yp-platform-cookie-consent {
+  position: fixed;
+  inset-inline: 1rem;
+  bottom: 1rem;
+  max-width: 42rem;
+  margin-inline: auto;
+  padding: 1rem 1.25rem;
+  background-color: var(--yp-color-surface, #f8fafc);
+  border: 1px solid var(--yp-color-border, #e2e8f0);
+  border-radius: var(--yp-radius-card, 12px);
+  box-shadow: var(--yp-shadow-md, 0 4px 16px rgba(15, 23, 42, 0.06));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+</style>
+  </head>
+  <body class="bn-body">
+    <!--BEGIN region: header-->
+<header
+  id="pk-main_header"
+  class="bn-header"
+  data-bn-header
+  data-sticky="true"
+  aria-label="Site header"
+  data-block="main_header" data-block-type="section:header" data-section-id="main_header" data-section-type="header"
+>
+  <div class="bn-header__inner"><a
+  href="/"
+  class="bn-logo"
+  aria-label="Bricknet"
+  data-block="main_header.logo_1" data-block-id="logo_1" data-block-type="logo"
+  style=""
+><img src="/_theme/b7d2632c267bb8977a88f2860e6a227e50b26f11f3fb1c2c34bd23b151284652/assets/images/logo-white.svg" alt="Bricknet" class="bn-logo__white" width="164" height="32">
+      <img src="/_theme/b7d2632c267bb8977a88f2860e6a227e50b26f11f3fb1c2c34bd23b151284652/assets/images/logo-color.svg" alt="Bricknet" class="bn-logo__color" width="164" height="32"></a>
+<nav
+  class="bn-menu bn-menu--pill-glass"
+  aria-label="Primary navigation"
+  data-block="main_header.nav_1" data-block-id="nav_1" data-block-type="menu"
+  style=""
+><ul class="bn-menu__list"><li class="bn-menu__item">
+            <a href="/" class="bn-menu__link">Home</a>
+          </li><li class="bn-menu__item">
+            <a href="/about" class="bn-menu__link">About</a>
+          </li><li class="bn-menu__item">
+            <a href="/projects" class="bn-menu__link">Projects</a>
+          </li><li class="bn-menu__item">
+            <a href="/contact" class="bn-menu__link">Contact Us</a>
+          </li></ul></nav>
+<a
+  href="/contact"
+  class="bn-btn bn-btn--header-cta bn-btn--4"
+  
+  data-block="main_header.cta_1" data-block-id="cta_1" data-block-type="button"
+  style=""
+>
+  <span>Let's Talk!</span></a>
+<button
+      type="button"
+      class="bn-header__mobile-toggle"
+      data-bn-drawer-open
+      aria-label="Open mobile menu"
+      aria-expanded="false"
+      aria-controls="drawer-main_header"
+    >
+      <svg class="bn-icon " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+<div id="drawer-main_header" class="bn-drawer" data-bn-drawer aria-hidden="true" aria-label="Mobile navigation">
+  <div class="bn-drawer__backdrop" data-bn-drawer-close></div>
+  <div class="bn-drawer__panel">
+    <div class="bn-drawer__top">
+      <a href="/" class="bn-logo"><img src="/_theme/b7d2632c267bb8977a88f2860e6a227e50b26f11f3fb1c2c34bd23b151284652/assets/images/logo-color.svg" alt="Bricknet" width="164" height="32"></a>
+      <button type="button" class="bn-drawer__close" data-bn-drawer-close aria-label="Close mobile menu">
+        <svg class="bn-icon " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <nav class="bn-drawer__nav" aria-label="Mobile navigation links">
+      <ul class="bn-menu__list">
+        <li class="bn-menu__item"><a href="/" class="bn-menu__link">Home</a></li>
+        <li class="bn-menu__item"><a href="/about" class="bn-menu__link">About</a></li>
+        <li class="bn-menu__item"><a href="/projects" class="bn-menu__link">Projects</a></li>
+        <li class="bn-menu__item"><a href="/contact" class="bn-menu__link">Contact Us</a></li>
+      </ul>
+    </nav><div class="bn-drawer__bottom">
+        <a href="/contact" class="bn-btn bn-btn--outline-dark bn-btn--full">Let's Talk!</a>
+      </div></div>
+</div>
+
+<!--END region: header-->
+    <main id="main-content" class="bn-main">
+      <!--BEGIN region: main-->
+<section
+  id="pk-hero"
+  class="pk-section pk-section--page bn-hero"
+  data-block="hero" data-block-type="section:hero" data-section-id="hero" data-section-type="hero"
+  style="--section-text: var(--theme-palette-lightest);"
+><div class="pk-section__bg" aria-hidden="true">
+    <img src="/_theme/default/assets/images/hero-03-2x.webp" alt="" loading="eager" decoding="async"><div class="pk-section__overlay" style="--section-overlay-opacity: 0.4;"></div></div><div
+    class="pk-section__content"
+    style="--layout-align-x: center;--layout-gap: 28px;"
+  ><!-- BEGIN children: hero --><span
+  class="bn-label bn-label--hero-dot-light"
+  data-block="hero.pr_badge" data-block-id="pr_badge" data-block-type="badge"
+  style=""
+><span class="bn-label__dot" aria-hidden="true"></span><span>Our Portfolio</span>
+</span>
+<h1
+  class="pk-type-h1"
+  data-block="hero.pr_title" data-block-id="pr_title" data-block-type="heading"
+  style="text-align:center;max-width:1120px;width:100%;margin-inline:auto;"
+>Spaces Built to Inspire and Endure</h1>
+<div
+  class="pk-type-p"
+  data-block="hero.pr_sub" data-block-id="pr_sub" data-block-type="text"
+  style="text-align:center;max-width:750px;width:100%;margin-inline:auto;"
+>
+  <p>Explore residential, commercial, and renovation builds delivered with architectural precision.</p>
+</div>
+<!-- END children: hero --></div>
+</section>
+
+
+<section
+  id="pk-recent_works"
+  class="pk-section pk-section--page"
+  data-block="recent_works" data-block-type="section:featured_carousel" data-section-id="recent_works" data-section-type="featured_carousel"
+  style="--section-bg: var(--theme-palette-background, #ffffff);--section-text: var(--theme-text);"
+><div
+    class="pk-section__content"
+    style=""
+  ><!-- BEGIN children: recent_works --><div
+    class="bn-carousel bn-carousel--fade"
+    data-bn-carousel
+    data-mode="fade"
+    data-autoplay="0"
+  ><header class="bn-section-head bn-section-head--left" style="margin-bottom:48px;"><span class="bn-label bn-label--solid-orange">Our Recent Work</span><div class="bn-section-head--split" style="width:100%;">
+          <div style="display:flex;flex-direction:column;gap:16px;flex:1;"></div></div>
+      </header><div class="bn-carousel__viewport">
+      <div class="bn-carousel__track" data-bn-track><article class="bn-project-recent" data-block="recent_works.rw1" data-block-id="rw1" data-block-type="project_card" style="">
+    <div class="bn-project-recent__top">
+      <h3 class="pk-type-h3">Oakridge Smart Home</h3>
+      <div class="bn-project-recent__meta-row"><strong>Kevin & Marissa Lake</strong><span class="bn-dot-sep" aria-hidden="true"></span><span class="bn-muted">San Diego, CA</span><span class="bn-dot-sep" aria-hidden="true"></span><span class="bn-muted">June 2025</span></div>
+    </div>
+    <div class="bn-project-recent__media">
+      <img src="/_theme/default/assets/images/hero-04-2x.webp" alt="Oakridge Smart Home" loading="lazy" decoding="async">
+    </div><div><span class="bn-label bn-label--outline-dark">Residential Construction</span></div><div class="bn-project-recent__bottom">
+      <p class="bn-muted" style="margin:0;flex:1;">A modern two-story smart home featuring energy-efficient systems, open-concept living, and sustainable materials.</p><a href="/project-details" class="bn-btn bn-btn--outline-dark">
+          <span>See Details</span>
+          <svg class="bn-icon bn-btn__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a></div>
+  </article><article class="bn-project-recent" data-block="recent_works.rw2" data-block-id="rw2" data-block-type="project_card" style="">
+    <div class="bn-project-recent__top">
+      <h3 class="pk-type-h3">Riverfront Commercial Plaza</h3>
+      <div class="bn-project-recent__meta-row"><strong>Michael Chen & Associates</strong><span class="bn-dot-sep" aria-hidden="true"></span><span class="bn-muted">Portland, OR</span><span class="bn-dot-sep" aria-hidden="true"></span><span class="bn-muted">September 2025</span></div>
+    </div>
+    <div class="bn-project-recent__media">
+      <img src="/_theme/default/assets/images/hero-02-2x.webp" alt="Riverfront Commercial Plaza" loading="lazy" decoding="async">
+    </div><div><span class="bn-label bn-label--outline-dark">Commercial Development</span></div><div class="bn-project-recent__bottom">
+      <p class="bn-muted" style="margin:0;flex:1;">An innovative mixed-use commercial plaza featuring sustainable architecture, riverside dining venues, and premium office spaces.</p><a href="/project-details" class="bn-btn bn-btn--outline-dark">
+          <span>See Details</span>
+          <svg class="bn-icon bn-btn__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a></div>
+  </article><article class="bn-project-recent" data-block="recent_works.rw3" data-block-id="rw3" data-block-type="project_card" style="">
+    <div class="bn-project-recent__top">
+      <h3 class="pk-type-h3">Mountain View Residences</h3>
+      <div class="bn-project-recent__meta-row"><strong>Sarah Williams Design Group</strong><span class="bn-dot-sep" aria-hidden="true"></span><span class="bn-muted">Denver, CO</span><span class="bn-dot-sep" aria-hidden="true"></span><span class="bn-muted">March 2026</span></div>
+    </div>
+    <div class="bn-project-recent__media">
+      <img src="/_theme/default/assets/images/hero-03-2x.webp" alt="Mountain View Residences" loading="lazy" decoding="async">
+    </div><div><span class="bn-label bn-label--outline-dark">Multi-Family Housing</span></div><div class="bn-project-recent__bottom">
+      <p class="bn-muted" style="margin:0;flex:1;">A luxury apartment complex featuring panoramic mountain views, state-of-the-art amenities, and eco-friendly design elements.</p><a href="/project-details" class="bn-btn bn-btn--outline-dark">
+          <span>See Details</span>
+          <svg class="bn-icon bn-btn__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a></div>
+  </article></div>
+    </div><nav class="bn-carousel__dots" aria-label="Slide navigation"><button type="button" class="bn-carousel__dot is-active" data-bn-indicator aria-label="Slide 1"></button><button type="button" class="bn-carousel__dot" data-bn-indicator aria-label="Slide 2"></button><button type="button" class="bn-carousel__dot" data-bn-indicator aria-label="Slide 3"></button></nav></div><!-- END children: recent_works --></div>
+</section>
+
+
+<section
+  id="pk-featured_dark"
+  class="pk-section pk-section--page"
+  data-block="featured_dark" data-block-type="section:card_grid" data-section-id="featured_dark" data-section-type="card_grid"
+  style="--section-bg: var(--theme-palette-foreground, #222e3c);--section-text: var(--theme-palette-lightest);"
+><div
+    class="pk-section__content"
+    style=""
+  ><!-- BEGIN children: featured_dark --><header class="bn-section-head bn-section-head--center"><h2 class="pk-type-h2">Featured Projects</h2></header><div class="pk-grid" style="--grid-cols:3;--grid-col-gap:40px;--grid-row-gap:40px;"><article class="bn-project-card bn-project-card--dark-grid" data-block="featured_dark.fd1" data-block-id="fd1" data-block-type="project_card" style="">
+    <div class="bn-project-card__media"><span class="bn-project-card__floating-tag">Commercial Construction</span><img src="/_theme/default/assets/images/picture-fp-00-2x.webp" alt="StoneCore Office Park" loading="lazy" decoding="async">
+    </div>
+    <div class="bn-project-card__meta-dots"><span>StoneCore Real Estate</span><span class="bn-dot-sep" aria-hidden="true"></span><span>Austin, TX</span><span class="bn-dot-sep" aria-hidden="true"></span><span>2025</span></div>
+    <h3 class="pk-type-h4" style="color:inherit;">StoneCore Office Park</h3><a href="/project-details" class="bn-btn bn-btn--link bn-project-card__link">
+        <span>See Details</span>
+        <svg class="bn-icon bn-btn__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+      </a></article><article class="bn-project-card bn-project-card--dark-grid" data-block="featured_dark.fd2" data-block-id="fd2" data-block-type="project_card" style="">
+    <div class="bn-project-card__media"><span class="bn-project-card__floating-tag">Renovation & Remodeling</span><img src="/_theme/default/assets/images/picture-fp-01-2x.webp" alt="Elm Street Renovation" loading="lazy" decoding="async">
+    </div>
+    <div class="bn-project-card__meta-dots"><span>City of Boulder</span><span class="bn-dot-sep" aria-hidden="true"></span><span>Boulder, CO</span><span class="bn-dot-sep" aria-hidden="true"></span><span>2025</span></div>
+    <h3 class="pk-type-h4" style="color:inherit;">Elm Street Renovation</h3><a href="/project-details" class="bn-btn bn-btn--link bn-project-card__link">
+        <span>See Details</span>
+        <svg class="bn-icon bn-btn__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+      </a></article><article class="bn-project-card bn-project-card--dark-grid" data-block="featured_dark.fd3" data-block-id="fd3" data-block-type="project_card" style="">
+    <div class="bn-project-card__media"><span class="bn-project-card__floating-tag">Commercial Construction</span><img src="/_theme/default/assets/images/picture-fp-02-2x.webp" alt="Horizon Mall Expansion" loading="lazy" decoding="async">
+    </div>
+    <div class="bn-project-card__meta-dots"><span>Horizon Property Group</span><span class="bn-dot-sep" aria-hidden="true"></span><span>Phoenix, AZ</span><span class="bn-dot-sep" aria-hidden="true"></span><span>2025</span></div>
+    <h3 class="pk-type-h4" style="color:inherit;">Horizon Mall Expansion</h3><a href="/project-details" class="bn-btn bn-btn--link bn-project-card__link">
+        <span>See Details</span>
+        <svg class="bn-icon bn-btn__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+      </a></article></div><!-- END children: featured_dark --></div>
+</section>
+
+
+<section
+  id="pk-portfolio"
+  class="pk-section pk-section--page"
+  data-block="portfolio" data-block-type="section:portfolio_filter" data-section-id="portfolio" data-section-type="portfolio_filter"
+  style=""
+><div
+    class="pk-section__content"
+    style=""
+  ><!-- BEGIN children: portfolio --><div data-bn-portfolio style="display:flex;flex-direction:column;gap:48px;width:100%;">
+    <header class="bn-section-head bn-section-head--left"><span class="bn-label bn-label--solid-orange">Our Projects</span><h2 class="pk-type-h2">Our Diverse Project Portfolio</h2></header>
+    <div class="bn-portfolio__toolbar">
+      <div class="bn-portfolio__tabs" role="tablist" aria-label="Filter projects by category"></div><div class="bn-portfolio__search">
+          <label for="pf-search-portfolio" class="sr-only">Search projects</label>
+          <input id="pf-search-portfolio" type="search" data-bn-search placeholder="Search Project...">
+          <button type="button" class="bn-portfolio__search-btn" data-bn-search-clear aria-label="Clear search">
+            <svg class="bn-icon " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </button>
+        </div></div>
+    <div class="bn-portfolio__grid"><article
+    class="bn-project-card bn-portfolio__item"
+    data-bn-portfolio-item
+    data-groups="all,residential-construction"
+    data-title="Skyline Residence"
+    data-block="portfolio.pf1" data-block-id="pf1" data-block-type="project_card"
+    style=""
+  >
+    <a href="/project-details" class="bn-project-card__media">
+      <img src="/_theme/default/assets/images/picture-portfolio-00-2x.webp" alt="Skyline Residence" loading="lazy" decoding="async">
+    </a>
+    <h3 class="pk-type-h4">Skyline Residence</h3>
+    <div class="bn-project-card__footer"><span class="bn-label bn-label--outline-dark">Residential Construction</span><a href="/project-details" class="bn-btn bn-btn--link bn-project-card__link">
+          <span>See Details</span>
+          <svg class="bn-icon bn-btn__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a></div>
+  </article><article
+    class="bn-project-card bn-portfolio__item"
+    data-bn-portfolio-item
+    data-groups="all,residential-construction"
+    data-title="Meadowview Apartments"
+    data-block="portfolio.pf2" data-block-id="pf2" data-block-type="project_card"
+    style=""
+  >
+    <a href="/project-details" class="bn-project-card__media">
+      <img src="/_theme/default/assets/images/picture-portfolio-01-2x.webp" alt="Meadowview Apartments" loading="lazy" decoding="async">
+    </a>
+    <h3 class="pk-type-h4">Meadowview Apartments</h3>
+    <div class="bn-project-card__footer"><span class="bn-label bn-label--outline-dark">Residential Construction</span><a href="/project-details" class="bn-btn bn-btn--link bn-project-card__link">
+          <span>See Details</span>
+          <svg class="bn-icon bn-btn__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a></div>
+  </article><article
+    class="bn-project-card bn-portfolio__item"
+    data-bn-portfolio-item
+    data-groups="all,commercial-construction"
+    data-title="Pacific Trade Hub"
+    data-block="portfolio.pf3" data-block-id="pf3" data-block-type="project_card"
+    style=""
+  >
+    <a href="/project-details" class="bn-project-card__media">
+      <img src="/_theme/default/assets/images/picture-portfolio-02-2x.webp" alt="Pacific Trade Hub" loading="lazy" decoding="async">
+    </a>
+    <h3 class="pk-type-h4">Pacific Trade Hub</h3>
+    <div class="bn-project-card__footer"><span class="bn-label bn-label--outline-dark">Commercial Construction</span><a href="/project-details" class="bn-btn bn-btn--link bn-project-card__link">
+          <span>See Details</span>
+          <svg class="bn-icon bn-btn__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a></div>
+  </article><article
+    class="bn-project-card bn-portfolio__item"
+    data-bn-portfolio-item
+    data-groups="all,renovation-remodeling"
+    data-title="Downtown Plaza Upgrade"
+    data-block="portfolio.pf4" data-block-id="pf4" data-block-type="project_card"
+    style=""
+  >
+    <a href="/project-details" class="bn-project-card__media">
+      <img src="/_theme/default/assets/images/picture-portfolio-03-2x.webp" alt="Downtown Plaza Upgrade" loading="lazy" decoding="async">
+    </a>
+    <h3 class="pk-type-h4">Downtown Plaza Upgrade</h3>
+    <div class="bn-project-card__footer"><span class="bn-label bn-label--outline-dark">Renovation & Remodeling</span><a href="/project-details" class="bn-btn bn-btn--link bn-project-card__link">
+          <span>See Details</span>
+          <svg class="bn-icon bn-btn__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a></div>
+  </article><article
+    class="bn-project-card bn-portfolio__item"
+    data-bn-portfolio-item
+    data-groups="all,architectural-planning"
+    data-title="GreenTower Offices"
+    data-block="portfolio.pf5" data-block-id="pf5" data-block-type="project_card"
+    style=""
+  >
+    <a href="/project-details" class="bn-project-card__media">
+      <img src="/_theme/default/assets/images/picture-portfolio-04-2x.webp" alt="GreenTower Offices" loading="lazy" decoding="async">
+    </a>
+    <h3 class="pk-type-h4">GreenTower Offices</h3>
+    <div class="bn-project-card__footer"><span class="bn-label bn-label--outline-dark">Architectural Planning</span><a href="/project-details" class="bn-btn bn-btn--link bn-project-card__link">
+          <span>See Details</span>
+          <svg class="bn-icon bn-btn__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a></div>
+  </article><article
+    class="bn-project-card bn-portfolio__item"
+    data-bn-portfolio-item
+    data-groups="all,residential-construction"
+    data-title="Eastpoint Family Home"
+    data-block="portfolio.pf6" data-block-id="pf6" data-block-type="project_card"
+    style=""
+  >
+    <a href="/project-details" class="bn-project-card__media">
+      <img src="/_theme/default/assets/images/picture-portfolio-05-2x.webp" alt="Eastpoint Family Home" loading="lazy" decoding="async">
+    </a>
+    <h3 class="pk-type-h4">Eastpoint Family Home</h3>
+    <div class="bn-project-card__footer"><span class="bn-label bn-label--outline-dark">Residential Construction</span><a href="/project-details" class="bn-btn bn-btn--link bn-project-card__link">
+          <span>See Details</span>
+          <svg class="bn-icon bn-btn__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a></div>
+  </article></div>
+  </div><!-- END children: portfolio --></div>
+</section>
+
+
+<section
+  id="pk-partners"
+  class="pk-section pk-section--page"
+  data-block="partners" data-block-type="section:logo_strip" data-section-id="partners" data-section-type="logo_strip"
+  style=""
+><div
+    class="pk-section__content"
+    style=""
+  ><!-- BEGIN children: partners --><h2 class="pk-type-h2" style="text-align:center;">Trusted by Industry Leaders</h2><div class="bn-logo-strip__row"><div
+  class="bn-partner-logo"
+  data-block="partners.pl1" data-block-id="pl1" data-block-type="partner_logo"
+  style="height:36px;"
+><img src="/_theme/default/assets/images/logo-01-2x.webp" alt="Partner 01" loading="lazy" decoding="async"></div>
+<div
+  class="bn-partner-logo"
+  data-block="partners.pl2" data-block-id="pl2" data-block-type="partner_logo"
+  style="height:36px;"
+><img src="/_theme/default/assets/images/logo-02-2x.webp" alt="Partner 02" loading="lazy" decoding="async"></div>
+<div
+  class="bn-partner-logo"
+  data-block="partners.pl3" data-block-id="pl3" data-block-type="partner_logo"
+  style="height:36px;"
+><img src="/_theme/default/assets/images/logo-03-2x.webp" alt="Partner 03" loading="lazy" decoding="async"></div>
+<div
+  class="bn-partner-logo"
+  data-block="partners.pl4" data-block-id="pl4" data-block-type="partner_logo"
+  style="height:36px;"
+><img src="/_theme/default/assets/images/logo-04-2x.webp" alt="Partner 04" loading="lazy" decoding="async"></div>
+<div
+  class="bn-partner-logo"
+  data-block="partners.pl5" data-block-id="pl5" data-block-type="partner_logo"
+  style="height:36px;"
+><img src="/_theme/default/assets/images/logo-05-2x.webp" alt="Partner 05" loading="lazy" decoding="async"></div>
+</div><!-- END children: partners --></div>
+</section>
+
+
+<section
+  id="pk-cta"
+  class="pk-section pk-section--page"
+  data-block="cta" data-block-type="section:cta_banner" data-section-id="cta" data-section-type="cta_banner"
+  style="--section-bg: var(--theme-palette-color2, #698996);--section-text: var(--theme-palette-lightest);"
+><div
+    class="pk-section__content"
+    style=""
+  ><!-- BEGIN children: cta --><div class="bn-cta-banner__head"><h2 class="pk-type-h1">Ready to Build Something Remarkable?</h2></div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:24px;"><a
+  href="/contact"
+  class="bn-btn bn-btn--solid-white bn-btn--3"
+  
+  data-block="cta.cta_b1" data-block-id="cta_b1" data-block-type="button"
+  style=""
+>
+  <span>Start Your Project</span></a>
+</div><!-- END children: cta --></div>
+</section>
+
+
+<!--END region: main-->
+    </main>
+    <!--BEGIN region: footer-->
+<footer
+  id="pk-main_footer"
+  class="pk-section pk-section--page bn-footer"
+  data-block="main_footer" data-block-type="section:footer" data-section-id="main_footer" data-section-type="footer"
+  style="--section-bg: var(--theme-palette-foreground, #222e3c);--section-text: var(--theme-palette-lightest);"
+><div
+    class="pk-section__content"
+    style=""
+  ><!-- BEGIN children: main_footer --><div class="bn-footer__top"><div
+  class="pk-group"
+  data-block="main_footer.brand_col" data-block-id="brand_col" data-block-type="group"
+  style="--group-direction:column;--group-align:stretch;--group-justify:flex-start;--group-gap:36px;--group-wrap:nowrap;"
+><a
+  href="/"
+  class="bn-logo"
+  aria-label="Bricknet"
+  data-block="main_footer.f_logo" data-block-id="f_logo" data-block-type="logo"
+  style=""
+><img src="/_theme/b7d2632c267bb8977a88f2860e6a227e50b26f11f3fb1c2c34bd23b151284652/assets/images/logo-multi-color.svg" alt="Bricknet" width="208" height="40"></a>
+<div
+  class="bn-newsletter"
+  data-block="main_footer.f_nl" data-block-id="f_nl" data-block-type="newsletter_form"
+  style=""
+><div><h3 class="bn-newsletter__title">Subscribe for Updates</h3><p class="bn-newsletter__desc">Get updates, tips, and industry news delivered to your inbox</p></div><form
+    action="#"
+    method="post"
+    data-bn-form
+    data-success-message="Thank you for subscribing!"
+    aria-label="Newsletter subscription"
+  >
+    <div class="bn-newsletter__box">
+      <label for="nl-f_nl" class="sr-only">Email address</label>
+      <input
+        id="nl-f_nl"
+        type="email"
+        name="email"
+        required
+        class="bn-newsletter__input"
+        placeholder="Enter your email address"
+      >
+      <button type="submit" class="bn-btn bn-btn--solid-orange bn-btn--sm">
+        Subscribe
+      </button>
+    </div>
+    <p class="bn-form-status" data-bn-form-status hidden role="status"></p>
+  </form>
+</div>
+</div>
+<div
+  class="pk-group"
+  data-block="main_footer.nav_cols" data-block-id="nav_cols" data-block-type="group"
+  style="--group-direction:row;--group-align:flex-start;--group-justify:flex-start;--group-gap:64px;--group-wrap:nowrap;"
+><nav
+  class="bn-menu bn-menu--footer-column"
+  aria-label="Company"
+  data-block="main_footer.col_company" data-block-id="col_company" data-block-type="menu"
+  style=""
+><h3 class="bn-menu__heading">Company</h3><ul class="bn-menu__list"><li class="bn-menu__item">
+            <a href="/" class="bn-menu__link">Home</a>
+          </li><li class="bn-menu__item">
+            <a href="/about" class="bn-menu__link">About</a>
+          </li><li class="bn-menu__item">
+            <a href="/projects" class="bn-menu__link">Projects</a>
+          </li><li class="bn-menu__item">
+            <a href="/project-details" class="bn-menu__link">Blog</a>
+          </li></ul></nav>
+<nav
+  class="bn-menu bn-menu--footer-column"
+  aria-label="Social Media"
+  data-block="main_footer.col_social" data-block-id="col_social" data-block-type="social_links"
+  style=""
+><h3 class="bn-menu__heading">Social Media</h3><ul class="bn-menu__list">
+    <li class="bn-menu__item"><a href="https://x.com" target="_blank" rel="noopener noreferrer" class="bn-menu__link">Twitter/X</a></li>
+    <li class="bn-menu__item"><a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="bn-menu__link">Instagram</a></li>
+    <li class="bn-menu__item"><a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="bn-menu__link">Facebook</a></li>
+    <li class="bn-menu__item"><a href="https://pinterest.com" target="_blank" rel="noopener noreferrer" class="bn-menu__link">Pinterest</a></li>
+    <li class="bn-menu__item"><a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="bn-menu__link">LinkedIn</a></li>
+  </ul>
+</nav>
+<nav
+  class="bn-menu bn-menu--footer-column"
+  aria-label="Support"
+  data-block="main_footer.col_support" data-block-id="col_support" data-block-type="menu"
+  style=""
+><h3 class="bn-menu__heading">Support</h3><ul class="bn-menu__list"><li class="bn-menu__item">
+            <a href="/contact" class="bn-menu__link">Contact Us</a>
+          </li><li class="bn-menu__item">
+            <a href="/contact#faq" class="bn-menu__link">FAQ</a>
+          </li><li class="bn-menu__item">
+            <a href="/contact" class="bn-menu__link">Help Center</a>
+          </li></ul></nav>
+</div>
+</div>
+  <div class="bn-footer__bottom">
+    <p style="margin:0;">© 2025 Bricknet. All Rights Reserved</p><a href="#">Privacy Policy & Terms of Use</a></div><!-- END children: main_footer --></div>
+</footer>
+
+
+<!--END region: footer-->
+    <script
+      
+        nonce="__NONCE__"
+      
+      src="/_theme/b7d2632c267bb8977a88f2860e6a227e50b26f11f3fb1c2c34bd23b151284652/assets/theme.js"
+      defer
+    ></script>
+  </body>
+</html>

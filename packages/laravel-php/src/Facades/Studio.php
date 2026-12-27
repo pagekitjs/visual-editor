@@ -11,7 +11,6 @@ use PagekitStudio\Blocks\BlockDefinitionBuilder;
 use PagekitStudio\Blocks\BlockManifest;
 use PagekitStudio\Blocks\BlockRegistry;
 use PagekitStudio\Blocks\Contracts\BlockSource;
-use PagekitStudio\Data\RenderRequest;
 use PagekitStudio\Liquid\Contracts\DropProvider;
 use PagekitStudio\Liquid\Drops\DropRegistry;
 use PagekitStudio\StudioManager;
