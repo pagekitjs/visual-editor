@@ -2,8 +2,8 @@
 
 namespace PagekitStudio\Laravel\Settings;
 
-use PagekitStudio\Laravel\Documents\RichTextSanitizer;
-use PagekitStudio\Laravel\Documents\UrlSettingValidator;
+use PagekitStudio\Laravel\Pages\RichTextSanitizer;
+use PagekitStudio\Laravel\Pages\UrlSettingValidator;
 
 final readonly class SettingContext
 {

@@ -4,7 +4,6 @@ namespace PagekitStudio\Laravel\Tests;
 
 use Illuminate\Cache\ArrayStore;
 use Illuminate\Cache\Repository as CacheRepository;
-use RuntimeException;
 use Orchestra\Testbench\TestCase;
 use PagekitStudio\Laravel\Blocks\BlockContext;
 use PagekitStudio\Laravel\Blocks\BlockDefinition;
@@ -12,12 +11,13 @@ use PagekitStudio\Laravel\Blocks\BlockRegistry;
 use PagekitStudio\Laravel\Blocks\Contracts\BlockSource;
 use PagekitStudio\Laravel\Blocks\Sources\ConfigBlockSource;
 use PagekitStudio\Laravel\Testing\TenantIsolationTest;
+use RuntimeException;
 
 class BlockRegistryTest extends TestCase
 {
     use TenantIsolationTest;
 
-    public function test_merges_sources_filters_by_channel_and_isolates_tenant_cache_keys(): void
+    public function test_merges_sources_isolates_tenant_cache_keys_and_supports_host_meta(): void
     {
         $cache = new CacheRepository(new ArrayStore);
         $registry = new BlockRegistry(cache: $cache, strictCollisions: true);
@@ -25,37 +25,30 @@ class BlockRegistryTest extends TestCase
         $registry->register(new ConfigBlockSource([
             BlockDefinition::section('hero')
                 ->name('Hero')
-                ->channels(['web'])
                 ->accepts(['hero.badge'])
                 ->setting(['id' => 'headline', 'type' => 'text', 'required' => true]),
             BlockDefinition::block('hero.badge')
                 ->name('Badge')
-                ->private()
-                ->channels(['web']),
-            BlockDefinition::section('email_header')
-                ->name('Email Header')
-                ->channels(['email']),
+                ->private(),
             BlockDefinition::platform('checkout')
-                ->name('Checkout')
-                ->channels(['web']),
+                ->name('Checkout'),
         ]));
 
-        $ctxA = new BlockContext(tenantId: 'tenant-a', themeVersionId: 'v1', channel: 'web');
-        $ctxB = new BlockContext(tenantId: 'tenant-b', themeVersionId: 'v1', channel: 'web');
-        $ctxEmail = new BlockContext(tenantId: 'tenant-a', themeVersionId: 'v1', channel: 'email');
+        $ctxA = new BlockContext(themeId: 'aurora', themeVersion: 'v1', tenantId: 'tenant-a');
+        $ctxB = new BlockContext(themeId: 'aurora', themeVersion: 'v1', tenantId: 'tenant-b');
+        $ctxSingleTenant = new BlockContext(themeId: 'aurora', meta: ['locale' => 'en']);
 
         $this->assertTenantManifestsIsolated($registry, $ctxA, $ctxB);
 
-        $webManifest = $registry->resolve($ctxA);
-        $this->assertTrue($webManifest->has('section:hero'));
-        $this->assertTrue($webManifest->has('hero.badge'));
-        $this->assertTrue($webManifest->has('platform:checkout'));
-        $this->assertFalse($webManifest->has('section:email_header'));
-        $this->assertSame([], $webManifest->issues);
+        $manifest = $registry->resolve($ctxA);
+        $this->assertTrue($manifest->has('section:hero'));
+        $this->assertTrue($manifest->has('hero.badge'));
+        $this->assertTrue($manifest->has('platform:checkout'));
+        $this->assertSame([], $manifest->issues);
 
-        $emailManifest = $registry->resolve($ctxEmail);
-        $this->assertTrue($emailManifest->has('section:email_header'));
-        $this->assertFalse($emailManifest->has('section:hero'));
+        $singleTenantManifest = $registry->resolve($ctxSingleTenant);
+        $this->assertTrue($singleTenantManifest->has('section:hero'));
+        $this->assertSame('en', $ctxSingleTenant->meta['locale']);
     }
 
     public function test_protects_platform_blocks_from_override_and_validates_references(): void
@@ -92,7 +85,7 @@ class BlockRegistryTest extends TestCase
         $strictRegistry->register($platformSource);
         $strictRegistry->register($rogueSource);
 
-        $ctx = new BlockContext(tenantId: 'tenant-1', channel: 'web');
+        $ctx = new BlockContext(tenantId: 'tenant-1');
 
         $this->expectException(RuntimeException::class);
         $strictRegistry->resolve($ctx);
@@ -125,7 +118,7 @@ class BlockRegistryTest extends TestCase
             }
         });
 
-        $manifest = $registry->resolve(new BlockContext(tenantId: 'tenant-1', channel: 'web'));
+        $manifest = $registry->resolve(new BlockContext);
 
         $this->assertSame('Original Checkout', $manifest->find('platform:checkout')?->name);
         $codes = array_map(static fn ($issue): string => $issue->code, $manifest->issues);

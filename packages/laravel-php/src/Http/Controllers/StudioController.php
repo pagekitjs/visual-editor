@@ -7,10 +7,10 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use PagekitStudio\Laravel\Blocks\BlockRegistry;
-use PagekitStudio\Laravel\Contracts\DocumentRepository;
+use PagekitStudio\Laravel\Contracts\PageRepository;
 use PagekitStudio\Laravel\Contracts\SectionRenderer;
-use PagekitStudio\Laravel\Contracts\ThemeSettingsRepository;
 use PagekitStudio\Laravel\Contracts\TenantContext;
+use PagekitStudio\Laravel\Contracts\ThemeSettingsRepository;
 use PagekitStudio\Laravel\Services\PreviewFrameResponseBuilder;
 use PagekitStudio\Laravel\Services\SectionEffectsResponseBuilder;
 
@@ -24,11 +24,11 @@ class StudioController extends Controller
     public function manifest(
         Request $request,
         TenantContext $tenant,
-        DocumentRepository $documents,
+        PageRepository $pages,
         BlockRegistry $registry,
-        string $documentId,
+        string $pageId,
     ): JsonResponse|Response {
-        $context = $documents->resolveBlockContext($tenant, $documentId);
+        $context = $pages->resolveBlockContext($tenant, $pageId);
         $manifest = $registry->resolve($context);
         $etag = '"'.$manifest->digest.'"';
 
@@ -48,10 +48,10 @@ class StudioController extends Controller
     public function previewFrame(
         TenantContext $tenant,
         SectionRenderer $renderer,
-        string $documentId,
+        string $pageId,
     ): Response {
         $nonce = $this->previewBuilder->generateNonce();
-        $html = $renderer->renderPreviewDocument($tenant, $documentId, $nonce);
+        $html = $renderer->renderPreviewPage($tenant, $pageId, $nonce);
 
         return $this->previewBuilder->build($html, $nonce);
     }
@@ -60,7 +60,7 @@ class StudioController extends Controller
         Request $request,
         TenantContext $tenant,
         SectionRenderer $renderer,
-        string $documentId,
+        string $pageId,
     ): JsonResponse {
         $validated = $request->validate([
             'section_ids' => ['sometimes', 'array', 'max:25'],
@@ -82,7 +82,7 @@ class StudioController extends Controller
         foreach (array_values(array_unique($sectionIds)) as $sectionId) {
             $payload = $renderer->renderSection(
                 tenant: $tenant,
-                documentId: $documentId,
+                pageId: $pageId,
                 sectionId: $sectionId,
                 contentOverride: $contentOverride,
                 settingsOverride: $settingsOverride,
@@ -95,7 +95,7 @@ class StudioController extends Controller
         }
 
         $themeTokensCss = $settingsOverride !== null
-            ? $renderer->renderThemeTokensCss($tenant, $documentId, $settingsOverride)
+            ? $renderer->renderThemeTokensCss($tenant, $pageId, $settingsOverride)
             : null;
 
         return $this->effectsBuilder->build($rendered, $themeTokensCss);
@@ -103,28 +103,28 @@ class StudioController extends Controller
 
     public function state(
         TenantContext $tenant,
-        DocumentRepository $documents,
-        string $documentId,
+        PageRepository $pages,
+        string $pageId,
     ): JsonResponse {
         return response()->json([
-            'data' => $documents->getState($tenant, $documentId),
+            'data' => $pages->getState($tenant, $pageId),
         ]);
     }
 
     public function applyOps(
         Request $request,
         TenantContext $tenant,
-        DocumentRepository $documents,
-        string $documentId,
+        PageRepository $pages,
+        string $pageId,
     ): JsonResponse {
         $validated = $request->validate([
             'base_version' => ['required', 'integer', 'min:1'],
             'ops' => ['required', 'array', 'min:1'],
         ]);
 
-        $result = $documents->applyOps(
+        $result = $pages->applyOps(
             tenant: $tenant,
-            documentId: $documentId,
+            pageId: $pageId,
             baseVersion: (int) $validated['base_version'],
             ops: $validated['ops'],
         );
@@ -134,10 +134,10 @@ class StudioController extends Controller
 
     public function publish(
         TenantContext $tenant,
-        DocumentRepository $documents,
-        string $documentId,
+        PageRepository $pages,
+        string $pageId,
     ): JsonResponse {
-        return response()->json($documents->publish($tenant, $documentId));
+        return response()->json($pages->publish($tenant, $pageId));
     }
 
     public function updateThemeSettings(

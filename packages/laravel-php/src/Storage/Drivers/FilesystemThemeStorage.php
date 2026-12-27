@@ -26,7 +26,7 @@ final class FilesystemThemeStorage implements WritableThemeStorage
         private readonly string $sharedPrefix = 'shared',
     ) {}
 
-    public function getTheme(string|int $tenantId, string $themeId, ?string $version = null): ?ThemeDescriptor
+    public function getTheme(string|int|null $tenantId, string $themeId, ?string $version = null): ?ThemeDescriptor
     {
         $resolvedVersion = $version ?? $this->latestVersion($tenantId, $themeId);
 
@@ -53,7 +53,7 @@ final class FilesystemThemeStorage implements WritableThemeStorage
         );
     }
 
-    public function listThemes(string|int $tenantId): array
+    public function listThemes(string|int|null $tenantId): array
     {
         $descriptors = [];
 
@@ -64,22 +64,29 @@ final class FilesystemThemeStorage implements WritableThemeStorage
             }
         }
 
-        foreach ($this->listThemeIdsIn($this->tenantThemesRoot($tenantId)) as $themeId) {
-            $desc = $this->getTheme($tenantId, $themeId);
-            if ($desc !== null) {
-                $descriptors[$themeId] = $desc;
+        if ($tenantId !== null) {
+            foreach ($this->listThemeIdsIn($this->tenantThemesRoot($tenantId)) as $themeId) {
+                $desc = $this->getTheme($tenantId, $themeId);
+                if ($desc !== null) {
+                    $descriptors[$themeId] = $desc;
+                }
             }
         }
 
         return array_values($descriptors);
     }
 
-    public function listVersions(string|int $tenantId, string $themeId): array
+    public function listVersions(string|int|null $tenantId, string $themeId): array
     {
         $safeTheme = $this->assertSafeSegment($themeId, 'themeId');
         $versions = [];
 
-        foreach ([$this->sharedThemesRoot()."/{$safeTheme}", $this->tenantThemesRoot($tenantId)."/{$safeTheme}"] as $dir) {
+        $dirs = [$this->sharedThemesRoot()."/{$safeTheme}"];
+        if ($tenantId !== null) {
+            $dirs[] = $this->tenantThemesRoot($tenantId)."/{$safeTheme}";
+        }
+
+        foreach ($dirs as $dir) {
             foreach ($this->disk->directories($dir) as $versionPath) {
                 $ver = basename($versionPath);
                 if (preg_match(self::SAFE_SEGMENT, $ver) === 1) {
@@ -94,7 +101,7 @@ final class FilesystemThemeStorage implements WritableThemeStorage
         return $list;
     }
 
-    public function getSectionSchemas(string|int $tenantId, string $themeId, string $version): array
+    public function getSectionSchemas(string|int|null $tenantId, string $themeId, string $version): array
     {
         $location = $this->resolveVersionLocation($tenantId, $themeId, $version);
 
@@ -132,7 +139,7 @@ final class FilesystemThemeStorage implements WritableThemeStorage
         return $schemas;
     }
 
-    public function getSettingsSchema(string|int $tenantId, string $themeId, string $version): array
+    public function getSettingsSchema(string|int|null $tenantId, string $themeId, string $version): array
     {
         $location = $this->resolveVersionLocation($tenantId, $themeId, $version);
 
@@ -145,7 +152,7 @@ final class FilesystemThemeStorage implements WritableThemeStorage
         return is_array($schema) ? $schema : [];
     }
 
-    public function getTemplate(string|int $tenantId, string $themeId, string $version, string $relativePath): ?string
+    public function getTemplate(string|int|null $tenantId, string $themeId, string $version, string $relativePath): ?string
     {
         $location = $this->resolveVersionLocation($tenantId, $themeId, $version);
 
@@ -165,7 +172,7 @@ final class FilesystemThemeStorage implements WritableThemeStorage
         return is_string($contents) ? $contents : null;
     }
 
-    public function listFiles(string|int $tenantId, string $themeId, string $version): array
+    public function listFiles(string|int|null $tenantId, string $themeId, string $version): array
     {
         $location = $this->resolveVersionLocation($tenantId, $themeId, $version);
 
@@ -196,7 +203,7 @@ final class FilesystemThemeStorage implements WritableThemeStorage
         return $files;
     }
 
-    public function fingerprint(string|int $tenantId, string $themeId, string $version): string
+    public function fingerprint(string|int|null $tenantId, string $themeId, string $version): string
     {
         $location = $this->resolveVersionLocation($tenantId, $themeId, $version);
 
@@ -331,7 +338,7 @@ final class FilesystemThemeStorage implements WritableThemeStorage
         return $this->disk->deleteDirectory($base);
     }
 
-    private function latestVersion(string|int $tenantId, string $themeId): ?string
+    private function latestVersion(string|int|null $tenantId, string $themeId): ?string
     {
         $versions = $this->listVersions($tenantId, $themeId);
 
@@ -341,15 +348,17 @@ final class FilesystemThemeStorage implements WritableThemeStorage
     /**
      * @return array{base: string, isShared: bool}|null
      */
-    private function resolveVersionLocation(string|int $tenantId, string $themeId, string $version): ?array
+    private function resolveVersionLocation(string|int|null $tenantId, string $themeId, string $version): ?array
     {
         $safeTheme = $this->assertSafeSegment($themeId, 'themeId');
         $safeVersion = $this->assertSafeSegment($version, 'version');
 
-        $tenantBase = $this->tenantThemesRoot($tenantId)."/{$safeTheme}/{$safeVersion}";
+        if ($tenantId !== null) {
+            $tenantBase = $this->tenantThemesRoot($tenantId)."/{$safeTheme}/{$safeVersion}";
 
-        if ($this->versionExists($tenantBase)) {
-            return ['base' => $tenantBase, 'isShared' => false];
+            if ($this->versionExists($tenantBase)) {
+                return ['base' => $tenantBase, 'isShared' => false];
+            }
         }
 
         $sharedBase = $this->sharedThemesRoot()."/{$safeTheme}/{$safeVersion}";

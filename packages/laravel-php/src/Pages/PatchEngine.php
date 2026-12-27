@@ -1,29 +1,29 @@
 <?php
 
-namespace PagekitStudio\Laravel\Documents;
+namespace PagekitStudio\Laravel\Pages;
 
-use PagekitStudio\Laravel\Data\PatchOutcome;
 use Illuminate\Support\Str;
-use PagekitStudio\Laravel\Exceptions\DocumentPatchException;
+use PagekitStudio\Laravel\Data\PatchOutcome;
+use PagekitStudio\Laravel\Exceptions\PagePatchException;
 
 class PatchEngine
 {
     /**
-     * Atomically apply a list of patch operations to a Document Schema v2.0 array
+     * Atomically apply a list of patch operations to a Page Schema v2.0 array
      * and compute inverse operations for undo/redo.
      *
-     * @param  array<string, mixed>  $document
+     * @param  array<string, mixed>  $page
      * @param  array<int, array<string, mixed>>  $ops
      */
-    public function apply(array $document, array $ops): PatchOutcome
+    public function apply(array $page, array $ops): PatchOutcome
     {
-        $working = $document;
+        $working = $page;
         $applied = [];
         $inverses = [];
 
         foreach ($ops as $index => $op) {
             if (! is_string($op['op'] ?? null)) {
-                throw new DocumentPatchException("Operation at index {$index} is missing a valid 'op' field.");
+                throw new PagePatchException("Operation at index {$index} is missing a valid 'op' field.");
             }
 
             $opName = $op['op'];
@@ -36,7 +36,7 @@ class PatchEngine
                 'remove' => $this->applyRemove($working, $op),
                 'toggle_disabled' => $this->applyToggleDisabled($working, $op),
                 'replace_all' => $this->applyReplaceAll($working, $op),
-                default => throw new DocumentPatchException("Unsupported patch operation '{$opName}' at index {$index}."),
+                default => throw new PagePatchException("Unsupported patch operation '{$opName}' at index {$index}."),
             };
 
             $applied[] = $op;
@@ -51,31 +51,31 @@ class PatchEngine
     }
 
     /**
-     * @param  array<string, mixed>  $doc
+     * @param  array<string, mixed>  $page
      * @param  array<string, mixed>  $op
      * @return array<string, mixed>
      */
-    private function applyAddSection(array &$doc, array $op): array
+    private function applyAddSection(array &$page, array $op): array
     {
         $type = $op['type'] ?? null;
 
         if (! is_string($type) || trim($type) === '') {
-            throw new DocumentPatchException('add_section requires a non-empty string type.');
+            throw new PagePatchException('add_section requires a non-empty string type.');
         }
 
-        $sections = is_array($doc['sections'] ?? null) ? $doc['sections'] : [];
-        $order = is_array($doc['order'] ?? null) ? array_values($doc['order']) : [];
+        $sections = is_array($page['sections'] ?? null) ? $page['sections'] : [];
+        $order = is_array($page['order'] ?? null) ? array_values($page['order']) : [];
 
         $id = is_string($op['id'] ?? null) && $op['id'] !== ''
             ? $op['id']
             : $this->generateUniqueId($type, array_keys($sections));
 
-        if (preg_match(DocumentSchema::NODE_ID_PATTERN, $id) !== 1) {
-            throw new DocumentPatchException("Invalid section ID '{$id}'.");
+        if (preg_match(PageSchema::NODE_ID_PATTERN, $id) !== 1) {
+            throw new PagePatchException("Invalid section ID '{$id}'.");
         }
 
         if (array_key_exists($id, $sections)) {
-            throw new DocumentPatchException("Section ID '{$id}' already exists.");
+            throw new PagePatchException("Section ID '{$id}' already exists.");
         }
 
         $section = [
@@ -97,8 +97,8 @@ class PatchEngine
         $sections[$id] = $section;
         $order = $this->insertIntoOrder($order, $id, $op);
 
-        $doc['sections'] = $sections;
-        $doc['order'] = $order;
+        $page['sections'] = $sections;
+        $page['order'] = $order;
 
         return [
             'op' => 'remove',
@@ -107,24 +107,24 @@ class PatchEngine
     }
 
     /**
-     * @param  array<string, mixed>  $doc
+     * @param  array<string, mixed>  $page
      * @param  array<string, mixed>  $op
      * @return array<string, mixed>
      */
-    private function applyAddBlock(array &$doc, array $op): array
+    private function applyAddBlock(array &$page, array $op): array
     {
         $sectionId = $op['section'] ?? null;
         $type = $op['type'] ?? null;
 
-        if (! is_string($sectionId) || ! isset($doc['sections'][$sectionId]) || ! is_array($doc['sections'][$sectionId])) {
-            throw new DocumentPatchException("Target section '{$sectionId}' not found for add_block.");
+        if (! is_string($sectionId) || ! isset($page['sections'][$sectionId]) || ! is_array($page['sections'][$sectionId])) {
+            throw new PagePatchException("Target section '{$sectionId}' not found for add_block.");
         }
 
         if (! is_string($type) || trim($type) === '') {
-            throw new DocumentPatchException('add_block requires a non-empty string type.');
+            throw new PagePatchException('add_block requires a non-empty string type.');
         }
 
-        $section = $doc['sections'][$sectionId];
+        $section = $page['sections'][$sectionId];
         $blocks = is_array($section['blocks'] ?? null) ? $section['blocks'] : [];
         $blockOrder = is_array($section['block_order'] ?? null) ? array_values($section['block_order']) : [];
 
@@ -132,12 +132,12 @@ class PatchEngine
             ? $op['id']
             : $this->generateUniqueId($type, array_keys($blocks));
 
-        if (preg_match(DocumentSchema::NODE_ID_PATTERN, $id) !== 1) {
-            throw new DocumentPatchException("Invalid block ID '{$id}'.");
+        if (preg_match(PageSchema::NODE_ID_PATTERN, $id) !== 1) {
+            throw new PagePatchException("Invalid block ID '{$id}'.");
         }
 
         if (array_key_exists($id, $blocks)) {
-            throw new DocumentPatchException("Block ID '{$id}' already exists in section '{$sectionId}'.");
+            throw new PagePatchException("Block ID '{$id}' already exists in section '{$sectionId}'.");
         }
 
         $block = [
@@ -154,7 +154,7 @@ class PatchEngine
 
         $section['blocks'] = $blocks;
         $section['block_order'] = $blockOrder;
-        $doc['sections'][$sectionId] = $section;
+        $page['sections'][$sectionId] = $section;
 
         return [
             'op' => 'remove',
@@ -164,20 +164,20 @@ class PatchEngine
     }
 
     /**
-     * @param  array<string, mixed>  $doc
+     * @param  array<string, mixed>  $page
      * @param  array<string, mixed>  $op
      * @return array<string, mixed>
      */
-    private function applySet(array &$doc, array $op): array
+    private function applySet(array &$page, array $op): array
     {
         $path = $op['path'] ?? null;
 
         if (! is_string($path) || ! str_starts_with($path, '/')) {
-            throw new DocumentPatchException('set requires a JSON Pointer path starting with "/".');
+            throw new PagePatchException('set requires a JSON Pointer path starting with "/".');
         }
 
         if (! array_key_exists('value', $op)) {
-            throw new DocumentPatchException('set requires a value field.');
+            throw new PagePatchException('set requires a value field.');
         }
 
         $segments = array_map(
@@ -186,24 +186,24 @@ class PatchEngine
         );
 
         if ($segments[0] === '') {
-            throw new DocumentPatchException("Invalid set path '{$path}'.");
+            throw new PagePatchException("Invalid set path '{$path}'.");
         }
 
-        $cursor = &$doc;
+        $cursor = &$page;
         $lastIndex = count($segments) - 1;
 
         for ($i = 0; $i < $lastIndex; $i++) {
             $segment = $segments[$i];
 
             if (! is_array($cursor) || ! array_key_exists($segment, $cursor)) {
-                throw new DocumentPatchException("Path '{$path}' does not resolve at segment '{$segment}'.");
+                throw new PagePatchException("Path '{$path}' does not resolve at segment '{$segment}'.");
             }
 
             $cursor = &$cursor[$segment];
         }
 
         if (! is_array($cursor)) {
-            throw new DocumentPatchException("Cannot set property on non-array target at '{$path}'.");
+            throw new PagePatchException("Cannot set property on non-array target at '{$path}'.");
         }
 
         $leaf = $segments[$lastIndex];
@@ -225,31 +225,31 @@ class PatchEngine
     }
 
     /**
-     * @param  array<string, mixed>  $doc
+     * @param  array<string, mixed>  $page
      * @param  array<string, mixed>  $op
      * @return array<string, mixed>
      */
-    private function applyMove(array &$doc, array $op): array
+    private function applyMove(array &$page, array $op): array
     {
         $sectionId = $op['section'] ?? null;
 
-        if (! is_string($sectionId) || ! isset($doc['sections'][$sectionId])) {
-            throw new DocumentPatchException("Section '{$sectionId}' not found for move.");
+        if (! is_string($sectionId) || ! isset($page['sections'][$sectionId])) {
+            throw new PagePatchException("Section '{$sectionId}' not found for move.");
         }
 
         if (is_string($op['block'] ?? null)) {
             $blockId = $op['block'];
-            $blockOrder = is_array($doc['sections'][$sectionId]['block_order'] ?? null)
-                ? array_values($doc['sections'][$sectionId]['block_order'])
+            $blockOrder = is_array($page['sections'][$sectionId]['block_order'] ?? null)
+                ? array_values($page['sections'][$sectionId]['block_order'])
                 : [];
             $oldIndex = array_search($blockId, $blockOrder, true);
 
             if ($oldIndex === false) {
-                throw new DocumentPatchException("Block '{$blockId}' not found in section '{$sectionId}'.");
+                throw new PagePatchException("Block '{$blockId}' not found in section '{$sectionId}'.");
             }
 
             $without = array_values(array_filter($blockOrder, static fn (string $id): bool => $id !== $blockId));
-            $doc['sections'][$sectionId]['block_order'] = $this->insertIntoOrder($without, $blockId, $op);
+            $page['sections'][$sectionId]['block_order'] = $this->insertIntoOrder($without, $blockId, $op);
 
             return [
                 'op' => 'move',
@@ -259,15 +259,15 @@ class PatchEngine
             ];
         }
 
-        $order = is_array($doc['order'] ?? null) ? array_values($doc['order']) : [];
+        $order = is_array($page['order'] ?? null) ? array_values($page['order']) : [];
         $oldIndex = array_search($sectionId, $order, true);
 
         if ($oldIndex === false) {
-            throw new DocumentPatchException("Section '{$sectionId}' not found in order.");
+            throw new PagePatchException("Section '{$sectionId}' not found in order.");
         }
 
         $without = array_values(array_filter($order, static fn (string $id): bool => $id !== $sectionId));
-        $doc['order'] = $this->insertIntoOrder($without, $sectionId, $op);
+        $page['order'] = $this->insertIntoOrder($without, $sectionId, $op);
 
         return [
             'op' => 'move',
@@ -277,25 +277,25 @@ class PatchEngine
     }
 
     /**
-     * @param  array<string, mixed>  $doc
+     * @param  array<string, mixed>  $page
      * @param  array<string, mixed>  $op
      * @return array<string, mixed>
      */
-    private function applyRemove(array &$doc, array $op): array
+    private function applyRemove(array &$page, array $op): array
     {
         $sectionId = $op['section'] ?? null;
 
-        if (! is_string($sectionId) || ! isset($doc['sections'][$sectionId]) || ! is_array($doc['sections'][$sectionId])) {
-            throw new DocumentPatchException("Section '{$sectionId}' not found for remove.");
+        if (! is_string($sectionId) || ! isset($page['sections'][$sectionId]) || ! is_array($page['sections'][$sectionId])) {
+            throw new PagePatchException("Section '{$sectionId}' not found for remove.");
         }
 
         if (is_string($op['block'] ?? null)) {
             $blockId = $op['block'];
-            $blocks = is_array($doc['sections'][$sectionId]['blocks'] ?? null) ? $doc['sections'][$sectionId]['blocks'] : [];
-            $blockOrder = is_array($doc['sections'][$sectionId]['block_order'] ?? null) ? array_values($doc['sections'][$sectionId]['block_order']) : [];
+            $blocks = is_array($page['sections'][$sectionId]['blocks'] ?? null) ? $page['sections'][$sectionId]['blocks'] : [];
+            $blockOrder = is_array($page['sections'][$sectionId]['block_order'] ?? null) ? array_values($page['sections'][$sectionId]['block_order']) : [];
 
             if (! array_key_exists($blockId, $blocks)) {
-                throw new DocumentPatchException("Block '{$blockId}' not found in section '{$sectionId}'.");
+                throw new PagePatchException("Block '{$blockId}' not found in section '{$sectionId}'.");
             }
 
             $oldIndex = array_search($blockId, $blockOrder, true);
@@ -304,8 +304,8 @@ class PatchEngine
             unset($blocks[$blockId]);
             $blockOrder = array_values(array_filter($blockOrder, static fn (string $id): bool => $id !== $blockId));
 
-            $doc['sections'][$sectionId]['blocks'] = $blocks;
-            $doc['sections'][$sectionId]['block_order'] = $blockOrder;
+            $page['sections'][$sectionId]['blocks'] = $blocks;
+            $page['sections'][$sectionId]['block_order'] = $blockOrder;
 
             $inverse = [
                 'op' => 'add_block',
@@ -323,19 +323,19 @@ class PatchEngine
             return $inverse;
         }
 
-        $order = is_array($doc['order'] ?? null) ? array_values($doc['order']) : [];
+        $order = is_array($page['order'] ?? null) ? array_values($page['order']) : [];
         $oldIndex = array_search($sectionId, $order, true);
-        $removedSection = $doc['sections'][$sectionId];
+        $removedSection = $page['sections'][$sectionId];
 
-        unset($doc['sections'][$sectionId]);
-        $doc['order'] = array_values(array_filter($order, static fn (string $id): bool => $id !== $sectionId));
+        unset($page['sections'][$sectionId]);
+        $page['order'] = array_values(array_filter($order, static fn (string $id): bool => $id !== $sectionId));
 
         $inverse = [
             'op' => 'add_section',
             'id' => $sectionId,
             'type' => $removedSection['type'],
             'settings' => $removedSection['settings'] ?? [],
-            'index' => is_int($oldIndex) ? $oldIndex : count($doc['order']),
+            'index' => is_int($oldIndex) ? $oldIndex : count($page['order']),
         ];
 
         if (array_key_exists('disabled', $removedSection)) {
@@ -351,31 +351,31 @@ class PatchEngine
     }
 
     /**
-     * @param  array<string, mixed>  $doc
+     * @param  array<string, mixed>  $page
      * @param  array<string, mixed>  $op
      * @return array<string, mixed>
      */
-    private function applyToggleDisabled(array &$doc, array $op): array
+    private function applyToggleDisabled(array &$page, array $op): array
     {
         $sectionId = $op['section'] ?? null;
 
-        if (! is_string($sectionId) || ! isset($doc['sections'][$sectionId]) || ! is_array($doc['sections'][$sectionId])) {
-            throw new DocumentPatchException("Section '{$sectionId}' not found for toggle_disabled.");
+        if (! is_string($sectionId) || ! isset($page['sections'][$sectionId]) || ! is_array($page['sections'][$sectionId])) {
+            throw new PagePatchException("Section '{$sectionId}' not found for toggle_disabled.");
         }
 
         if (! array_key_exists('disabled', $op) || ! is_bool($op['disabled'])) {
-            throw new DocumentPatchException('toggle_disabled requires a boolean disabled flag.');
+            throw new PagePatchException('toggle_disabled requires a boolean disabled flag.');
         }
 
         if (is_string($op['block'] ?? null)) {
             $blockId = $op['block'];
 
-            if (! isset($doc['sections'][$sectionId]['blocks'][$blockId])) {
-                throw new DocumentPatchException("Block '{$blockId}' not found in section '{$sectionId}'.");
+            if (! isset($page['sections'][$sectionId]['blocks'][$blockId])) {
+                throw new PagePatchException("Block '{$blockId}' not found in section '{$sectionId}'.");
             }
 
-            $previous = (bool) ($doc['sections'][$sectionId]['blocks'][$blockId]['disabled'] ?? false);
-            $doc['sections'][$sectionId]['blocks'][$blockId]['disabled'] = $op['disabled'];
+            $previous = (bool) ($page['sections'][$sectionId]['blocks'][$blockId]['disabled'] ?? false);
+            $page['sections'][$sectionId]['blocks'][$blockId]['disabled'] = $op['disabled'];
 
             return [
                 'op' => 'toggle_disabled',
@@ -385,8 +385,8 @@ class PatchEngine
             ];
         }
 
-        $previous = (bool) ($doc['sections'][$sectionId]['disabled'] ?? false);
-        $doc['sections'][$sectionId]['disabled'] = $op['disabled'];
+        $previous = (bool) ($page['sections'][$sectionId]['disabled'] ?? false);
+        $page['sections'][$sectionId]['disabled'] = $op['disabled'];
 
         return [
             'op' => 'toggle_disabled',
@@ -396,28 +396,28 @@ class PatchEngine
     }
 
     /**
-     * @param  array<string, mixed>  $doc
+     * @param  array<string, mixed>  $page
      * @param  array<string, mixed>  $op
      * @return array<string, mixed>
      */
-    private function applyReplaceAll(array &$doc, array $op): array
+    private function applyReplaceAll(array &$page, array $op): array
     {
-        if (! is_array($op['document'] ?? null)) {
-            throw new DocumentPatchException('replace_all requires a document object.');
+        if (! is_array($op['page'] ?? null)) {
+            throw new PagePatchException('replace_all requires a page object.');
         }
 
-        $previous = $doc;
-        $nextDoc = [];
+        $previous = $page;
+        $nextPage = [];
 
-        foreach ($op['document'] as $key => $value) {
-            $nextDoc[(string) $key] = $value;
+        foreach ($op['page'] as $key => $value) {
+            $nextPage[(string) $key] = $value;
         }
 
-        $doc = $nextDoc;
+        $page = $nextPage;
 
         return [
             'op' => 'replace_all',
-            'document' => $previous,
+            'page' => $previous,
         ];
     }
 
@@ -434,7 +434,7 @@ class PatchEngine
             $pos = array_search($op['after'], $order, true);
 
             if ($pos === false) {
-                throw new DocumentPatchException("Anchor ID '{$op['after']}' not found for 'after'.");
+                throw new PagePatchException("Anchor ID '{$op['after']}' not found for 'after'.");
             }
 
             array_splice($order, (int) $pos + 1, 0, [$id]);
@@ -446,7 +446,7 @@ class PatchEngine
             $pos = array_search($op['before'], $order, true);
 
             if ($pos === false) {
-                throw new DocumentPatchException("Anchor ID '{$op['before']}' not found for 'before'.");
+                throw new PagePatchException("Anchor ID '{$op['before']}' not found for 'before'.");
             }
 
             array_splice($order, (int) $pos, 0, [$id]);

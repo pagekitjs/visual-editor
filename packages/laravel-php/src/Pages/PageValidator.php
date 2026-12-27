@@ -1,16 +1,14 @@
 <?php
 
-namespace PagekitStudio\Laravel\Documents;
+namespace PagekitStudio\Laravel\Pages;
 
 use PagekitStudio\Laravel\Contracts\SectionSchemaRepository;
 use PagekitStudio\Laravel\Data\ValidationIssue;
-use PagekitStudio\Laravel\Enums\DocumentChannel;
-use PagekitStudio\Laravel\Enums\DocumentKind;
-use PagekitStudio\Laravel\Exceptions\DocumentValidationException;
+use PagekitStudio\Laravel\Exceptions\PageValidationException;
 use PagekitStudio\Laravel\Settings\SettingContext;
 use PagekitStudio\Laravel\Settings\SettingTypeRegistry;
 
-class DocumentValidator
+class PageValidator
 {
     public function __construct(
         private readonly SectionSchemaRepository $schemaRepository,
@@ -20,56 +18,55 @@ class DocumentValidator
     ) {}
 
     /**
-     * Validate a Document Schema v2.0 payload against the core envelope
+     * Validate a Page Schema v2.0 payload against the core envelope
      * and the pinned theme version's section schemas.
      *
-     * @param  array<string, mixed>  $document
+     * @param  array<string, mixed>  $page
      * @param  array<string, array<string, mixed>>|null  $explicitSectionSchemas
      * @return array<int, ValidationIssue>
      */
     public function validate(
-        array $document,
-        ?string $themeVersionId = null,
+        array $page,
+        ?string $themeVersion = null,
         ?array $explicitSectionSchemas = null,
     ): array {
         $issues = [];
 
-        $this->validateEnvelope($document, $issues);
+        $this->validateEnvelope($page, $issues);
 
-        $encodedBytes = strlen((string) json_encode($document, JSON_UNESCAPED_UNICODE));
+        $encodedBytes = strlen((string) json_encode($page, JSON_UNESCAPED_UNICODE));
 
-        if ($encodedBytes > DocumentSchema::MAX_DOCUMENT_BYTES) {
+        if ($encodedBytes > PageSchema::MAX_PAGE_BYTES) {
             $issues[] = new ValidationIssue(
                 path: '/',
-                rule: 'max_document_size',
-                message: 'Document exceeds the maximum size of '.DocumentSchema::MAX_DOCUMENT_BYTES.' bytes.',
+                rule: 'max_page_size',
+                message: 'Page exceeds the maximum size of '.PageSchema::MAX_PAGE_BYTES.' bytes.',
                 suggestion: 'Split large content across multiple pages or shorten inline blocks.',
             );
         }
 
-        $sections = is_array($document['sections'] ?? null) ? $document['sections'] : [];
-        $order = is_array($document['order'] ?? null) ? $document['order'] : [];
-        $channel = is_string($document['channel'] ?? null) ? $document['channel'] : null;
+        $sections = is_array($page['sections'] ?? null) ? $page['sections'] : [];
+        $order = is_array($page['order'] ?? null) ? $page['order'] : [];
 
-        if (count($sections) > DocumentSchema::MAX_SECTIONS) {
+        if (count($sections) > PageSchema::MAX_SECTIONS) {
             $issues[] = new ValidationIssue(
                 path: '/sections',
                 rule: 'max_sections',
-                message: 'Document exceeds the maximum of '.DocumentSchema::MAX_SECTIONS.' sections.',
-                suggestion: 'Remove or consolidate sections so there are at most '.DocumentSchema::MAX_SECTIONS.'.',
+                message: 'Page exceeds the maximum of '.PageSchema::MAX_SECTIONS.' sections.',
+                suggestion: 'Remove or consolidate sections so there are at most '.PageSchema::MAX_SECTIONS.'.',
             );
         }
 
         $this->validateOrderIntegrity($sections, $order, '/sections', '/order', $issues);
 
-        $sectionSchemas = $explicitSectionSchemas ?? $this->schemaRepository->forThemeVersion($themeVersionId);
+        $sectionSchemas = $explicitSectionSchemas ?? $this->schemaRepository->forThemeVersion($themeVersion);
         $hasThemeSchemas = $sectionSchemas !== [];
         $sectionTypeCounts = [];
 
         foreach ($sections as $sectionId => $section) {
             $sectionPath = "/sections/{$sectionId}";
 
-            if (! is_string($sectionId) || preg_match(DocumentSchema::NODE_ID_PATTERN, $sectionId) !== 1) {
+            if (! is_string($sectionId) || preg_match(PageSchema::NODE_ID_PATTERN, $sectionId) !== 1) {
                 $issues[] = new ValidationIssue(
                     path: $sectionPath,
                     rule: 'invalid_id',
@@ -136,23 +133,11 @@ class DocumentValidator
             }
 
             if ($schema !== null) {
-                $allowedChannels = $schema['channels'] ?? null;
-
-                if (is_array($allowedChannels) && $channel !== null && ! in_array($channel, $allowedChannels, true)) {
-                    $issues[] = new ValidationIssue(
-                        path: "{$sectionPath}/type",
-                        rule: 'channel_not_supported',
-                        message: "Section type '{$type}' does not support channel '{$channel}'.",
-                        allowedValues: array_values($allowedChannels),
-                        suggestion: "Use a section that supports the '{$channel}' channel.",
-                    );
-                }
-
                 if (isset($schema['limit']) && is_int($schema['limit']) && $sectionTypeCounts[$type] > $schema['limit']) {
                     $issues[] = new ValidationIssue(
                         path: $sectionPath,
                         rule: 'section_limit',
-                        message: "Section type '{$type}' may appear at most {$schema['limit']} time(s) per document.",
+                        message: "Section type '{$type}' may appear at most {$schema['limit']} time(s) per page.",
                         suggestion: "Remove extra '{$type}' sections.",
                     );
                 }
@@ -174,99 +159,77 @@ class DocumentValidator
     }
 
     /**
-     * Validate a document and throw DocumentValidationException on any failure.
+     * Validate a page and throw PageValidationException on any failure.
      *
-     * @param  array<string, mixed>  $document
+     * @param  array<string, mixed>  $page
      * @param  array<string, array<string, mixed>>|null  $explicitSectionSchemas
      *
-     * @throws DocumentValidationException
+     * @throws PageValidationException
      */
     public function validateOrFail(
-        array $document,
-        ?string $themeVersionId = null,
+        array $page,
+        ?string $themeVersion = null,
         ?array $explicitSectionSchemas = null,
     ): void {
-        $issues = $this->validate($document, $themeVersionId, $explicitSectionSchemas);
+        $issues = $this->validate($page, $themeVersion, $explicitSectionSchemas);
 
         if ($issues !== []) {
-            throw new DocumentValidationException($issues);
+            throw new PageValidationException($issues);
         }
     }
 
     /**
-     * @param  array<string, mixed>  $document
+     * @param  array<string, mixed>  $page
      * @param  array<int, ValidationIssue>  $issues
      */
-    private function validateEnvelope(array $document, array &$issues): void
+    private function validateEnvelope(array $page, array &$issues): void
     {
-        $allowedEnvelopeKeys = ['schema_version', 'kind', 'channel', 'layout', 'sections', 'order'];
+        $allowedEnvelopeKeys = ['schema_version', 'layout', 'sections', 'order'];
 
-        foreach (array_keys($document) as $key) {
+        foreach (array_keys($page) as $key) {
             if (! in_array($key, $allowedEnvelopeKeys, true)) {
                 $issues[] = new ValidationIssue(
                     path: "/{$key}",
                     rule: 'additional_property',
-                    message: "Unknown top-level document property '{$key}'.",
+                    message: "Unknown top-level page property '{$key}'.",
                     allowedValues: $allowedEnvelopeKeys,
-                    suggestion: "Remove '{$key}' from the document envelope.",
+                    suggestion: "Remove '{$key}' from the page envelope.",
                 );
             }
         }
 
-        if (($document['schema_version'] ?? null) !== DocumentSchema::VERSION) {
+        if (($page['schema_version'] ?? null) !== PageSchema::VERSION) {
             $issues[] = new ValidationIssue(
                 path: '/schema_version',
                 rule: 'const',
-                message: 'schema_version must equal "'.DocumentSchema::VERSION.'".',
-                allowedValues: [DocumentSchema::VERSION],
-                suggestion: 'Set schema_version to "'.DocumentSchema::VERSION.'".',
+                message: 'schema_version must equal "'.PageSchema::VERSION.'".',
+                allowedValues: [PageSchema::VERSION],
+                suggestion: 'Set schema_version to "'.PageSchema::VERSION.'".',
             );
         }
 
-        $validKinds = array_map(static fn (DocumentKind $k): string => $k->value, DocumentKind::cases());
-
-        if (! is_string($document['kind'] ?? null) || ! in_array($document['kind'], $validKinds, true)) {
-            $issues[] = new ValidationIssue(
-                path: '/kind',
-                rule: 'enum',
-                message: 'Document kind is invalid or missing.',
-                allowedValues: $validKinds,
-            );
-        }
-
-        $validChannels = array_map(static fn (DocumentChannel $c): string => $c->value, DocumentChannel::cases());
-
-        if (! is_string($document['channel'] ?? null) || ! in_array($document['channel'], $validChannels, true)) {
-            $issues[] = new ValidationIssue(
-                path: '/channel',
-                rule: 'enum',
-                message: 'Document channel is invalid or missing.',
-                allowedValues: $validChannels,
-            );
-        }
-
-        if (! is_string($document['layout'] ?? null) || trim($document['layout']) === '') {
+        if (! is_string($page['layout'] ?? null) || trim($page['layout']) === '') {
             $issues[] = new ValidationIssue(
                 path: '/layout',
                 rule: 'required',
-                message: 'Document layout must be a non-empty string.',
-                suggestion: 'Set layout to "page", "email", or "form".',
+                message: 'Page layout must be a non-empty string.',
+                suggestion: 'Set layout to a valid layout name such as "page" or "theme".',
             );
         }
 
-        if (! array_key_exists('sections', $document) || ! is_array($document['sections'])) {
+        if (! array_key_exists('sections', $page) || ! is_array($page['sections'])) {
             $issues[] = new ValidationIssue(
                 path: '/sections',
                 rule: 'required',
-                message: 'Document sections must be an object map.',
+                message: 'Page sections must be an object map.',
             );
         }
 
-        if (! array_key_exists('order', $document) || ! is_array($document['order']) || ! array_is_list($document['order'])) {
+        if (! array_key_exists('order', $page) || ! is_array($page['order']) || ! array_is_list($page['order'])) {
             $issues[] = new ValidationIssue(
                 path: '/order',
                 rule: 'required',
-                message: 'Document order must be a list of section IDs.',
+                message: 'Page order must be a list of section IDs.',
             );
         }
     }
@@ -370,10 +333,10 @@ class DocumentValidator
             return;
         }
 
-        $maxBlocks = DocumentSchema::MAX_BLOCKS_PER_SECTION;
+        $maxBlocks = PageSchema::MAX_BLOCKS_PER_SECTION;
 
         if ($sectionSchema !== null && isset($sectionSchema['max_blocks']) && is_int($sectionSchema['max_blocks'])) {
-            $maxBlocks = min(DocumentSchema::MAX_BLOCKS_HARD_CAP, max(1, $sectionSchema['max_blocks']));
+            $maxBlocks = min(PageSchema::MAX_BLOCKS_HARD_CAP, max(1, $sectionSchema['max_blocks']));
         }
 
         if (count($blocks) > $maxBlocks) {
@@ -402,7 +365,7 @@ class DocumentValidator
         foreach ($blocks as $blockId => $block) {
             $blockPath = "{$sectionPath}/blocks/{$blockId}";
 
-            if (! is_string($blockId) || preg_match(DocumentSchema::NODE_ID_PATTERN, $blockId) !== 1) {
+            if (! is_string($blockId) || preg_match(PageSchema::NODE_ID_PATTERN, $blockId) !== 1) {
                 $issues[] = new ValidationIssue(
                     path: $blockPath,
                     rule: 'invalid_id',

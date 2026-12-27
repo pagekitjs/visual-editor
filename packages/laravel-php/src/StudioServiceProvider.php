@@ -13,11 +13,12 @@ use PagekitStudio\Laravel\Blocks\Sources\ThemeStorageBlockSource;
 use PagekitStudio\Laravel\Console\InstallStudioCommand;
 use PagekitStudio\Laravel\Contracts\Renderer;
 use PagekitStudio\Laravel\Contracts\SectionSchemaRepository;
-use PagekitStudio\Laravel\Documents\PatchEngine;
-use PagekitStudio\Laravel\Documents\DocumentValidator;
-use PagekitStudio\Laravel\Documents\InMemorySectionSchemaRepository;
-use PagekitStudio\Laravel\Documents\RichTextSanitizer;
-use PagekitStudio\Laravel\Documents\UrlSettingValidator;
+use PagekitStudio\Laravel\Contracts\TenantContext;
+use PagekitStudio\Laravel\Pages\InMemorySectionSchemaRepository;
+use PagekitStudio\Laravel\Pages\PageValidator;
+use PagekitStudio\Laravel\Pages\PatchEngine;
+use PagekitStudio\Laravel\Pages\RichTextSanitizer;
+use PagekitStudio\Laravel\Pages\UrlSettingValidator;
 use PagekitStudio\Laravel\Http\Controllers\StudioController;
 use PagekitStudio\Laravel\Http\Controllers\ThemeAssetController;
 use PagekitStudio\Laravel\Liquid\Contracts\DropProvider;
@@ -31,6 +32,7 @@ use PagekitStudio\Laravel\Services\SectionEffectsResponseBuilder;
 use PagekitStudio\Laravel\Settings\SettingTypeRegistry;
 use PagekitStudio\Laravel\Storage\Contracts\ThemeStorage;
 use PagekitStudio\Laravel\Storage\Drivers\FilesystemThemeStorage;
+use PagekitStudio\Laravel\Support\SingleTenantContext;
 use PagekitStudio\Laravel\Themes\Compiler\FragmentExpander;
 use PagekitStudio\Laravel\Themes\Compiler\ThemeCompiler;
 use PagekitStudio\Laravel\Themes\ThemeLinter;
@@ -51,13 +53,18 @@ class StudioServiceProvider extends ServiceProvider
         $this->app->singleton(FragmentExpander::class);
         $this->app->singleton(ThemeCompiler::class);
 
-        // Domain-agnostic Document Engine
+        // Opt-in multi-tenancy: default to single-tenant context unless host binds its own
+        if (! $this->app->bound(TenantContext::class)) {
+            $this->app->singleton(TenantContext::class, SingleTenantContext::class);
+        }
+
+        // Domain-agnostic Page Engine
         if (! $this->app->bound(SectionSchemaRepository::class)) {
             $this->app->singleton(SectionSchemaRepository::class, InMemorySectionSchemaRepository::class);
         }
         $this->app->singleton(UrlSettingValidator::class);
         $this->app->singleton(RichTextSanitizer::class);
-        $this->app->singleton(DocumentValidator::class);
+        $this->app->singleton(PageValidator::class);
         $this->app->singleton(PatchEngine::class);
 
         // Domain-agnostic Theme & Liquid Engine
@@ -212,20 +219,20 @@ class StudioServiceProvider extends ServiceProvider
                 ->middleware($middleware)
                 ->name($namePrefix)
                 ->group(function () use ($throttle): void {
-                    Route::get('{documentId}/manifest', [StudioController::class, 'manifest'])
+                    Route::get('{pageId}/manifest', [StudioController::class, 'manifest'])
                         ->middleware("throttle:{$throttle}")
                         ->name('manifest');
-                    Route::get('{documentId}/preview-frame', [StudioController::class, 'previewFrame'])
+                    Route::get('{pageId}/preview-frame', [StudioController::class, 'previewFrame'])
                         ->middleware("throttle:{$throttle}")
                         ->name('preview-frame');
-                    Route::post('{documentId}/render-sections', [StudioController::class, 'renderSections'])
+                    Route::post('{pageId}/render-sections', [StudioController::class, 'renderSections'])
                         ->middleware("throttle:{$throttle}")
                         ->name('render-sections');
-                    Route::get('{documentId}/state', [StudioController::class, 'state'])
+                    Route::get('{pageId}/state', [StudioController::class, 'state'])
                         ->name('state');
-                    Route::post('{documentId}/ops', [StudioController::class, 'applyOps'])
+                    Route::post('{pageId}/ops', [StudioController::class, 'applyOps'])
                         ->name('ops');
-                    Route::post('{documentId}/publish', [StudioController::class, 'publish'])
+                    Route::post('{pageId}/publish', [StudioController::class, 'publish'])
                         ->name('publish');
                     Route::patch('theme-settings', [StudioController::class, 'updateThemeSettings'])
                         ->name('theme-settings');

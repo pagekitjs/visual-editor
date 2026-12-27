@@ -4,8 +4,7 @@ namespace PagekitStudio\Laravel\Themes;
 
 use PagekitStudio\Laravel\Data\ThemeLintIssue;
 use PagekitStudio\Laravel\Data\ThemePackage;
-use PagekitStudio\Laravel\Documents\DocumentSchema;
-use PagekitStudio\Laravel\Enums\ThemeKind;
+use PagekitStudio\Laravel\Pages\PageSchema;
 use PagekitStudio\Laravel\Settings\SettingTypeRegistry;
 use PagekitStudio\Laravel\Themes\Compiler\CompiledTheme;
 use PagekitStudio\Laravel\Themes\Compiler\ThemeCompileException;
@@ -26,12 +25,12 @@ class ThemeLinter
      *
      * @return array<int, ThemeLintIssue>
      */
-    public function lint(ThemePackage $package, ThemeKind $kind = ThemeKind::WorkspaceFork): array
+    public function lint(ThemePackage $package, bool $allowLayoutScripts = false): array
     {
         $issues = [];
 
         $this->lintManifest($package, $issues);
-        $this->lintFiles($package, $kind, $issues);
+        $this->lintFiles($package, $allowLayoutScripts, $issues);
 
         $compiler = $this->compiler ?? new ThemeCompiler($this->registry);
         $compiled = null;
@@ -77,7 +76,7 @@ class ThemeLinter
      */
     private function lintManifest(ThemePackage $package, array &$issues): void
     {
-        $required = ['name', 'slug', 'semver', 'schema_version', 'channels', 'min_platform_version'];
+        $required = ['name', 'slug', 'semver', 'schema_version', 'min_platform_version'];
 
         foreach ($required as $field) {
             if (! array_key_exists($field, $package->manifest) || $package->manifest[$field] === '' || $package->manifest[$field] === []) {
@@ -101,12 +100,12 @@ class ThemeLinter
             );
         }
 
-        if (($package->manifest['schema_version'] ?? null) !== DocumentSchema::VERSION) {
+        if (($package->manifest['schema_version'] ?? null) !== PageSchema::VERSION) {
             $issues[] = new ThemeLintIssue(
                 severity: 'error',
                 file: 'theme.json',
                 rule: 'schema_version',
-                message: 'Theme schema_version must equal "'.DocumentSchema::VERSION.'".',
+                message: 'Theme schema_version must equal "'.PageSchema::VERSION.'".',
             );
         }
     }
@@ -114,7 +113,7 @@ class ThemeLinter
     /**
      * @param  array<int, ThemeLintIssue>  $issues
      */
-    private function lintFiles(ThemePackage $package, ThemeKind $kind, array &$issues): void
+    private function lintFiles(ThemePackage $package, bool $allowLayoutScripts, array &$issues): void
     {
         foreach ($package->files as $path => $contents) {
             if (strlen($contents) > self::MAX_FILE_BYTES) {
@@ -145,10 +144,10 @@ class ThemeLinter
                     );
                 }
 
-                // Inline <script> tags are disallowed in section/block Liquid (only first-party assets/theme.js via layout)
+                // Inline <script> tags are disallowed in section/block Liquid (and in layouts unless explicitly allowed)
                 $isLayout = str_starts_with($path, 'layouts/');
 
-                if ((! $isLayout || $kind !== ThemeKind::FirstParty) && preg_match('/<\s*script\b|\bon[a-z]+\s*=/i', $contents) === 1) {
+                if ((! $isLayout || ! $allowLayoutScripts) && preg_match('/<\s*script\b|\bon[a-z]+\s*=/i', $contents) === 1) {
                     $issues[] = new ThemeLintIssue(
                         severity: 'error',
                         file: $path,
@@ -208,26 +207,6 @@ class ThemeLinter
                     file: $schemaFile,
                     rule: 'missing_ai_hints',
                     message: "Section '{$sectionType}' should define ai.purpose and ai.use_when for reliable agent selection.",
-                );
-            }
-
-            $channels = is_array($schema['channels'] ?? null) ? $schema['channels'] : [];
-
-            if (in_array('web', $channels, true) && ! is_string($sectionData['web'] ?? null)) {
-                $issues[] = new ThemeLintIssue(
-                    severity: 'error',
-                    file: "sections/{$sectionType}/web.liquid",
-                    rule: 'missing_channel_template',
-                    message: "Section '{$sectionType}' declares 'web' channel but is missing web.liquid.",
-                );
-            }
-
-            if (in_array('email', $channels, true) && ! is_string($sectionData['email'] ?? null)) {
-                $issues[] = new ThemeLintIssue(
-                    severity: 'error',
-                    file: "sections/{$sectionType}/email.mjml.liquid",
-                    rule: 'missing_channel_template',
-                    message: "Section '{$sectionType}' declares 'email' channel but is missing email.mjml.liquid.",
                 );
             }
 

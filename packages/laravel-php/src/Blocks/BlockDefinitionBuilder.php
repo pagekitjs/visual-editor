@@ -27,9 +27,6 @@ final class BlockDefinitionBuilder
 
     private ?int $maxBlocks = null;
 
-    /** @var array<int, string> */
-    private array $channels = ['web'];
-
     /** @var array<int, array<string, mixed>> */
     private array $presets = [];
 
@@ -143,16 +140,6 @@ final class BlockDefinitionBuilder
     }
 
     /**
-     * @param  array<int, string>  $channels
-     */
-    public function channels(array $channels): self
-    {
-        $this->channels = array_values($channels);
-
-        return $this;
-    }
-
-    /**
      * @param  array<int, array<string, mixed>>  $presets
      */
     public function presets(array $presets): self
@@ -208,7 +195,6 @@ final class BlockDefinitionBuilder
             repeated: $this->repeated,
             limit: $this->limit,
             maxBlocks: $this->maxBlocks,
-            channels: $this->channels,
             presets: $this->presets,
             icon: $this->icon,
             category: $this->category,

@@ -31,12 +31,12 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Default Document Title & Chrome Sections
+    | Default Page Title & Chrome Sections
     |--------------------------------------------------------------------------
     */
     'default_title' => null,
     'chrome_sections' => ['header', 'footer'],
-    'document_schema_id' => 'https://pagekit-studio.dev/spec/document.schema.json',
+    'page_schema_id' => 'https://pagekit-studio.dev/spec/page.schema.json',
 
     /*
     |--------------------------------------------------------------------------
@@ -95,6 +95,28 @@ return [
     |
     */
     'drop_providers' => [],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Liquid Sandbox Resource Limits
+    |--------------------------------------------------------------------------
+    |
+    | Tune the default `0x15f/liquid` resource limits applied when rendering
+    | Liquid templates. Any omitted key falls back to the factory defaults.
+    |
+    */
+    'liquid' => [
+        'limits' => [
+            'render_length_limit' => 524_288,
+            'render_score_limit' => 50_000,
+            'assign_score_limit' => 262_144,
+            'cumulative_render_score_limit' => 250_000,
+            'cumulative_assign_score_limit' => 1_048_576,
+            'intermediate_bytes_limit' => 2_097_152,
+            'collection_size_limit' => 1_000,
+            'render_time_limit_ms' => 5_000,
+        ],
+    ],
 
     /*
     |--------------------------------------------------------------------------

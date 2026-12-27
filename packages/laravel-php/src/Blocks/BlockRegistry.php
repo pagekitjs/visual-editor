@@ -95,7 +95,6 @@ final class BlockRegistry
 
         return TenantCacheKey::manifest(
             $context->tenantId,
-            $context->channel,
             sha1((string) json_encode($fingerprints)),
         );
     }
@@ -109,10 +108,6 @@ final class BlockRegistry
 
         foreach ($this->sources as $source) {
             foreach ($source->definitions($context) as $definition) {
-                if (! $definition->supportsChannel($context->channel)) {
-                    continue;
-                }
-
                 $existing = $merged[$definition->type] ?? null;
 
                 if ($existing !== null && str_starts_with($existing->type, 'platform:')) {

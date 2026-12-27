@@ -7,9 +7,9 @@ use PagekitStudio\Laravel\Data\RenderedSectionPayload;
 interface SectionRenderer
 {
     /**
-     * Render the full HTML document for the studio preview iframe.
+     * Render the full HTML page for the studio preview iframe.
      */
-    public function renderPreviewDocument(TenantContext $tenant, string $documentId, string $cspNonce): string;
+    public function renderPreviewPage(TenantContext $tenant, string $pageId, string $cspNonce): string;
 
     /**
      * Render a single section in editor/preview mode for incremental morphdom updates.
@@ -19,7 +19,7 @@ interface SectionRenderer
      */
     public function renderSection(
         TenantContext $tenant,
-        string $documentId,
+        string $pageId,
         string $sectionId,
         ?array $contentOverride = null,
         ?array $settingsOverride = null,
@@ -33,7 +33,7 @@ interface SectionRenderer
      */
     public function renderThemeTokensCss(
         TenantContext $tenant,
-        string $documentId,
+        string $pageId,
         array $settingsOverride,
     ): ?string;
 }

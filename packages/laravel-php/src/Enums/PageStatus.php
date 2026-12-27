@@ -2,7 +2,7 @@
 
 namespace PagekitStudio\Laravel\Enums;
 
-enum DocumentStatus: string
+enum PageStatus: string
 {
     case Draft = 'draft';
     case Published = 'published';

@@ -1,6 +1,6 @@
 <?php
 
-namespace PagekitStudio\Laravel\Documents;
+namespace PagekitStudio\Laravel\Pages;
 
 use DOMDocument;
 use DOMElement;

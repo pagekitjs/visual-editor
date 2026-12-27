@@ -7,7 +7,6 @@ use Keepsuit\Liquid\EnvironmentFactory;
 use Keepsuit\Liquid\FileSystems\ArrayFileSystem;
 use Keepsuit\Liquid\Render\ResourceLimits;
 use Keepsuit\Liquid\Security\TemplatePolicy;
-use PagekitStudio\Laravel\Enums\ThemeKind;
 use PagekitStudio\Laravel\Liquid\Drops\BlockDrop;
 use PagekitStudio\Laravel\Liquid\Drops\ColorDrop;
 use PagekitStudio\Laravel\Liquid\Drops\MenuDrop;
@@ -59,21 +58,9 @@ class ThemeLiquidEnvironmentFactory
     public function make(
         array $themeFiles = [],
         ?ResourceLimits $resourceLimits = null,
-        ThemeKind $themeKind = ThemeKind::WorkspaceFork,
         array $extraAllowedClasses = [],
     ): Environment {
-        $isFirstParty = $themeKind === ThemeKind::FirstParty;
-
-        $limits = $resourceLimits ?? new ResourceLimits(
-            renderLengthLimit: $isFirstParty ? 1_048_576 : self::DEFAULT_RENDER_LENGTH_LIMIT,
-            renderScoreLimit: $isFirstParty ? 150_000 : self::DEFAULT_RENDER_SCORE_LIMIT,
-            assignScoreLimit: $isFirstParty ? 524_288 : self::DEFAULT_ASSIGN_SCORE_LIMIT,
-            cumulativeRenderScoreLimit: $isFirstParty ? 500_000 : self::DEFAULT_CUMULATIVE_RENDER_SCORE_LIMIT,
-            cumulativeAssignScoreLimit: $isFirstParty ? 2_097_152 : self::DEFAULT_CUMULATIVE_ASSIGN_SCORE_LIMIT,
-            intermediateBytesLimit: $isFirstParty ? 4_194_304 : self::DEFAULT_INTERMEDIATE_BYTES_LIMIT,
-            collectionSizeLimit: self::DEFAULT_COLLECTION_SIZE_LIMIT,
-            renderTimeLimitMilliseconds: $isFirstParty ? 10_000 : self::DEFAULT_RENDER_TIME_LIMIT_MS,
-        );
+        $limits = $resourceLimits ?? $this->resolveDefaultResourceLimits();
 
         /** @var list<class-string> $allowedClasses */
         $allowedClasses = array_values(array_unique([
@@ -92,6 +79,32 @@ class ThemeLiquidEnvironmentFactory
             ->setRethrowErrors(true)
             ->addExtension(new ThemeLiquidExtension)
             ->build();
+    }
+
+    /**
+     * Resolve `ResourceLimits` from `config('pagekit-studio.liquid.limits')`,
+     * falling back to the class `DEFAULT_*` constants when config is unavailable.
+     */
+    private function resolveDefaultResourceLimits(): ResourceLimits
+    {
+        $configured = (function_exists('app') && app()->bound('config') && is_array(config('pagekit-studio.liquid.limits')))
+            ? config('pagekit-studio.liquid.limits')
+            : [];
+
+        $intLimit = static fn (string $key, int $default): int => isset($configured[$key]) && is_numeric($configured[$key])
+            ? max(1, (int) $configured[$key])
+            : $default;
+
+        return new ResourceLimits(
+            renderLengthLimit: $intLimit('render_length_limit', self::DEFAULT_RENDER_LENGTH_LIMIT),
+            renderScoreLimit: $intLimit('render_score_limit', self::DEFAULT_RENDER_SCORE_LIMIT),
+            assignScoreLimit: $intLimit('assign_score_limit', self::DEFAULT_ASSIGN_SCORE_LIMIT),
+            cumulativeRenderScoreLimit: $intLimit('cumulative_render_score_limit', self::DEFAULT_CUMULATIVE_RENDER_SCORE_LIMIT),
+            cumulativeAssignScoreLimit: $intLimit('cumulative_assign_score_limit', self::DEFAULT_CUMULATIVE_ASSIGN_SCORE_LIMIT),
+            intermediateBytesLimit: $intLimit('intermediate_bytes_limit', self::DEFAULT_INTERMEDIATE_BYTES_LIMIT),
+            collectionSizeLimit: $intLimit('collection_size_limit', self::DEFAULT_COLLECTION_SIZE_LIMIT),
+            renderTimeLimitMilliseconds: $intLimit('render_time_limit_ms', self::DEFAULT_RENDER_TIME_LIMIT_MS),
+        );
     }
 
     /**

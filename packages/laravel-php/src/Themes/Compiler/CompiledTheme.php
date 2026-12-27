@@ -31,7 +31,7 @@ final readonly class CompiledTheme
     ) {}
 
     /**
-     * Export compiled section schemas keyed by section type (for DocumentValidator and BlockRegistry).
+     * Export compiled section schemas keyed by section type (for PageValidator and BlockRegistry).
      *
      * @return array<string, array<string, mixed>>
      */

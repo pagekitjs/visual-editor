@@ -1,6 +1,6 @@
 <?php
 
-namespace PagekitStudio\Laravel\Documents;
+namespace PagekitStudio\Laravel\Pages;
 
 class UrlSettingValidator
 {
@@ -12,7 +12,7 @@ class UrlSettingValidator
     private const ALLOWED_SCHEMES = ['http', 'https', 'mailto', 'tel'];
 
     /**
-     * Determine whether a URL string is safe for document settings.
+     * Determine whether a URL string is safe for page settings.
      * Allows relative paths (/...), anchors (#...), and allowlisted schemes.
      */
     public function isValid(string $url): bool

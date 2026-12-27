@@ -7,22 +7,22 @@ use PagekitStudio\Laravel\Blocks\BlockManifest;
 final readonly class StudioBootstrap
 {
     /**
-     * @param  array<string, mixed>  $document
+     * @param  array<string, mixed>  $page
      * @param  array<string, mixed>|null  $theme
      * @param  array<int, array<string, mixed>>  $themePresets
      * @param  array<string, mixed>  $chromeSections
-     * @param  array<int, array<string, mixed>>  $documents
+     * @param  array<int, array<string, mixed>>  $pages
      * @param  array<string, array<int, array<string, mixed>>>  $pickers
      * @param  array<string, string|null>  $endpoints
      * @param  array<string, mixed>  $config
      */
     public function __construct(
-        public array $document,
+        public array $page,
         public ?array $theme,
         public ?BlockManifest $manifest = null,
         public array $themePresets = [],
         public array $chromeSections = [],
-        public array $documents = [],
+        public array $pages = [],
         public array $pickers = [],
         public array $endpoints = [],
         public array $config = [],
@@ -36,12 +36,12 @@ final readonly class StudioBootstrap
     public function toArray(): array
     {
         return [
-            'document' => $this->document,
+            'page' => $this->page,
             'theme' => $this->theme,
             'manifest' => $this->manifest?->toArray(),
             'themePresets' => $this->themePresets,
             'chromeSections' => $this->chromeSections,
-            'documents' => $this->documents,
+            'pages' => $this->pages,
             'pickers' => $this->pickers,
             'endpoints' => $this->endpoints,
             'config' => array_merge([

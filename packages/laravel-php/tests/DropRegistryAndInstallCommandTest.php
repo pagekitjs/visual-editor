@@ -5,7 +5,6 @@ namespace PagekitStudio\Laravel\Tests;
 use InvalidArgumentException;
 use Orchestra\Testbench\TestCase;
 use PagekitStudio\Laravel\Data\RenderRequest;
-use PagekitStudio\Laravel\Enums\DocumentChannel;
 use PagekitStudio\Laravel\Enums\RenderMode;
 use PagekitStudio\Laravel\Facades\Studio;
 use PagekitStudio\Laravel\Liquid\Contracts\DropProvider;
@@ -64,14 +63,13 @@ class DropRegistryAndInstallCommandTest extends TestCase
             $renderer = $this->app->make(WebLiquidRenderer::class);
 
             $result = $renderer->render(new RenderRequest(
-                channel: DocumentChannel::Web,
                 mode: RenderMode::Live,
                 themeId: 'test',
                 themeVersion: '1.0.0',
                 themeDigest: 'sha256:test',
                 themeFilesPath: $themeDir,
                 themeSettingsSchema: [],
-                document: [
+                page: [
                     'layout' => 'page',
                     'sections' => [
                         's1' => ['type' => 'hero', 'settings' => ['greeting' => 'Welcome']],
@@ -120,14 +118,13 @@ class DropRegistryAndInstallCommandTest extends TestCase
         });
 
         $request = new RenderRequest(
-            channel: DocumentChannel::Web,
             mode: RenderMode::Live,
             themeId: 't',
             themeVersion: '1.0.0',
             themeDigest: 'd',
             themeFilesPath: '',
             themeSettingsSchema: [],
-            document: [],
+            page: [],
         );
 
         $resolved = $registry->resolveForRequest($request);
@@ -185,7 +182,6 @@ class DropRegistryAndInstallCommandTest extends TestCase
             'slug' => 'test',
             'semver' => '1.0.0',
             'schema_version' => '2.0',
-            'channels' => ['web'],
         ], JSON_THROW_ON_ERROR));
 
         file_put_contents($dir.'/layouts/page.liquid', $layout);

@@ -12,7 +12,7 @@ use PagekitStudio\Laravel\Data\RenderedSection;
 use PagekitStudio\Laravel\Data\RenderRequest;
 use PagekitStudio\Laravel\Data\RenderResult;
 use PagekitStudio\Laravel\Data\ThemePackage;
-use PagekitStudio\Laravel\Documents\RichTextSanitizer;
+use PagekitStudio\Laravel\Pages\RichTextSanitizer;
 use PagekitStudio\Laravel\Enums\RenderMode;
 use PagekitStudio\Laravel\Liquid\Drops\BlockDrop;
 use PagekitStudio\Laravel\Liquid\Drops\ColorDrop;
@@ -69,8 +69,8 @@ class WebLiquidRenderer implements Renderer
         $renderedSections = [];
         $sectionStyles = [];
 
-        $sectionsMap = is_array($request->document['sections'] ?? null) ? $request->document['sections'] : [];
-        $order = is_array($request->document['order'] ?? null) ? $request->document['order'] : [];
+        $sectionsMap = is_array($request->page['sections'] ?? null) ? $request->page['sections'] : [];
+        $order = is_array($request->page['order'] ?? null) ? $request->page['order'] : [];
 
         foreach ($order as $sectionId) {
             if (! is_string($sectionId) || ! isset($sectionsMap[$sectionId]) || ! is_array($sectionsMap[$sectionId])) {
@@ -110,7 +110,7 @@ class WebLiquidRenderer implements Renderer
             }
         }
 
-        $layoutName = is_string($request->document['layout'] ?? null) ? $request->document['layout'] : 'page';
+        $layoutName = is_string($request->page['layout'] ?? null) ? $request->page['layout'] : 'page';
         $layoutFile = "{$layoutName}.liquid";
         $layoutTemplate = $package->layouts[$layoutFile] ?? $package->layouts['page.liquid'] ?? '{% content_for_sections %}';
 
@@ -182,14 +182,14 @@ class WebLiquidRenderer implements Renderer
 
     public function renderSection(RenderRequest $request, string $sectionId, ?ResourceLimits $resourceLimits = null): RenderedSection
     {
-        $sectionsMap = is_array($request->document['sections'] ?? null) ? $request->document['sections'] : [];
+        $sectionsMap = is_array($request->page['sections'] ?? null) ? $request->page['sections'] : [];
 
         if (isset($sectionsMap[$sectionId]) && is_array($sectionsMap[$sectionId])) {
             $sectionData = $sectionsMap[$sectionId];
         } elseif ($sectionId === 'header' || $sectionId === 'footer') {
             $sectionData = $this->resolveChromeSectionData($sectionId, $request);
         } else {
-            throw new RuntimeException("Section '{$sectionId}' not found in document.");
+            throw new RuntimeException("Section '{$sectionId}' not found in page.");
         }
 
         $package = $this->loadPackage($request);

@@ -9,12 +9,12 @@ interface SectionSchemaRepository
      *
      * @return array<string, array<string, mixed>>
      */
-    public function forThemeVersion(?string $themeVersionId): array;
+    public function forThemeVersion(?string $themeVersion): array;
 
     /**
      * Return a single section schema definition by type, or null if not found.
      *
      * @return array<string, mixed>|null
      */
-    public function findSection(?string $themeVersionId, string $sectionType): ?array;
+    public function findSection(?string $themeVersion, string $sectionType): ?array;
 }

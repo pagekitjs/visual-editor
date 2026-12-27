@@ -5,8 +5,8 @@ namespace PagekitStudio\Laravel\Tests;
 use InvalidArgumentException;
 use Orchestra\Testbench\TestCase;
 use PagekitStudio\Laravel\Data\ThemePackage;
-use PagekitStudio\Laravel\Documents\RichTextSanitizer;
-use PagekitStudio\Laravel\Documents\UrlSettingValidator;
+use PagekitStudio\Laravel\Pages\RichTextSanitizer;
+use PagekitStudio\Laravel\Pages\UrlSettingValidator;
 use PagekitStudio\Laravel\Liquid\Drops\BlockDrop;
 use PagekitStudio\Laravel\Liquid\Drops\ColorDrop;
 use PagekitStudio\Laravel\Liquid\Drops\SectionDrop;
@@ -76,7 +76,6 @@ class ThemeCompilerAndRegistryTest extends TestCase
                 'schema' => [
                     'type' => 'hero',
                     'name' => 'Hero',
-                    'channels' => ['web'],
                     'settings' => [
                         ['$include' => 'fragments/section-appearance', 'defaults' => ['section_width' => 'wide']],
                     ],
@@ -226,7 +225,6 @@ class ThemeCompilerAndRegistryTest extends TestCase
                 'slug' => 'test',
                 'semver' => '2.0.0',
                 'schema_version' => '2.0',
-                'channels' => ['web'],
                 'min_platform_version' => '1.0.0',
             ],
             settingsSchema: $settingsSchema,

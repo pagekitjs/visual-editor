@@ -9,7 +9,7 @@ use PagekitStudio\Laravel\Data\RenderResult;
 interface Renderer
 {
     /**
-     * Render a complete document (layout + sections + platform blocks) to HTML.
+     * Render a complete page (layout + sections + platform blocks) to HTML.
      */
     public function render(RenderRequest $request): RenderResult;
 

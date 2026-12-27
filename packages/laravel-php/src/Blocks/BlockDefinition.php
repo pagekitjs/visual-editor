@@ -8,7 +8,6 @@ final readonly class BlockDefinition
      * @param  array<int, SettingDefinition>  $settings
      * @param  array<int, string>  $accepts  Exact block types or glob patterns (e.g. ['*', '@theme/*'])
      * @param  array<int, string>  $rejects  Exact block types or glob patterns excluded from accepts
-     * @param  array<int, string>  $channels  Allowed channels (e.g. ['web', 'email', 'form'])
      * @param  array<int, array<string, mixed>>  $presets
      * @param  array<string, mixed>  $meta
      */
@@ -25,7 +24,6 @@ final readonly class BlockDefinition
         public bool $repeated = false,
         public ?int $limit = null,
         public ?int $maxBlocks = null,
-        public array $channels = ['web'],
         public array $presets = [],
         public ?string $icon = null,
         public ?string $category = null,
@@ -52,11 +50,6 @@ final readonly class BlockDefinition
         return new BlockDefinitionBuilder($normalized, BlockKind::Platform);
     }
 
-    public function supportsChannel(string $channel): bool
-    {
-        return $this->channels === [] || in_array($channel, $this->channels, true);
-    }
-
     /**
      * Export as the canonical `ManifestBlockDefinition` shape consumed 1:1 by `@pagekit-studio/vue`.
      *
@@ -80,7 +73,6 @@ final readonly class BlockDefinition
             'repeated' => $this->repeated,
             'limit' => $this->limit,
             'max_blocks' => $this->maxBlocks,
-            'channels' => array_values($this->channels),
             'presets' => array_values($this->presets),
             'icon' => $this->icon,
             'category' => $this->category,

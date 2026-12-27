@@ -13,7 +13,7 @@ interface BlockSource
     public function id(): string;
 
     /**
-     * Yield all block definitions supplied by this source for the given tenant/theme/channel context.
+     * Yield all block definitions supplied by this source for the given block context.
      *
      * @return iterable<BlockDefinition>
      */

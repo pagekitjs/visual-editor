@@ -2,19 +2,17 @@
 
 namespace PagekitStudio\Laravel\Tests;
 
+use PagekitStudio\Laravel\Pages\InMemorySectionSchemaRepository;
+use PagekitStudio\Laravel\Pages\PageSchema;
+use PagekitStudio\Laravel\Pages\PageValidator;
+use PagekitStudio\Laravel\Pages\PatchEngine;
+use PagekitStudio\Laravel\Pages\RichTextSanitizer;
+use PagekitStudio\Laravel\Pages\UrlSettingValidator;
 use PHPUnit\Framework\TestCase;
-use PagekitStudio\Laravel\Documents\PatchEngine;
-use PagekitStudio\Laravel\Documents\DocumentSchema;
-use PagekitStudio\Laravel\Documents\DocumentValidator;
-use PagekitStudio\Laravel\Documents\InMemorySectionSchemaRepository;
-use PagekitStudio\Laravel\Documents\RichTextSanitizer;
-use PagekitStudio\Laravel\Documents\UrlSettingValidator;
-use PagekitStudio\Laravel\Enums\DocumentChannel;
-use PagekitStudio\Laravel\Enums\DocumentKind;
 
-class DocumentValidatorAndPatchEngineTest extends TestCase
+class PageValidatorAndPatchEngineTest extends TestCase
 {
-    private DocumentValidator $validator;
+    private PageValidator $validator;
 
     private PatchEngine $patchEngine;
 
@@ -37,7 +35,6 @@ class DocumentValidatorAndPatchEngineTest extends TestCase
             'hero' => [
                 'type' => 'hero',
                 'name' => 'Hero',
-                'channels' => ['web', 'email'],
                 'limit' => 1,
                 'max_blocks' => 2,
                 'settings' => [
@@ -62,7 +59,6 @@ class DocumentValidatorAndPatchEngineTest extends TestCase
             'pricing' => [
                 'type' => 'pricing',
                 'name' => 'Pricing',
-                'channels' => ['web'],
                 'settings' => [
                     ['id' => 'product', 'type' => 'product_picker'],
                     ['id' => 'show_order_bumps', 'type' => 'checkbox'],
@@ -71,27 +67,26 @@ class DocumentValidatorAndPatchEngineTest extends TestCase
         ];
 
         $repo->register('tv_1', $this->sampleThemeSchemas);
-        $this->validator = new DocumentValidator($repo, $this->sanitizer, $urlValidator);
+        $this->validator = new PageValidator($repo, $this->sanitizer, $urlValidator);
         $this->patchEngine = new PatchEngine;
     }
 
     public function test_exports_json_schema_draft_2020_12(): void
     {
-        $schema = DocumentSchema::toJsonSchema($this->sampleThemeSchemas);
+        $schema = PageSchema::toJsonSchema($this->sampleThemeSchemas);
 
         $this->assertSame('https://json-schema.org/draft/2020-12/schema', $schema['$schema']);
         $this->assertSame('2.0', $schema['properties']['schema_version']['const']);
         $this->assertSame(25, $schema['properties']['sections']['maxProperties']);
-        $this->assertSame(DocumentSchema::MAX_BLOCKS_HARD_CAP, $schema['$defs']['section']['properties']['blocks']['maxProperties']);
+        $this->assertSame(PageSchema::MAX_BLOCKS_HARD_CAP, $schema['$defs']['section']['properties']['blocks']['maxProperties']);
         $this->assertSame(['hero', 'pricing'], $schema['$defs']['section']['properties']['type']['enum']);
+        $this->assertSame(['schema_version', 'layout', 'sections', 'order'], $schema['required']);
     }
 
-    public function test_validates_valid_document_with_css_variable_color_token(): void
+    public function test_validates_valid_page_with_css_variable_color_token(): void
     {
-        $doc = [
+        $page = [
             'schema_version' => '2.0',
-            'kind' => 'page',
-            'channel' => 'web',
             'layout' => 'page',
             'sections' => [
                 'hero1' => [
@@ -116,18 +111,16 @@ class DocumentValidatorAndPatchEngineTest extends TestCase
             'order' => ['hero1'],
         ];
 
-        $issues = $this->validator->validate($doc, 'tv_1');
+        $issues = $this->validator->validate($page, 'tv_1');
 
         $this->assertSame([], $issues);
     }
 
     public function test_returns_structured_issues_for_schema_and_security_violations(): void
     {
-        $doc = [
+        $page = [
             'schema_version' => '2.0',
-            'kind' => 'email',
-            'channel' => 'email',
-            'layout' => 'email',
+            'layout' => 'page',
             'sections' => [
                 'hero1' => [
                     'type' => 'hero',
@@ -139,15 +132,17 @@ class DocumentValidatorAndPatchEngineTest extends TestCase
                         'align' => 'right',
                     ],
                 ],
-                'price1' => [
-                    'type' => 'pricing',
-                    'settings' => [],
+                'hero2' => [
+                    'type' => 'hero',
+                    'settings' => [
+                        'headline' => 'Duplicate hero',
+                    ],
                 ],
             ],
-            'order' => ['hero1', 'price1'],
+            'order' => ['hero1', 'hero2'],
         ];
 
-        $issues = $this->validator->validate($doc, 'tv_1');
+        $issues = $this->validator->validate($page, 'tv_1');
         $byPathAndRule = array_map(
             static fn ($issue): string => "{$issue->path}:{$issue->rule}",
             $issues,
@@ -158,7 +153,7 @@ class DocumentValidatorAndPatchEngineTest extends TestCase
         $this->assertContains('/sections/hero1/settings/cta_url:unsafe_url', $byPathAndRule);
         $this->assertContains('/sections/hero1/settings/bg_color:color_format', $byPathAndRule);
         $this->assertContains('/sections/hero1/settings/align:enum', $byPathAndRule);
-        $this->assertContains('/sections/price1/type:channel_not_supported', $byPathAndRule);
+        $this->assertContains('/sections/hero2:section_limit', $byPathAndRule);
     }
 
     public function test_enforces_order_integrity_and_max_sections(): void
@@ -172,16 +167,14 @@ class DocumentValidatorAndPatchEngineTest extends TestCase
             $order[] = $id;
         }
 
-        $doc = [
+        $page = [
             'schema_version' => '2.0',
-            'kind' => 'page',
-            'channel' => 'web',
             'layout' => 'page',
             'sections' => $sections,
             'order' => array_slice($order, 0, 25),
         ];
 
-        $issues = $this->validator->validate($doc);
+        $issues = $this->validator->validate($page);
         $rules = array_map(static fn ($i): string => $i->rule, $issues);
 
         $this->assertContains('max_sections', $rules);
@@ -204,7 +197,7 @@ class DocumentValidatorAndPatchEngineTest extends TestCase
 
     public function test_patch_engine_applies_ops_and_inverse_ops_round_trip(): void
     {
-        $original = DocumentSchema::emptyDocument(DocumentKind::Page, DocumentChannel::Web);
+        $original = PageSchema::emptyPage();
 
         $result = $this->patchEngine->apply($original, [
             [
@@ -249,7 +242,7 @@ class DocumentValidatorAndPatchEngineTest extends TestCase
         $this->assertSame(['b1'], $result->content['sections']['hero1']['block_order']);
         $this->assertTrue($result->content['sections']['price1']['disabled']);
 
-        // Undo by applying inverseOps should restore the exact original empty document
+        // Undo by applying inverseOps should restore the exact original empty page
         $undone = $this->patchEngine->apply($result->content, $result->inverseOps);
 
         $this->assertSame($original, $undone->content);

@@ -44,18 +44,19 @@ class ThemePackageLoader
      */
     public function loadFromStorage(
         ThemeStorage $storage,
-        string|int $tenantId,
+        string|int|null $tenantId,
         string $themeId,
         string $version,
     ): ThemePackage {
         $files = $storage->listFiles($tenantId, $themeId, $version);
+        $tenantSegment = $tenantId === null ? 'shared' : (string) $tenantId;
 
         if ($files === []) {
-            throw new RuntimeException("Theme package not found in ThemeStorage: {$tenantId}/{$themeId}@{$version}");
+            throw new RuntimeException("Theme package not found in ThemeStorage: {$tenantSegment}/{$themeId}@{$version}");
         }
 
         return $this->buildPackageFromFiles(
-            filesPath: self::STORAGE_SCHEME."{$tenantId}/{$themeId}/{$version}",
+            filesPath: self::STORAGE_SCHEME."{$tenantSegment}/{$themeId}/{$version}",
             files: $files,
         );
     }

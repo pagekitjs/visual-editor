@@ -3,9 +3,9 @@
 namespace PagekitStudio\Laravel\Tests;
 
 use PagekitStudio\Laravel\Data\PatchOutcome;
-use PagekitStudio\Laravel\Documents\PatchEngine;
-use PagekitStudio\Laravel\Documents\RichTextSanitizer;
-use PagekitStudio\Laravel\Documents\UrlSettingValidator;
+use PagekitStudio\Laravel\Pages\PatchEngine;
+use PagekitStudio\Laravel\Pages\RichTextSanitizer;
+use PagekitStudio\Laravel\Pages\UrlSettingValidator;
 use PHPUnit\Framework\TestCase;
 
 final class SpecContractTest extends TestCase
@@ -27,7 +27,7 @@ final class SpecContractTest extends TestCase
         $fixture = $this->fixture('patch-ops.roundtrip.json');
         $engine = new PatchEngine;
 
-        $outcome = $engine->apply($fixture['base_document'], $fixture['ops']);
+        $outcome = $engine->apply($fixture['base_page'], $fixture['ops']);
 
         $this->assertInstanceOf(PatchOutcome::class, $outcome);
         $this->assertSame($fixture['expected_order'], $outcome->content['order']);
@@ -40,9 +40,9 @@ final class SpecContractTest extends TestCase
             $outcome->content['sections']['hero_1']['blocks']['cta_1']['disabled'],
         );
 
-        // Inverse ops restore the original empty document
+        // Inverse ops restore the original empty page
         $reverted = $engine->apply($outcome->content, $outcome->inverseOps);
-        $this->assertSame($fixture['base_document'], $reverted->content);
+        $this->assertSame($fixture['base_page'], $reverted->content);
     }
 
     public function test_rich_text_sanitizer_blocks_spec_security_payloads(): void

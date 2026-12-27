@@ -70,11 +70,13 @@ class FilesystemThemeStorageTest extends TestCase
         $registry = new BlockRegistry;
         $registry->register(new ThemeStorageBlockSource($storage));
 
-        $manifestA = $registry->resolve(new BlockContext(tenantId: 'tenant-a', themeVersionId: '1.0.0', channel: 'web', themeId: 'aurora'));
-        $manifestB = $registry->resolve(new BlockContext(tenantId: 'tenant-b', themeVersionId: '1.0.0', channel: 'web', themeId: 'aurora'));
+        $manifestA = $registry->resolve(new BlockContext(themeId: 'aurora', themeVersion: '1.0.0', tenantId: 'tenant-a'));
+        $manifestB = $registry->resolve(new BlockContext(themeId: 'aurora', themeVersion: '1.0.0', tenantId: 'tenant-b'));
+        $manifestSharedLatest = $registry->resolve(new BlockContext(themeId: 'aurora'));
 
         $this->assertSame('Tenant A Hero', $manifestA->find('section:hero')?->name);
         $this->assertSame('Shared Hero', $manifestB->find('section:hero')?->name);
+        $this->assertSame('Shared Hero', $manifestSharedLatest->find('section:hero')?->name);
     }
 
     public function test_rejects_path_traversal_attempts(): void
@@ -129,7 +131,6 @@ class FilesystemThemeStorageTest extends TestCase
             'slug' => 'studio-default',
             'semver' => '1.0.0',
             'schema_version' => '2.0',
-            'channels' => ['web'],
         ], JSON_THROW_ON_ERROR));
         file_put_contents($themeDir.'/sections/hero/schema.json', json_encode([
             'type' => 'hero',
@@ -141,14 +142,14 @@ class FilesystemThemeStorageTest extends TestCase
         try {
             $local = new LocalDirectoryThemeStorage($root);
 
-            $theme = $local->getTheme('any-tenant', 'studio-default');
+            $theme = $local->getTheme(null, 'studio-default');
             $this->assertNotNull($theme);
             $this->assertTrue($theme->isShared);
 
-            $schemas = $local->getSectionSchemas('any-tenant', 'studio-default', $theme->version);
+            $schemas = $local->getSectionSchemas(null, 'studio-default', $theme->version);
             $this->assertArrayHasKey('hero', $schemas);
 
-            $files = $local->listFiles('any-tenant', 'studio-default', $theme->version);
+            $files = $local->listFiles(null, 'studio-default', $theme->version);
             $this->assertArrayHasKey('theme.json', $files);
             $this->assertArrayHasKey('sections/hero/web.liquid', $files);
         } finally {

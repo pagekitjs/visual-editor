@@ -78,7 +78,7 @@ class InstallStudioCommand extends Command
         $this->newLine();
         $this->components->info('Pagekit Studio installed successfully.');
         $this->line('Next steps:');
-        $this->line('  1. Bind host contracts (TenantContext, DocumentRepository, SectionRenderer, SectionSchemaRepository, ThemeSettingsRepository).');
+        $this->line('  1. Bind host contracts (PageRepository, SectionRenderer, SectionSchemaRepository, ThemeSettingsRepository, and optionally TenantContext).');
         $this->line('  2. Register any custom Liquid DropProviders in config/pagekit-studio.php or via Studio::drop().');
         $this->line('  3. Mount Route::studio() in your routes file.');
 

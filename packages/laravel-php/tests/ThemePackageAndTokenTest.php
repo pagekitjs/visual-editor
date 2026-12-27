@@ -4,7 +4,6 @@ namespace PagekitStudio\Laravel\Tests;
 
 use Orchestra\Testbench\TestCase;
 use PagekitStudio\Laravel\Data\ThemePackage;
-use PagekitStudio\Laravel\Enums\ThemeKind;
 use PagekitStudio\Laravel\Themes\ThemeLinter;
 use PagekitStudio\Laravel\Themes\ThemePackageLoader;
 use PagekitStudio\Laravel\Themes\ThemeTokenCssGenerator;
@@ -29,7 +28,6 @@ class ThemePackageAndTokenTest extends TestCase
             'slug' => 'studio-default',
             'semver' => '1.0.0',
             'schema_version' => '2.0',
-            'channels' => ['web'],
             'min_platform_version' => '1.0.0',
         ], JSON_THROW_ON_ERROR));
 
@@ -55,7 +53,6 @@ class ThemePackageAndTokenTest extends TestCase
         file_put_contents($dir.'/sections/hero/schema.json', json_encode([
             'type' => 'hero',
             'name' => 'Hero',
-            'channels' => ['web'],
             'ai' => ['purpose' => 'Primary hero banner'],
             'settings' => [
                 ['id' => 'heading', 'type' => 'text', 'default' => 'Hello'],
@@ -99,7 +96,7 @@ class ThemePackageAndTokenTest extends TestCase
             $this->assertStringStartsWith('sha256:', $package1->digest);
             $this->assertArrayHasKey('hero', $package1->sections);
 
-            $issues = $linter->lint($package1, ThemeKind::FirstParty);
+            $issues = $linter->lint($package1, allowLayoutScripts: true);
 
             $this->assertSame([], $issues, 'Expected studio-default fixture to pass linting cleanly.');
         } finally {
@@ -119,7 +116,6 @@ class ThemePackageAndTokenTest extends TestCase
                 'slug' => 'bad-theme',
                 'semver' => '1.0.0',
                 'schema_version' => '2.0',
-                'channels' => ['web'],
                 'min_platform_version' => '1.0.0',
             ],
             settingsSchema: [],
@@ -128,7 +124,6 @@ class ThemePackageAndTokenTest extends TestCase
                     'schema' => [
                         'type' => 'hero',
                         'name' => 'Hero',
-                        'channels' => ['web'],
                         'ai' => ['purpose' => 'Hero'],
                         'settings' => [],
                     ],
@@ -147,7 +142,7 @@ class ThemePackageAndTokenTest extends TestCase
             ],
         );
 
-        $issues = $linter->lint($badPackage, ThemeKind::WorkspaceFork);
+        $issues = $linter->lint($badPackage);
         $rules = array_map(static fn ($i): string => "{$i->severity}:{$i->rule}", $issues);
 
         $this->assertTrue($linter->hasErrors($issues));

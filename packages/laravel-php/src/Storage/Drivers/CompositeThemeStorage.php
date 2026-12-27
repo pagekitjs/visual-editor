@@ -17,13 +17,13 @@ final class CompositeThemeStorage implements ThemeStorage
         private readonly ThemeStorage $secondary,
     ) {}
 
-    public function getTheme(string|int $tenantId, string $themeId, ?string $version = null): ?ThemeDescriptor
+    public function getTheme(string|int|null $tenantId, string $themeId, ?string $version = null): ?ThemeDescriptor
     {
         return $this->primary->getTheme($tenantId, $themeId, $version)
             ?? $this->secondary->getTheme($tenantId, $themeId, $version);
     }
 
-    public function listThemes(string|int $tenantId): array
+    public function listThemes(string|int|null $tenantId): array
     {
         $byId = [];
 
@@ -38,7 +38,7 @@ final class CompositeThemeStorage implements ThemeStorage
         return array_values($byId);
     }
 
-    public function listVersions(string|int $tenantId, string $themeId): array
+    public function listVersions(string|int|null $tenantId, string $themeId): array
     {
         $merged = array_values(array_unique(array_merge(
             $this->primary->listVersions($tenantId, $themeId),
@@ -50,7 +50,7 @@ final class CompositeThemeStorage implements ThemeStorage
         return $merged;
     }
 
-    public function getSectionSchemas(string|int $tenantId, string $themeId, string $version): array
+    public function getSectionSchemas(string|int|null $tenantId, string $themeId, string $version): array
     {
         $primarySchemas = $this->primary->getSectionSchemas($tenantId, $themeId, $version);
 
@@ -61,7 +61,7 @@ final class CompositeThemeStorage implements ThemeStorage
         return $this->secondary->getSectionSchemas($tenantId, $themeId, $version);
     }
 
-    public function getSettingsSchema(string|int $tenantId, string $themeId, string $version): array
+    public function getSettingsSchema(string|int|null $tenantId, string $themeId, string $version): array
     {
         $primarySchema = $this->primary->getSettingsSchema($tenantId, $themeId, $version);
 
@@ -72,13 +72,13 @@ final class CompositeThemeStorage implements ThemeStorage
         return $this->secondary->getSettingsSchema($tenantId, $themeId, $version);
     }
 
-    public function getTemplate(string|int $tenantId, string $themeId, string $version, string $relativePath): ?string
+    public function getTemplate(string|int|null $tenantId, string $themeId, string $version, string $relativePath): ?string
     {
         return $this->primary->getTemplate($tenantId, $themeId, $version, $relativePath)
             ?? $this->secondary->getTemplate($tenantId, $themeId, $version, $relativePath);
     }
 
-    public function listFiles(string|int $tenantId, string $themeId, string $version): array
+    public function listFiles(string|int|null $tenantId, string $themeId, string $version): array
     {
         $primaryFiles = $this->primary->listFiles($tenantId, $themeId, $version);
 
@@ -89,7 +89,7 @@ final class CompositeThemeStorage implements ThemeStorage
         return $this->secondary->listFiles($tenantId, $themeId, $version);
     }
 
-    public function fingerprint(string|int $tenantId, string $themeId, string $version): string
+    public function fingerprint(string|int|null $tenantId, string $themeId, string $version): string
     {
         return sha1(
             $this->primary->fingerprint($tenantId, $themeId, $version)

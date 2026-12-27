@@ -29,14 +29,16 @@ final class ThemeStorageBlockSource implements BlockSource
 
     public function definitions(BlockContext $context): iterable
     {
-        if ($context->themeId === null || $context->themeVersionId === null) {
+        $resolved = $this->resolveThemeVersion($context);
+
+        if ($resolved === null) {
             return [];
         }
 
         $sectionSchemas = $this->storage->getSectionSchemas(
             $context->tenantId,
-            $context->themeId,
-            $context->themeVersionId,
+            $resolved['themeId'],
+            $resolved['version'],
         );
 
         return self::convertSectionSchemas($sectionSchemas);
@@ -44,15 +46,39 @@ final class ThemeStorageBlockSource implements BlockSource
 
     public function fingerprint(BlockContext $context): string
     {
-        if ($context->themeId === null || $context->themeVersionId === null) {
+        $resolved = $this->resolveThemeVersion($context);
+
+        if ($resolved === null) {
             return 'none';
         }
 
         return $this->storage->fingerprint(
             $context->tenantId,
-            $context->themeId,
-            $context->themeVersionId,
+            $resolved['themeId'],
+            $resolved['version'],
         );
+    }
+
+    /**
+     * @return array{themeId: string, version: string}|null
+     */
+    private function resolveThemeVersion(BlockContext $context): ?array
+    {
+        if ($context->themeId === null) {
+            return null;
+        }
+
+        if ($context->themeVersion !== null) {
+            return ['themeId' => $context->themeId, 'version' => $context->themeVersion];
+        }
+
+        $descriptor = $this->storage->getTheme($context->tenantId, $context->themeId);
+
+        if ($descriptor === null) {
+            return null;
+        }
+
+        return ['themeId' => $context->themeId, 'version' => $descriptor->version];
     }
 
     /**
@@ -81,10 +107,6 @@ final class ThemeStorageBlockSource implements BlockSource
                     $childTypes[] = $child['type'];
                 }
             }
-
-            $channels = is_array($schema['channels'] ?? null) && $schema['channels'] !== []
-                ? array_values(array_map('strval', $schema['channels']))
-                : ['web'];
 
             $meta = [];
 
@@ -122,7 +144,6 @@ final class ThemeStorageBlockSource implements BlockSource
                 repeated: (bool) ($schema['repeated'] ?? false),
                 limit: isset($schema['limit']) && is_numeric($schema['limit']) ? (int) $schema['limit'] : null,
                 maxBlocks: isset($schema['max_blocks']) && is_numeric($schema['max_blocks']) ? (int) $schema['max_blocks'] : null,
-                channels: $channels,
                 presets: is_array($schema['presets'] ?? null) ? array_values($schema['presets']) : [],
                 icon: isset($schema['icon']) ? (string) $schema['icon'] : null,
                 category: $isChrome
@@ -158,7 +179,6 @@ final class ThemeStorageBlockSource implements BlockSource
                     ghost: (bool) ($child['ghost'] ?? false),
                     repeated: (bool) ($child['repeated'] ?? false),
                     limit: isset($child['limit']) && is_numeric($child['limit']) ? (int) $child['limit'] : null,
-                    channels: $channels,
                     icon: isset($child['icon']) ? (string) $child['icon'] : null,
                     category: isset($child['category']) ? (string) $child['category'] : (string) ($schema['name'] ?? $sectionType),
                     previewImage: isset($child['preview_image']) ? (string) $child['preview_image'] : null,

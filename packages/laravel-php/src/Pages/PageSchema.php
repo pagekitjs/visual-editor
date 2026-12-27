@@ -1,11 +1,8 @@
 <?php
 
-namespace PagekitStudio\Laravel\Documents;
+namespace PagekitStudio\Laravel\Pages;
 
-use PagekitStudio\Laravel\Enums\DocumentChannel;
-use PagekitStudio\Laravel\Enums\DocumentKind;
-
-final class DocumentSchema
+final class PageSchema
 {
     public const VERSION = '2.0';
 
@@ -15,7 +12,7 @@ final class DocumentSchema
 
     public const MAX_BLOCKS_HARD_CAP = 500;
 
-    public const MAX_DOCUMENT_BYTES = 524288;
+    public const MAX_PAGE_BYTES = 524288;
 
     public const NODE_ID_PATTERN = '/^[a-zA-Z0-9_-]{1,64}$/';
 
@@ -51,27 +48,22 @@ final class DocumentSchema
     ];
 
     /**
-     * Create a valid empty Document Schema v2.0 envelope.
+     * Create a valid empty Page Schema v2.0 envelope.
      *
      * @return array<string, mixed>
      */
-    public static function emptyDocument(
-        DocumentKind $kind = DocumentKind::Page,
-        ?DocumentChannel $channel = null,
-        ?string $layout = null,
-    ): array {
+    public static function emptyPage(string $layout = 'page'): array
+    {
         return [
             'schema_version' => self::VERSION,
-            'kind' => $kind->value,
-            'channel' => ($channel ?? $kind->defaultChannel())->value,
-            'layout' => $layout ?? $kind->defaultLayout(),
+            'layout' => $layout,
             'sections' => [],
             'order' => [],
         ];
     }
 
     /**
-     * Export the Document Schema v2.0 envelope (and optional section schemas)
+     * Export the Page Schema v2.0 envelope (and optional section schemas)
      * as JSON Schema Draft 2020-12.
      *
      * @param  array<string, array<string, mixed>>|null  $sectionSchemas
@@ -85,29 +77,21 @@ final class DocumentSchema
             $sectionTypeProperty['enum'] = array_keys($sectionSchemas);
         }
 
-        $schemaId = (function_exists('app') && app()->bound('config') && is_string(config('pagekit-studio.document_schema_id')))
-            ? (string) config('pagekit-studio.document_schema_id')
-            : 'https://example.com/schemas/document.schema.json';
+        $schemaId = (function_exists('app') && app()->bound('config') && is_string(config('pagekit-studio.page_schema_id')))
+            ? (string) config('pagekit-studio.page_schema_id')
+            : 'https://pagekit-studio.dev/spec/page.schema.json';
 
         $schema = [
             '$schema' => 'https://json-schema.org/draft/2020-12/schema',
             '$id' => $schemaId,
-            'title' => 'Studio Document Schema v2.0',
+            'title' => 'Pagekit Studio Page Schema v2.0',
             'type' => 'object',
-            'required' => ['schema_version', 'kind', 'channel', 'layout', 'sections', 'order'],
+            'required' => ['schema_version', 'layout', 'sections', 'order'],
             'additionalProperties' => false,
             'properties' => [
                 'schema_version' => [
                     'type' => 'string',
                     'const' => self::VERSION,
-                ],
-                'kind' => [
-                    'type' => 'string',
-                    'enum' => array_map(static fn (DocumentKind $k): string => $k->value, DocumentKind::cases()),
-                ],
-                'channel' => [
-                    'type' => 'string',
-                    'enum' => array_map(static fn (DocumentChannel $c): string => $c->value, DocumentChannel::cases()),
                 ],
                 'layout' => [
                     'type' => 'string',

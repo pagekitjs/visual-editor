@@ -25,7 +25,7 @@ final class LocalDirectoryThemeStorage implements ThemeStorage
         private readonly string $baseDirectory,
     ) {}
 
-    public function getTheme(string|int $tenantId, string $themeId, ?string $version = null): ?ThemeDescriptor
+    public function getTheme(string|int|null $tenantId, string $themeId, ?string $version = null): ?ThemeDescriptor
     {
         $dir = $this->resolveThemeDirectory($themeId);
 
@@ -56,7 +56,7 @@ final class LocalDirectoryThemeStorage implements ThemeStorage
         );
     }
 
-    public function listThemes(string|int $tenantId): array
+    public function listThemes(string|int|null $tenantId): array
     {
         if (! is_dir($this->baseDirectory)) {
             return [];
@@ -84,14 +84,14 @@ final class LocalDirectoryThemeStorage implements ThemeStorage
         return $themes;
     }
 
-    public function listVersions(string|int $tenantId, string $themeId): array
+    public function listVersions(string|int|null $tenantId, string $themeId): array
     {
         $desc = $this->getTheme($tenantId, $themeId);
 
         return $desc !== null ? [$desc->version] : [];
     }
 
-    public function getSectionSchemas(string|int $tenantId, string $themeId, string $version): array
+    public function getSectionSchemas(string|int|null $tenantId, string $themeId, string $version): array
     {
         $dir = $this->resolveMatchingDirectory($tenantId, $themeId, $version);
 
@@ -129,7 +129,7 @@ final class LocalDirectoryThemeStorage implements ThemeStorage
         return $schemas;
     }
 
-    public function getSettingsSchema(string|int $tenantId, string $themeId, string $version): array
+    public function getSettingsSchema(string|int|null $tenantId, string $themeId, string $version): array
     {
         $dir = $this->resolveMatchingDirectory($tenantId, $themeId, $version);
 
@@ -140,7 +140,7 @@ final class LocalDirectoryThemeStorage implements ThemeStorage
         return $this->readJson("{$dir}/settings.schema.json") ?? [];
     }
 
-    public function getTemplate(string|int $tenantId, string $themeId, string $version, string $relativePath): ?string
+    public function getTemplate(string|int|null $tenantId, string $themeId, string $version, string $relativePath): ?string
     {
         $dir = $this->resolveMatchingDirectory($tenantId, $themeId, $version);
 
@@ -160,7 +160,7 @@ final class LocalDirectoryThemeStorage implements ThemeStorage
         return is_string($contents) ? str_replace("\r\n", "\n", $contents) : null;
     }
 
-    public function listFiles(string|int $tenantId, string $themeId, string $version): array
+    public function listFiles(string|int|null $tenantId, string $themeId, string $version): array
     {
         $dir = $this->resolveMatchingDirectory($tenantId, $themeId, $version);
 
@@ -199,7 +199,7 @@ final class LocalDirectoryThemeStorage implements ThemeStorage
         return $files;
     }
 
-    public function fingerprint(string|int $tenantId, string $themeId, string $version): string
+    public function fingerprint(string|int|null $tenantId, string $themeId, string $version): string
     {
         $files = $this->listFiles($tenantId, $themeId, $version);
 
@@ -224,7 +224,7 @@ final class LocalDirectoryThemeStorage implements ThemeStorage
         return is_dir($dir) ? $dir : null;
     }
 
-    private function resolveMatchingDirectory(string|int $tenantId, string $themeId, string $version): ?string
+    private function resolveMatchingDirectory(string|int|null $tenantId, string $themeId, string $version): ?string
     {
         $dir = $this->resolveThemeDirectory($themeId);
 

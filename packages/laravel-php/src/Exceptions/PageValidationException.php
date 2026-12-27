@@ -2,17 +2,17 @@
 
 namespace PagekitStudio\Laravel\Exceptions;
 
-use RuntimeException;
 use PagekitStudio\Laravel\Data\ValidationIssue;
+use RuntimeException;
 
-class DocumentValidationException extends RuntimeException
+class PageValidationException extends RuntimeException
 {
     /**
      * @param  array<int, ValidationIssue>  $issues
      */
     public function __construct(
         public readonly array $issues,
-        string $message = 'Document failed schema validation.',
+        string $message = 'Page failed schema validation.',
     ) {
         parent::__construct($message);
     }

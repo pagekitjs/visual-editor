@@ -4,15 +4,16 @@ namespace PagekitStudio\Laravel\Support;
 
 final class TenantCacheKey
 {
-    public static function make(string|int $tenantId, string $namespace, string $suffix): string
+    public static function make(string|int|null $tenantId, string $namespace, string $suffix): string
     {
-        $safeTenant = preg_replace('/[^a-zA-Z0-9_-]/', '_', (string) $tenantId) ?? 'default';
+        $raw = $tenantId === null ? 'default' : (string) $tenantId;
+        $safeTenant = preg_replace('/[^a-zA-Z0-9_-]/', '_', $raw) ?? 'default';
 
         return "studio:{$namespace}:{$safeTenant}:{$suffix}";
     }
 
-    public static function manifest(string|int $tenantId, string $channel, string $fingerprintHash): string
+    public static function manifest(string|int|null $tenantId, string $fingerprintHash): string
     {
-        return self::make($tenantId, 'manifest', "{$channel}:{$fingerprintHash}");
+        return self::make($tenantId, 'manifest', $fingerprintHash);
     }
 }
