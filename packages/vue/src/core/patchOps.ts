@@ -1,4 +1,4 @@
-import type { StudioDocument, StudioPatchOp } from '../types';
+import type { StudioPage, StudioPatchOp } from '../types';
 
 function cloneJson<T>(value: T): T {
     return JSON.parse(JSON.stringify(value)) as T;
@@ -42,14 +42,14 @@ function setNestedValue(
 }
 
 export function applyOpsOptimistically(
-    doc: StudioDocument,
+    page: StudioPage,
     ops: StudioPatchOp[],
-): StudioDocument {
-    const next = cloneJson(doc);
+): StudioPage {
+    const next = cloneJson(page);
 
     for (const op of ops) {
         if (op.op === 'replace_all') {
-            return cloneJson(op.document);
+            return cloneJson(op.page);
         }
 
         if (op.op === 'set') {
@@ -239,17 +239,17 @@ export function applyOpsOptimistically(
 
 /**
  * Filter pending patch operations so they can be safely rebased onto a newer
- * server document after a 409 version conflict without failing on deleted or duplicate IDs.
+ * server page after a 409 version conflict without failing on deleted or duplicate IDs.
  */
 export function filterRebaseableOps(
-    serverDoc: StudioDocument,
+    serverPage: StudioPage,
     ops: StudioPatchOp[],
 ): StudioPatchOp[] {
     const out: StudioPatchOp[] = [];
 
     for (const op of ops) {
         if (op.op === 'add_block') {
-            const sec = serverDoc.sections[op.section];
+            const sec = serverPage.sections[op.section];
 
             if (!sec) {
                 continue;
@@ -272,7 +272,7 @@ export function filterRebaseableOps(
         }
 
         if (op.op === 'remove' && op.block) {
-            if (serverDoc.sections[op.section]?.blocks?.[op.block]) {
+            if (serverPage.sections[op.section]?.blocks?.[op.block]) {
                 out.push(op);
             }
             continue;
@@ -284,7 +284,7 @@ export function filterRebaseableOps(
             const sub = parts[2];
             const bid = parts[3];
 
-            if (sid && !serverDoc.sections[sid]) {
+            if (sid && !serverPage.sections[sid]) {
                 continue;
             }
 
@@ -293,7 +293,7 @@ export function filterRebaseableOps(
                 sub === 'blocks' &&
                 bid &&
                 parts.length > 4 &&
-                !serverDoc.sections[sid]?.blocks?.[bid]
+                !serverPage.sections[sid]?.blocks?.[bid]
             ) {
                 continue;
             }

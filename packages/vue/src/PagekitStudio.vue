@@ -6,16 +6,16 @@ import { useStudioSession } from './session/useStudioSession';
 import type {
     BlockManifest,
     ChromeSectionsMap,
+    FontOption,
+    HeaderAction,
+    PageListItem,
+    PageMeta,
+    PickerRegistry,
     StudioBridge,
     StudioConfig,
-    DocumentMeta,
     StudioFeatures,
-    HeaderAction,
-    ThemeMeta,
     StudioUiOptions,
-    DocumentListItem,
-    FontOption,
-    PickerRegistry,
+    ThemeMeta,
     ThemePreset,
     ValidationIssue,
 } from './types';
@@ -23,18 +23,18 @@ import type {
 /**
  * Reusable Liquid Theme Studio shell.
  *
- * Note: Remount this component via `:key="`${document.id}:${theme?.version_id ?? ''}`"`
- * when switching documents or theme versions.
+ * Note: Remount this component via `:key="`${page.id}:${theme?.version_id ?? ''}`"`
+ * when switching pages or theme versions.
  */
 const props = withDefaults(
     defineProps<{
         bridge: StudioBridge;
-        document: DocumentMeta;
+        page: PageMeta;
         theme: ThemeMeta | null;
         manifest?: BlockManifest | null;
         chromeSections?: ChromeSectionsMap;
         themePresets?: ThemePreset[];
-        documents?: DocumentListItem[];
+        pages?: PageListItem[];
         pickers?: PickerRegistry;
         fonts?: FontOption[];
         plugins?: ComposeEditorPlugin[];
@@ -47,7 +47,7 @@ const props = withDefaults(
         manifest: null,
         chromeSections: () => ({}),
         themePresets: () => [],
-        documents: () => [],
+        pages: () => [],
         pickers: () => ({}),
         plugins: () => [],
         headerActions: () => [],
@@ -66,7 +66,7 @@ const emit = defineEmits<{
     'preview-error': [error: unknown];
     back: [];
     'view-page': [url: string];
-    'navigate-document': [url: string, doc?: DocumentListItem];
+    'navigate-page': [url: string, page?: PageListItem];
 }>();
 
 const mountEl = ref<HTMLElement | null>(null);
@@ -75,12 +75,12 @@ const attrs = useAttrs();
 const session = useStudioSession({
     mountEl,
     bridge: props.bridge,
-    document: props.document,
+    page: props.page,
     theme: props.theme,
     manifest: props.manifest,
     chromeSections: props.chromeSections,
     themePresets: props.themePresets,
-    documents: props.documents,
+    pages: props.pages,
     pickers: props.pickers,
     fonts: props.fonts,
     plugins: props.plugins,
@@ -99,7 +99,7 @@ const session = useStudioSession({
         typeof attrs.onViewPage === 'function'
             ? (url) => emit('view-page', url)
             : undefined,
-    onNavigateDocument: (url, doc) => emit('navigate-document', url, doc),
+    onNavigatePage: (url, page) => emit('navigate-page', url, page),
 });
 
 defineExpose({

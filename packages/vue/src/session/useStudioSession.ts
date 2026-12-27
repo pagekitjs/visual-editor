@@ -15,11 +15,11 @@ import {
     type Ref,
 } from 'vue';
 import {
-    documentToPage,
     extractChromeSectionFromPage,
     manifestToBlockSchemas,
     manifestToSectionIndex,
     pageDiffToOps,
+    studioPageToEditorPage,
     themeToBlockSchemas,
 } from '../adapter';
 import { useBunnyFonts } from '../composables/useBunnyFonts';
@@ -45,17 +45,17 @@ import { createUrlStatePlugin } from '../plugins/url-state';
 import type {
     BlockManifest,
     ChromeSectionsMap,
-    StudioBridge,
-    StudioConfig,
-    DocumentMeta,
-    StudioFeatures,
-    HeaderAction,
-    ThemeMeta,
-    StudioUiOptions,
-    DocumentListItem,
     FontOption,
+    HeaderAction,
+    PageListItem,
+    PageMeta,
     PickerRegistry,
     SectionSchema,
+    StudioBridge,
+    StudioConfig,
+    StudioFeatures,
+    StudioUiOptions,
+    ThemeMeta,
     ThemePreset,
     ValidationIssue,
 } from '../types';
@@ -63,12 +63,12 @@ import type {
 export interface UseStudioSessionOptions {
     mountEl: Ref<HTMLElement | null>;
     bridge: StudioBridge;
-    document: DocumentMeta;
+    page: PageMeta;
     theme: ThemeMeta | null;
     manifest?: BlockManifest | null;
     chromeSections: ChromeSectionsMap;
     themePresets: ThemePreset[];
-    documents: DocumentListItem[];
+    pages: PageListItem[];
     pickers: PickerRegistry;
     fonts?: FontOption[];
     plugins: ComposeEditorPlugin[];
@@ -84,7 +84,7 @@ export interface UseStudioSessionOptions {
     onPreviewError?: (error: unknown) => void;
     onBack?: () => void;
     onViewPage?: (url: string) => void;
-    onNavigateDocument?: (url: string, doc?: DocumentListItem) => void;
+    onNavigatePage?: (url: string, page?: PageListItem) => void;
 }
 
 function generateSessionKey(): string {
@@ -149,11 +149,11 @@ export function useStudioSession(options: UseStudioSessionOptions) {
 
     const store = useStudioStore({
         bridge: options.bridge,
-        documentId: () => options.document.id,
-        initialName: options.document.name,
-        initialStatus: options.document.status,
-        initialContent: options.document.content,
-        initialVersion: options.document.version_number,
+        pageId: () => options.page.id,
+        initialName: options.page.name,
+        initialStatus: options.page.status,
+        initialContent: options.page.content,
+        initialVersion: options.page.version_number,
         enableExternalSync: options.features.externalSync ?? true,
         onOpsApplied: ({ versionNumber }) => {
             options.onSave?.({ versionNumber });
@@ -187,7 +187,7 @@ export function useStudioSession(options: UseStudioSessionOptions) {
                 );
             }
 
-            const remotePage = documentToPage(
+            const remotePage = studioPageToEditorPage(
                 nextContent,
                 sectionSchemas.value,
                 currentChrome,
@@ -223,7 +223,7 @@ export function useStudioSession(options: UseStudioSessionOptions) {
 
         if (!flushed) {
             editor?.ui.toast({
-                title: 'Could not save document changes',
+                title: 'Could not save page changes',
                 type: 'error',
             });
             options.onPublish?.(false);
@@ -329,7 +329,7 @@ export function useStudioSession(options: UseStudioSessionOptions) {
 
         if (!resolvedManifest && options.bridge.getManifest) {
             resolvedManifest = await options.bridge
-                .getManifest(options.document.id)
+                .getManifest(options.page.id)
                 .catch(() => null);
         }
 
@@ -341,7 +341,6 @@ export function useStudioSession(options: UseStudioSessionOptions) {
         const rawBlockSchemas: BlockSchema[] = resolvedManifest
             ? manifestToBlockSchemas(resolvedManifest, { includeChrome })
             : themeToBlockSchemas(resolvedSectionIndex, {
-                  channel: options.document.channel,
                   includeChrome,
               });
 
@@ -351,7 +350,7 @@ export function useStudioSession(options: UseStudioSessionOptions) {
             JSON.stringify(rawBlockSchemas),
         ) as BlockSchema[];
 
-        const initialPage = documentToPage(
+        const initialPage = studioPageToEditorPage(
             store.content.value,
             resolvedSectionIndex,
             options.chromeSections,
@@ -379,8 +378,8 @@ export function useStudioSession(options: UseStudioSessionOptions) {
             provideEditorPlugin,
             createLiquidPreviewPlugin({
                 bridge: options.bridge,
-                documentId: options.document.id,
-                getBaseDocument: () => store.content.value,
+                pageId: options.page.id,
+                getBasePage: () => store.content.value,
                 getBaseVersion: () => store.versionNumber.value,
                 getThemeSettings: () => themeSettings.values.value,
                 sessionKey,
@@ -443,13 +442,12 @@ export function useStudioSession(options: UseStudioSessionOptions) {
             }),
             createChromePlugin({
                 bridge: options.bridge,
-                documentId: options.document.id,
-                documentName: options.document.name,
-                documentKind: options.document.kind,
-                documents: options.documents,
-                documentsTitle: options.ui.documentsTitle ?? 'Pages',
+                pageId: options.page.id,
+                pageName: options.page.name,
+                pages: options.pages,
+                pagesTitle: options.ui.pagesTitle ?? 'Pages',
                 headerActions: options.headerActions,
-                viewPageUrl: options.document.public_url ?? null,
+                viewPageUrl: options.page.public_url ?? null,
                 onViewPage: options.onViewPage,
                 unsavedPrompt,
                 onBack: options.onBack
@@ -469,8 +467,8 @@ export function useStudioSession(options: UseStudioSessionOptions) {
                           );
                       }
                     : undefined,
-                onNavigateDocument: options.onNavigateDocument
-                    ? (url, doc) => {
+                onNavigatePage: options.onNavigatePage
+                    ? (url, page) => {
                           guardAction(
                               hasUnsavedChanges.value,
                               {
@@ -481,7 +479,7 @@ export function useStudioSession(options: UseStudioSessionOptions) {
                               },
                               () => {
                                   bypassBeforeUnload = true;
-                                  options.onNavigateDocument?.(url, doc);
+                                  options.onNavigatePage?.(url, page);
                               },
                           );
                       }
@@ -508,7 +506,7 @@ export function useStudioSession(options: UseStudioSessionOptions) {
                 getPage: () => editor?.engine.getPage() ?? null,
                 getBlockSchemas: () => blockSchemas,
                 getSectionSchemas: () => resolvedSectionIndex,
-                getTemplateName: () => options.document.content.layout,
+                getTemplateName: () => options.page.content.layout,
                 staticSectionTypes: effectiveChromeIds.value,
             }),
             previewUpdateDelay: options.config.previewUpdateDelay ?? 150,

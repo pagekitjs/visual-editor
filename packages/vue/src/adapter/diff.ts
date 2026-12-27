@@ -1,6 +1,6 @@
 import type { Page, UpdatesEvent } from '@pagekitjs/types';
-import type { StudioDocument, StudioPatchOp } from '../types';
-import { pageToDocument } from './toDocument';
+import type { StudioPage, StudioPatchOp } from '../types';
+import { editorPageToStudioPage } from './toStudioPage';
 
 function cloneJson<T>(value: T): T {
     return JSON.parse(JSON.stringify(value)) as T;
@@ -17,10 +17,10 @@ export function pageDiffToOps(
     _updates: UpdatesEvent | null,
     prev: Page,
     next: Page,
-    base: StudioDocument,
+    base: StudioPage,
 ): StudioPatchOp[] {
-    const prevDoc = pageToDocument(prev, base);
-    const nextDoc = pageToDocument(next, base);
+    const prevDoc = editorPageToStudioPage(prev, base);
+    const nextDoc = editorPageToStudioPage(next, base);
     const ops: StudioPatchOp[] = [];
 
     const prevOrder = [...(prevDoc.order ?? [])];

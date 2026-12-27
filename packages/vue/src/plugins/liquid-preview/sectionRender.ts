@@ -1,8 +1,8 @@
 import type { PagekitEditor } from '@pagekitjs/editor';
 import type { Block, UpdatesEvent } from '@pagekitjs/types';
 import {
+    editorPageToStudioPage,
     extractChromeSectionFromPage,
-    pageToDocument,
     splitCompositeBlockId,
 } from '../../adapter';
 import {
@@ -12,14 +12,14 @@ import {
 import { sendPreviewMessage, toPlainData } from '../../protocol/messages';
 import type {
     StudioBridge,
-    StudioDocument,
+    StudioPage,
     StudioSection,
 } from '../../types';
 
 export interface SectionRenderOptions {
     bridge: StudioBridge;
-    documentId: string;
-    getBaseDocument: () => StudioDocument;
+    pageId: string;
+    getBasePage: () => StudioPage;
     getBaseVersion?: () => number;
     getThemeSettings?: () => Record<string, unknown>;
     chromeRegionIds: readonly string[];
@@ -143,15 +143,15 @@ export function wireSectionRenderUpdates(
         const seq = ++latestRequestSeq;
         setRendering(1);
 
-        const currentDoc = pageToDocument(
+        const currentStudioPage = editorPageToStudioPage(
             currentPage,
-            options.getBaseDocument(),
+            options.getBasePage(),
         );
         const partialSections: Record<string, StudioSection> = {};
 
         for (const sid of uniqueIds) {
-            if (currentDoc.sections[sid]) {
-                partialSections[sid] = currentDoc.sections[sid];
+            if (currentStudioPage.sections[sid]) {
+                partialSections[sid] = currentStudioPage.sections[sid];
             }
         }
 
@@ -170,14 +170,12 @@ export function wireSectionRenderUpdates(
         void options.bridge
             .renderSections(
                 {
-                    documentId: options.documentId,
+                    pageId: options.pageId,
                     sectionIds: uniqueIds,
                     content: {
-                        schema_version: currentDoc.schema_version,
-                        kind: currentDoc.kind,
-                        channel: currentDoc.channel,
-                        layout: currentDoc.layout,
-                        order: currentDoc.order,
+                        schema_version: currentStudioPage.schema_version,
+                        layout: currentStudioPage.layout,
+                        order: currentStudioPage.order,
                         sections: partialSections,
                     },
                     baseVersion: options.getBaseVersion?.(),

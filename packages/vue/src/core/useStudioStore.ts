@@ -1,9 +1,9 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import type {
-    StudioBridge,
-    StudioDocument,
-    StudioPatchOp,
     SaveState,
+    StudioBridge,
+    StudioPage,
+    StudioPatchOp,
     ValidationIssue,
 } from '../types';
 import { applyOpsOptimistically, filterRebaseableOps } from './patchOps';
@@ -14,21 +14,21 @@ function cloneJson<T>(value: T): T {
 
 export interface UseStudioStoreOptions {
     bridge: StudioBridge;
-    documentId: () => string;
+    pageId: () => string;
     initialName: string;
     initialStatus: string;
-    initialContent: StudioDocument;
+    initialContent: StudioPage;
     initialVersion: number;
     enableExternalSync?: boolean;
     pollIntervalMs?: number;
     onOpsApplied?: (payload: {
         versionNumber: number;
-        content: StudioDocument;
+        content: StudioPage;
         ops: StudioPatchOp[];
     }) => void;
     onExternalReconcile?: (payload: {
         versionNumber: number;
-        content: StudioDocument;
+        content: StudioPage;
         reason: 'remote' | 'conflict_rebased';
     }) => void;
     onConflict?: (currentVersion: number | null) => void;
@@ -40,8 +40,8 @@ export function useStudioStore(options: UseStudioStoreOptions) {
 
     const name = ref(options.initialName);
     const status = ref(options.initialStatus);
-    const content = ref<StudioDocument>(cloneJson(options.initialContent));
-    const syncedContent = ref<StudioDocument>(
+    const content = ref<StudioPage>(cloneJson(options.initialContent));
+    const syncedContent = ref<StudioPage>(
         cloneJson(options.initialContent),
     );
     const versionNumber = ref<number>(options.initialVersion);
@@ -77,7 +77,7 @@ export function useStudioStore(options: UseStudioStoreOptions) {
 
         try {
             const res = await options.bridge.applyOps(
-                options.documentId(),
+                options.pageId(),
                 versionNumber.value,
                 ops,
             );
@@ -85,10 +85,10 @@ export function useStudioStore(options: UseStudioStoreOptions) {
             if (res.status === 409) {
                 if (
                     !isRetryAfterConflict &&
-                    options.bridge.fetchDocumentState
+                    options.bridge.fetchPageState
                 ) {
-                    const latest = await options.bridge.fetchDocumentState(
-                        options.documentId(),
+                    const latest = await options.bridge.fetchPageState(
+                        options.pageId(),
                     );
 
                     if (latest) {
@@ -221,7 +221,7 @@ export function useStudioStore(options: UseStudioStoreOptions) {
     }
 
     async function publish(): Promise<boolean> {
-        if (!options.bridge.publishDocument) {
+        if (!options.bridge.publishPage) {
             return false;
         }
 
@@ -231,7 +231,7 @@ export function useStudioStore(options: UseStudioStoreOptions) {
             return false;
         }
 
-        const res = await options.bridge.publishDocument(options.documentId());
+        const res = await options.bridge.publishPage(options.pageId());
 
         if (res.ok) {
             status.value = res.status ?? 'published';
@@ -246,7 +246,7 @@ export function useStudioStore(options: UseStudioStoreOptions) {
         if (
             inFlight ||
             pendingOps.value.length > 0 ||
-            !options.bridge.fetchDocumentState ||
+            !options.bridge.fetchPageState ||
             (typeof document !== 'undefined' &&
                 document.visibilityState === 'hidden')
         ) {
@@ -254,8 +254,8 @@ export function useStudioStore(options: UseStudioStoreOptions) {
         }
 
         try {
-            const latest = await options.bridge.fetchDocumentState(
-                options.documentId(),
+            const latest = await options.bridge.fetchPageState(
+                options.pageId(),
             );
 
             if (!latest || latest.version_number <= versionNumber.value) {
@@ -281,7 +281,7 @@ export function useStudioStore(options: UseStudioStoreOptions) {
     onMounted(() => {
         if (
             options.enableExternalSync !== false &&
-            options.bridge.fetchDocumentState
+            options.bridge.fetchPageState
         ) {
             pollTimer = setInterval(() => {
                 void checkExternalUpdates();

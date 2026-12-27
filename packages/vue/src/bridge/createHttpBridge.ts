@@ -1,35 +1,35 @@
 import type {
     ApplyOpsResponse,
     BlockManifest,
-    StudioBridge,
-    StudioDocument,
-    StudioPatchOp,
-    DocumentListItem,
     MediaKind,
+    PageListItem,
     PreviewEffects,
-    RemoteDocumentState,
+    RemotePageState,
     RenderSectionsOptions,
     RenderSectionsPayload,
+    StudioBridge,
+    StudioPage,
+    StudioPatchOp,
     UploadedMedia,
 } from '../types';
 
 export interface HttpBridgeEndpoints {
-    previewFrame?: (documentId: string) => string;
-    renderSections?: (documentId: string) => string;
-    manifest?: (documentId: string) => string;
-    applyOps?: (documentId: string) => string;
-    state?: (documentId: string) => string;
-    publish?: (documentId: string) => string;
+    previewFrame?: (pageId: string) => string;
+    renderSections?: (pageId: string) => string;
+    manifest?: (pageId: string) => string;
+    applyOps?: (pageId: string) => string;
+    state?: (pageId: string) => string;
+    publish?: (pageId: string) => string;
     themeSettings?: string | null;
     listMedia?: string | null;
     uploadMedia?: string | null;
     updateMedia?: ((mediaId: string) => string) | null;
     deleteMedia?: ((mediaId: string) => string) | null;
-    createDocument?: string | null;
+    createPage?: string | null;
 }
 
 export interface CreateHttpBridgeOptions {
-    /** Base URL prefix for standard Laravel studio routes (e.g. '/studio' or '/my-workspace/documents'). */
+    /** Base URL prefix for standard Laravel studio routes (e.g. '/studio' or '/my-workspace/pages'). */
     baseUrl?: string;
     /** Override individual endpoint URLs when integrating with existing Laravel routes. */
     endpoints?: HttpBridgeEndpoints;
@@ -89,9 +89,9 @@ export function createHttpBridge(
         endpoints.listMedia !== undefined ? endpoints.listMedia : null;
     const deleteMediaUrl =
         endpoints.deleteMedia !== undefined ? endpoints.deleteMedia : null;
-    const createDocumentUrl =
-        endpoints.createDocument !== undefined
-            ? endpoints.createDocument
+    const createPageUrl =
+        endpoints.createPage !== undefined
+            ? endpoints.createPage
             : null;
 
     function jsonHeaders(): Record<string, string> {
@@ -105,10 +105,10 @@ export function createHttpBridge(
 
     const bridge: StudioBridge = {
         getPreviewFrameUrl(
-            documentId: string,
+            pageId: string,
             params?: Record<string, string>,
         ): string {
-            const url = previewFrameUrl(documentId);
+            const url = previewFrameUrl(pageId);
 
             if (!params || Object.keys(params).length === 0) {
                 return url;
@@ -123,7 +123,7 @@ export function createHttpBridge(
             payload: RenderSectionsPayload,
             requestOptions?: RenderSectionsOptions,
         ): Promise<PreviewEffects | null> {
-            const res = await fetchFn(renderSectionsUrl(payload.documentId), {
+            const res = await fetchFn(renderSectionsUrl(payload.pageId), {
                 method: 'POST',
                 headers: jsonHeaders(),
                 signal: requestOptions?.signal,
@@ -148,10 +148,10 @@ export function createHttpBridge(
         },
 
         async getManifest(
-            documentId: string,
+            pageId: string,
             requestOptions?: { signal?: AbortSignal },
         ): Promise<BlockManifest | null> {
-            const res = await fetchFn(manifestUrl(documentId), {
+            const res = await fetchFn(manifestUrl(pageId), {
                 headers: {
                     Accept: 'application/json',
                     ...options.getHeaders?.(),
@@ -169,11 +169,11 @@ export function createHttpBridge(
         },
 
         async applyOps(
-            documentId: string,
+            pageId: string,
             baseVersion: number,
             ops: StudioPatchOp[],
         ): Promise<ApplyOpsResponse> {
-            const res = await fetchFn(applyOpsUrl(documentId), {
+            const res = await fetchFn(applyOpsUrl(pageId), {
                 method: 'POST',
                 headers: jsonHeaders(),
                 body: JSON.stringify({ base_version: baseVersion, ops }),
@@ -191,7 +191,7 @@ export function createHttpBridge(
                     typeof data.version_number === 'number'
                         ? data.version_number
                         : undefined,
-                content: data.content as StudioDocument | undefined,
+                content: data.content as StudioPage | undefined,
                 inverse_ops: Array.isArray(data.inverse_ops)
                     ? (data.inverse_ops as StudioPatchOp[])
                     : undefined,
@@ -205,10 +205,10 @@ export function createHttpBridge(
             };
         },
 
-        async fetchDocumentState(
-            documentId: string,
-        ): Promise<RemoteDocumentState | null> {
-            const res = await fetchFn(stateUrl(documentId), {
+        async fetchPageState(
+            pageId: string,
+        ): Promise<RemotePageState | null> {
+            const res = await fetchFn(stateUrl(pageId), {
                 headers: {
                     Accept: 'application/json',
                     ...options.getHeaders?.(),
@@ -219,15 +219,15 @@ export function createHttpBridge(
                 return null;
             }
 
-            const json = (await res.json()) as { data?: RemoteDocumentState };
+            const json = (await res.json()) as { data?: RemotePageState };
 
-            return json.data ?? (json as unknown as RemoteDocumentState);
+            return json.data ?? (json as unknown as RemotePageState);
         },
 
-        async publishDocument(
-            documentId: string,
+        async publishPage(
+            pageId: string,
         ): Promise<{ ok: boolean; status?: string }> {
-            const res = await fetchFn(publishUrl(documentId), {
+            const res = await fetchFn(publishUrl(pageId), {
                 method: 'POST',
                 headers: {
                     Accept: 'application/json',
@@ -442,12 +442,11 @@ export function createHttpBridge(
         };
     }
 
-    if (createDocumentUrl) {
-        bridge.createDocument = async (payload: {
-            kind?: string;
+    if (createPageUrl) {
+        bridge.createPage = async (payload: {
             name?: string;
-        }): Promise<DocumentListItem | null> => {
-            const res = await fetchFn(createDocumentUrl, {
+        }): Promise<PageListItem | null> => {
+            const res = await fetchFn(createPageUrl, {
                 method: 'POST',
                 headers: jsonHeaders(),
                 body: JSON.stringify(payload),
@@ -457,9 +456,9 @@ export function createHttpBridge(
                 return null;
             }
 
-            const json = (await res.json()) as { data?: DocumentListItem };
+            const json = (await res.json()) as { data?: PageListItem };
 
-            return json.data ?? (json as unknown as DocumentListItem);
+            return json.data ?? (json as unknown as PageListItem);
         };
     }
 

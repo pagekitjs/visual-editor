@@ -1,6 +1,6 @@
 import type { Page } from '@pagekitjs/types';
 import { ref } from 'vue';
-import { extractChromeSectionFromPage } from '../adapter/toPage';
+import { extractChromeSectionFromPage } from '../adapter/toEditorPage';
 import type { StudioSection } from '../types';
 import { DEFAULT_CHROME_REGION_IDS } from './constants';
 

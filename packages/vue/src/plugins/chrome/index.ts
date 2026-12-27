@@ -1,9 +1,9 @@
 import type { ComposeEditorPlugin } from '@pagekitjs/editor';
 import { ref, type Ref } from 'vue';
 import type {
-    StudioBridge,
     HeaderAction,
-    DocumentListItem,
+    PageListItem,
+    StudioBridge,
 } from '../../types';
 import BackIconButton from './BackIconButton.vue';
 import {
@@ -17,17 +17,16 @@ import ViewPageIconButton from './ViewPageIconButton.vue';
 
 export interface ChromePluginOptions {
     bridge: StudioBridge;
-    documentId: string;
-    documentName?: string;
-    documentKind?: string;
-    documents?: DocumentListItem[];
-    documentsTitle?: string;
+    pageId: string;
+    pageName?: string;
+    pages?: PageListItem[];
+    pagesTitle?: string;
     headerActions?: HeaderAction[];
     viewPageUrl?: string | null;
     onBack?: () => void;
     onViewPage?: (url: string) => void;
-    onNavigateDocument?: (url: string, doc?: DocumentListItem) => void;
-    onCreateDocument?: () => Promise<DocumentListItem | null>;
+    onNavigatePage?: (url: string, page?: PageListItem) => void;
+    onCreatePage?: () => Promise<PageListItem | null>;
     unsavedPrompt?: Ref<UnsavedChangesPrompt | null>;
 }
 
@@ -68,7 +67,7 @@ export function createChromePlugin(
             });
         }
 
-        if (options.documents && options.documents.length > 0) {
+        if (options.pages && options.pages.length > 0) {
             editor.ui.registerHeaderAction({
                 id: 'studio-pages-dropdown',
                 slot: 'center',

@@ -11,11 +11,11 @@ export {
     stripSectionTypePrefix,
 } from './ids';
 export {
-    documentToPage,
     extractChromeSectionFromPage,
+    studioPageToEditorPage,
     type ChromeSectionsInput,
-} from './toPage';
-export { pageToDocument } from './toDocument';
+} from './toEditorPage';
+export { editorPageToStudioPage } from './toStudioPage';
 export {
     manifestToBlockSchemas,
     manifestToSectionIndex,

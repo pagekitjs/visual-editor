@@ -5,7 +5,7 @@ import type { StudioBridge } from '../../types';
 
 export interface PreviewHandshakeOptions {
     bridge: StudioBridge;
-    documentId: string;
+    pageId: string;
     sessionKey: string;
     hashPrefix: string;
 }
@@ -40,7 +40,7 @@ export function wirePreviewHandshake(
     });
 
     const basePreviewUrl = options.bridge.getPreviewFrameUrl(
-        options.documentId,
+        options.pageId,
     );
     const hash = buildHandshakeHash(
         options.hashPrefix,

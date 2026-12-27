@@ -1,5 +1,3 @@
-export type DocumentChannel = 'web' | 'email' | 'form' | (string & {});
-
 export interface StudioBlock {
     type: string;
     disabled?: boolean;
@@ -14,25 +12,21 @@ export interface StudioSection {
     block_order?: string[];
 }
 
-export interface StudioDocument {
+export interface StudioPage {
     schema_version: string;
-    kind: string;
-    channel: DocumentChannel;
     layout: string;
     sections: Record<string, StudioSection>;
     order: string[];
 }
 
-export interface DocumentMeta {
+export interface PageMeta {
     id: string;
     name: string;
-    kind: string;
-    channel: DocumentChannel;
     status: string;
     has_unpublished_changes?: boolean;
     scheduled_publish_at?: string | null;
     version_number: number;
-    content: StudioDocument;
+    content: StudioPage;
     public_url?: string | null;
 }
 
@@ -95,7 +89,6 @@ export interface SectionSchema {
     icon?: string;
     category?: string;
     preview_image?: string;
-    channels?: DocumentChannel[];
     limit?: number;
     max_blocks?: number;
     settings?: SettingSchema[];
@@ -183,26 +176,26 @@ export type StudioPatchOp =
       }
     | {
           op: 'replace_all';
-          document: StudioDocument;
+          page: StudioPage;
       };
 
 export interface ApplyOpsResponse {
     ok: boolean;
     status: number;
     version_number?: number;
-    content?: StudioDocument;
+    content?: StudioPage;
     inverse_ops?: StudioPatchOp[];
     current_version?: number | null;
     issues?: ValidationIssue[];
 }
 
-export interface RemoteDocumentState {
+export interface RemotePageState {
     id: string;
     name: string;
     status: string;
     has_unpublished_changes?: boolean;
     version_number: number;
-    content: StudioDocument;
+    content: StudioPage;
     public_url?: string | null;
 }
 
@@ -232,7 +225,6 @@ export interface ManifestBlockDefinition {
     repeated?: boolean;
     limit?: number | null;
     max_blocks?: number | null;
-    channels?: DocumentChannel[];
     presets?: SectionPreset[];
     icon?: string | null;
     category?: string | null;
@@ -287,14 +279,14 @@ export interface StudioUiOptions {
     propertiesPanelAlign?: 'left' | 'right';
     /** Block inserter UI mode ('popover' | 'panel'). */
     blocksDisplayMode?: 'popover' | 'panel';
-    /** Sidebar title for the document navigator (default: 'Pages'). */
-    documentsTitle?: string;
+    /** Sidebar title for the page navigator (default: 'Pages'). */
+    pagesTitle?: string;
 }
 
 export interface RenderSectionsPayload {
-    documentId: string;
+    pageId: string;
     sectionIds: string[];
-    content: Partial<StudioDocument> & {
+    content: Partial<StudioPage> & {
         sections: Record<string, StudioSection>;
     };
     baseVersion?: number;
@@ -333,11 +325,10 @@ export interface PickerItem {
  */
 export type PickerRegistry = Record<string, PickerItem[]>;
 
-export interface DocumentListItem {
+export interface PageListItem {
     id: string;
-    document_id?: string;
+    page_id?: string;
     name: string;
-    kind?: string;
     status?: string;
     has_unpublished_changes?: boolean;
     edit_url: string;
@@ -370,7 +361,7 @@ export interface FontOption {
  */
 export interface StudioBridge {
     getPreviewFrameUrl(
-        documentId: string,
+        pageId: string,
         params?: Record<string, string>,
     ): string;
     renderSections(
@@ -378,19 +369,19 @@ export interface StudioBridge {
         options?: RenderSectionsOptions,
     ): Promise<PreviewEffects | null>;
     getManifest?(
-        documentId: string,
+        pageId: string,
         options?: { signal?: AbortSignal },
     ): Promise<BlockManifest | null>;
     applyOps(
-        documentId: string,
+        pageId: string,
         baseVersion: number,
         ops: StudioPatchOp[],
     ): Promise<ApplyOpsResponse>;
-    fetchDocumentState?(
-        documentId: string,
-    ): Promise<RemoteDocumentState | null>;
-    publishDocument?(
-        documentId: string,
+    fetchPageState?(
+        pageId: string,
+    ): Promise<RemotePageState | null>;
+    publishPage?(
+        pageId: string,
     ): Promise<{ ok: boolean; status?: string }>;
     updateThemeSettings?(settings: Record<string, unknown>): Promise<boolean>;
     uploadMedia?(
@@ -411,10 +402,9 @@ export interface StudioBridge {
         query?: string;
     }): Promise<UploadedMedia[]>;
     deleteMedia?(mediaId: string): Promise<boolean>;
-    createDocument?(payload: {
-        kind?: string;
+    createPage?(payload: {
         name?: string;
-    }): Promise<DocumentListItem | null>;
+    }): Promise<PageListItem | null>;
 }
 
 export type SaveState = 'saved' | 'saving' | 'dirty' | 'conflict' | 'error';

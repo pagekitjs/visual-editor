@@ -2,45 +2,44 @@
 import type { DropdownGroup, DropdownItem } from '@pagekitjs/editor';
 import { Dropdown } from '@pagekitjs/editor/ui';
 import { computed, ref } from 'vue';
-import type { DocumentListItem } from '../../types';
+import type { PageListItem } from '../../types';
 import { useChromeContext } from './context';
 
 const CREATE_NEW_VALUE = '__studio_create_new__';
 
 const chrome = useChromeContext();
-const items = ref<DocumentListItem[]>([...(chrome.documents ?? [])]);
+const items = ref<PageListItem[]>([...(chrome.pages ?? [])]);
 const creating = ref(false);
 
 const currentValue = computed(() => {
     const match = items.value.find(
-        (doc) =>
-            doc.document_id === chrome.documentId ||
-            doc.id === chrome.documentId,
+        (page) =>
+            page.page_id === chrome.pageId ||
+            page.id === chrome.pageId,
     );
 
-    return match?.id ?? chrome.documentId;
+    return match?.id ?? chrome.pageId;
 });
 
 async function createNew(): Promise<void> {
     if (
         creating.value ||
-        (!chrome.onCreateDocument && !chrome.bridge.createDocument)
+        (!chrome.onCreatePage && !chrome.bridge.createPage)
     ) {
         return;
     }
 
     creating.value = true;
     try {
-        const created = chrome.onCreateDocument
-            ? await chrome.onCreateDocument()
-            : await chrome.bridge.createDocument?.({
-                  kind: chrome.documentKind,
+        const created = chrome.onCreatePage
+            ? await chrome.onCreatePage()
+            : await chrome.bridge.createPage?.({
                   name: 'Untitled',
               });
 
         if (created) {
             items.value = [created, ...items.value];
-            chrome.onNavigateDocument?.(
+            chrome.onNavigatePage?.(
                 created.customize_url ?? created.edit_url,
                 created,
             );
@@ -51,23 +50,23 @@ async function createNew(): Promise<void> {
 }
 
 const groups = computed<DropdownGroup[]>(() => {
-    const documentItems: DropdownItem[] = items.value.map((doc) => ({
-        id: doc.id,
-        value: doc.id,
-        label: doc.name,
+    const pageItems: DropdownItem[] = items.value.map((page) => ({
+        id: page.id,
+        value: page.id,
+        label: page.name,
         badge:
-            doc.status === 'published' && !doc.has_unpublished_changes
+            page.status === 'published' && !page.has_unpublished_changes
                 ? 'Live'
                 : 'Draft',
         onClick: () => {
             const isCurrent =
-                doc.document_id === chrome.documentId ||
-                doc.id === chrome.documentId;
+                page.page_id === chrome.pageId ||
+                page.id === chrome.pageId;
 
             if (!isCurrent) {
-                chrome.onNavigateDocument?.(
-                    doc.customize_url ?? doc.edit_url,
-                    doc,
+                chrome.onNavigatePage?.(
+                    page.customize_url ?? page.edit_url,
+                    page,
                 );
             }
         },
@@ -75,13 +74,13 @@ const groups = computed<DropdownGroup[]>(() => {
 
     const list: DropdownGroup[] = [
         {
-            id: 'documents',
-            label: chrome.documentsTitle ?? 'Pages',
-            items: documentItems,
+            id: 'pages',
+            label: chrome.pagesTitle ?? 'Pages',
+            items: pageItems,
         },
     ];
 
-    if (chrome.bridge.createDocument) {
+    if (chrome.bridge.createPage) {
         list.push({
             id: 'actions',
             items: [
@@ -102,11 +101,11 @@ const groups = computed<DropdownGroup[]>(() => {
 });
 
 const placeholder = computed(
-    () => chrome.documentName ?? chrome.documentsTitle ?? 'Pages',
+    () => chrome.pageName ?? chrome.pagesTitle ?? 'Pages',
 );
 
 const searchPlaceholder = computed(
-    () => `Search ${(chrome.documentsTitle ?? 'pages').toLowerCase()}…`,
+    () => `Search ${(chrome.pagesTitle ?? 'pages').toLowerCase()}…`,
 );
 </script>
 

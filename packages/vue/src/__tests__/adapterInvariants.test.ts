@@ -3,20 +3,19 @@ import { describe, expect, it } from 'bun:test';
 import {
     FOOTER_REGION_ID,
     HEADER_REGION_ID,
-    documentToPage,
+    editorPageToStudioPage,
     extractChromeSectionFromPage,
     pageDiffToOps,
-    pageToDocument,
+    studioPageToEditorPage,
     themeToBlockSchemas,
 } from '../adapter';
 import { applyOpsOptimistically } from '../core/patchOps';
-import type { StudioDocument, SectionSchema } from '../types';
+import type { SectionSchema, StudioPage } from '../types';
 
 const sampleSchemas: Record<string, SectionSchema> = {
     hero: {
         type: 'hero',
         name: 'Hero',
-        channels: ['web'],
         settings: [
             { id: 'headline', type: 'text', label: 'Headline', default: 'Hi' },
             {
@@ -54,7 +53,6 @@ const sampleSchemas: Record<string, SectionSchema> = {
     faq: {
         type: 'faq',
         name: 'FAQ',
-        channels: ['web'],
         settings: [
             { id: 'title', type: 'text', label: 'Title', default: 'FAQ' },
         ],
@@ -77,16 +75,13 @@ const sampleSchemas: Record<string, SectionSchema> = {
     header: {
         type: 'header',
         name: 'Header',
-        channels: ['web'],
         settings: [],
     },
 };
 
-function makeSampleDoc(): StudioDocument {
+function makeSamplePage(): StudioPage {
     return {
         schema_version: '2.0',
-        kind: 'page',
-        channel: 'web',
         layout: 'page',
         sections: {
             sec_hero: {
@@ -120,34 +115,34 @@ function makeSampleDoc(): StudioDocument {
     };
 }
 
-describe('Craftile Adapter Hard Invariants (Section 4.5)', () => {
-    it('satisfies exact round-trip: pageToDocument(documentToPage(d)) == d', () => {
-        const doc = makeSampleDoc();
-        const page = documentToPage(doc, sampleSchemas);
-        const back = pageToDocument(page, doc);
+describe('Pagekit Studio Adapter Hard Invariants', () => {
+    it('satisfies exact round-trip: editorPageToStudioPage(studioPageToEditorPage(p)) == p', () => {
+        const studioPage = makeSamplePage();
+        const editorPage = studioPageToEditorPage(studioPage, sampleSchemas);
+        const back = editorPageToStudioPage(editorPage, studioPage);
 
-        expect(back).toEqual(doc);
+        expect(back).toEqual(studioPage);
     });
 
     it('preserves unknown section types as locked static placeholders instead of dropping them', () => {
-        const doc = makeSampleDoc();
-        doc.sections.sec_legacy = {
+        const studioPage = makeSamplePage();
+        studioPage.sections.sec_legacy = {
             type: 'removed_custom_section',
             settings: { foo: 'bar' },
         };
-        doc.order.push('sec_legacy');
+        studioPage.order.push('sec_legacy');
 
-        const page = documentToPage(doc, sampleSchemas);
+        const editorPage = studioPageToEditorPage(studioPage, sampleSchemas);
 
-        expect(page.blocks.sec_legacy?.static).toBe(true);
-        expect(page.blocks.sec_legacy?.ghost).toBe(false);
-        expect(pageToDocument(page, doc).order).toContain('sec_legacy');
+        expect(editorPage.blocks.sec_legacy?.static).toBe(true);
+        expect(editorPage.blocks.sec_legacy?.ghost).toBe(false);
+        expect(editorPageToStudioPage(editorPage, studioPage).order).toContain(
+            'sec_legacy',
+        );
     });
 
     it('maps theme schemas to BlockSchemas, hiding chrome sections and using global block types', () => {
-        const blockSchemas = themeToBlockSchemas(sampleSchemas, {
-            channel: 'web',
-        });
+        const blockSchemas = themeToBlockSchemas(sampleSchemas);
         const types = blockSchemas.map((s) => s.type);
 
         expect(types).toContain('section:hero');
@@ -160,24 +155,22 @@ describe('Craftile Adapter Hard Invariants (Section 4.5)', () => {
         expect(childSchema?.accepts).toEqual([]);
     });
 
-    it('satisfies applyOps(d, pageDiffToOps(prev, next)) == pageToDocument(next) across all Craftile Engine commands', () => {
-        const baseDoc = makeSampleDoc();
-        const blockSchemas = themeToBlockSchemas(sampleSchemas, {
-            channel: 'web',
-        });
+    it('satisfies applyOps(p, pageDiffToOps(prev, next)) == editorPageToStudioPage(next) across all Engine commands', () => {
+        const basePage = makeSamplePage();
+        const blockSchemas = themeToBlockSchemas(sampleSchemas);
         const engine = new Engine({
-            page: documentToPage(baseDoc, sampleSchemas),
+            page: studioPageToEditorPage(basePage, sampleSchemas),
             blockSchemas,
         });
 
         const assertCommandSync = (label: string, fn: () => void) => {
             const prevPage = engine.getPage();
-            const prevDoc = pageToDocument(prevPage, baseDoc);
+            const prevStudioPage = editorPageToStudioPage(prevPage, basePage);
             fn();
             const nextPage = engine.getPage();
-            const ops = pageDiffToOps(null, prevPage, nextPage, baseDoc);
-            const applied = applyOpsOptimistically(prevDoc, ops);
-            const expected = pageToDocument(nextPage, baseDoc);
+            const ops = pageDiffToOps(null, prevPage, nextPage, basePage);
+            const applied = applyOpsOptimistically(prevStudioPage, ops);
+            const expected = editorPageToStudioPage(nextPage, basePage);
 
             expect(applied, `Mismatch after command: ${label}`).toEqual(
                 expected,
@@ -248,9 +241,9 @@ describe('Craftile Adapter Hard Invariants (Section 4.5)', () => {
         });
 
         // 11. setPage (clears history, non-undoable)
-        const remoteDoc = makeSampleDoc();
-        remoteDoc.sections.sec_hero.settings.headline = 'Agent Edited';
-        engine.setPage(documentToPage(remoteDoc, sampleSchemas));
+        const remotePage = makeSamplePage();
+        remotePage.sections.sec_hero.settings.headline = 'Agent Edited';
+        engine.setPage(studioPageToEditorPage(remotePage, sampleSchemas));
         expect(engine.canUndo()).toBe(false);
         expect(engine.getBlockById('sec_hero')?.properties.headline).toBe(
             'Agent Edited',
@@ -258,12 +251,10 @@ describe('Craftile Adapter Hard Invariants (Section 4.5)', () => {
     });
 
     it('maintains order stability across 100 consecutive reorders with zero dots in generated IDs', () => {
-        const baseDoc = makeSampleDoc();
-        const blockSchemas = themeToBlockSchemas(sampleSchemas, {
-            channel: 'web',
-        });
+        const basePage = makeSamplePage();
+        const blockSchemas = themeToBlockSchemas(sampleSchemas);
         const engine = new Engine({
-            page: documentToPage(baseDoc, sampleSchemas),
+            page: studioPageToEditorPage(basePage, sampleSchemas),
             blockSchemas,
         });
 
@@ -273,7 +264,10 @@ describe('Craftile Adapter Hard Invariants (Section 4.5)', () => {
         expect(s3).not.toContain('.');
         expect(s4).not.toContain('.');
 
-        let currentDoc = pageToDocument(engine.getPage(), baseDoc);
+        let currentStudioPage = editorPageToStudioPage(
+            engine.getPage(),
+            basePage,
+        );
 
         for (let i = 0; i < 100; i++) {
             const prevPage = engine.getPage();
@@ -287,10 +281,10 @@ describe('Craftile Adapter Hard Invariants (Section 4.5)', () => {
             });
 
             const nextPage = engine.getPage();
-            const ops = pageDiffToOps(null, prevPage, nextPage, baseDoc);
-            currentDoc = applyOpsOptimistically(currentDoc, ops);
+            const ops = pageDiffToOps(null, prevPage, nextPage, basePage);
+            currentStudioPage = applyOpsOptimistically(currentStudioPage, ops);
 
-            expect(currentDoc.order).toEqual(nextPage.regions[0]!.blocks);
+            expect(currentStudioPage.order).toEqual(nextPage.regions[0]!.blocks);
         }
     });
 
@@ -299,7 +293,6 @@ describe('Craftile Adapter Hard Invariants (Section 4.5)', () => {
             callout: {
                 type: 'callout',
                 name: 'Callout',
-                channels: ['web'],
                 settings: [
                     {
                         id: 'headline',
@@ -312,15 +305,14 @@ describe('Craftile Adapter Hard Invariants (Section 4.5)', () => {
             },
         };
 
-        expect(() =>
-            themeToBlockSchemas(missingDefaultSchema, { channel: 'web' }),
-        ).toThrow('Required setting "headline"');
+        expect(() => themeToBlockSchemas(missingDefaultSchema)).toThrow(
+            'Required setting "headline"',
+        );
 
         const unknownTypeSchema: Record<string, SectionSchema> = {
             callout: {
                 type: 'callout',
                 name: 'Callout',
-                channels: ['web'],
                 settings: [
                     {
                         id: 'mystery',
@@ -332,9 +324,9 @@ describe('Craftile Adapter Hard Invariants (Section 4.5)', () => {
             },
         };
 
-        expect(() =>
-            themeToBlockSchemas(unknownTypeSchema, { channel: 'web' }),
-        ).toThrow('Unregistered setting type "not_a_real_type"');
+        expect(() => themeToBlockSchemas(unknownTypeSchema)).toThrow(
+            'Unregistered setting type "not_a_real_type"',
+        );
     });
 
     it('supports header and footer chrome regions with child blocks and extracts chrome payloads cleanly', () => {
@@ -343,7 +335,6 @@ describe('Craftile Adapter Hard Invariants (Section 4.5)', () => {
             header: {
                 type: 'header',
                 name: 'Header',
-                channels: ['web'],
                 settings: [
                     {
                         id: 'sticky',
@@ -376,7 +367,6 @@ describe('Craftile Adapter Hard Invariants (Section 4.5)', () => {
             footer: {
                 type: 'footer',
                 name: 'Footer',
-                channels: ['web'],
                 settings: [
                     {
                         id: 'copyright',
@@ -409,7 +399,6 @@ describe('Craftile Adapter Hard Invariants (Section 4.5)', () => {
         };
 
         const blockSchemas = themeToBlockSchemas(schemasWithChrome, {
-            channel: 'web',
             includeChrome: true,
         });
         const headerSchema = blockSchemas.find(
@@ -418,8 +407,8 @@ describe('Craftile Adapter Hard Invariants (Section 4.5)', () => {
         expect(headerSchema?.private).toBe(true);
         expect(headerSchema?.accepts).toContain('nav_link');
 
-        const doc = makeSampleDoc();
-        const page = documentToPage(doc, schemasWithChrome, {
+        const studioPage = makeSamplePage();
+        const page = studioPageToEditorPage(studioPage, schemasWithChrome, {
             header: {
                 type: 'header',
                 settings: { sticky: true },
@@ -452,8 +441,8 @@ describe('Craftile Adapter Hard Invariants (Section 4.5)', () => {
         expect(page.blocks.header?.static).toBe(true);
         expect(page.blocks['header.h1']?.properties.label).toBe('Pricing');
 
-        // pageToDocument only serializes the main region
-        expect(pageToDocument(page, doc)).toEqual(doc);
+        // editorPageToStudioPage only serializes the main region
+        expect(editorPageToStudioPage(page, studioPage)).toEqual(studioPage);
 
         // extractChromeSectionFromPage round-trips header & footer
         const extractedHeader = extractChromeSectionFromPage(page, 'header');

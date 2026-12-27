@@ -10,7 +10,6 @@ import {
 } from '../core/constants';
 import type {
     BlockManifest,
-    DocumentChannel,
     ManifestBlockDefinition,
     SectionSchema,
     SettingSchema,
@@ -250,7 +249,7 @@ export function manifestToBlockSchemas(
 
 /**
  * Derive a section-keyed `Record<string, SectionSchema>` index from a `BlockManifest`
- * for fast lookup during `documentToPage` hydration.
+ * for fast lookup during `studioPageToEditorPage` hydration.
  */
 export function manifestToSectionIndex(
     manifest: BlockManifest,
@@ -287,7 +286,6 @@ export function manifestToSectionIndex(
             icon: def.icon ?? undefined,
             category: def.category ?? undefined,
             preview_image: def.preview_image ?? undefined,
-            channels: def.channels,
             limit: def.limit ?? undefined,
             max_blocks: def.max_blocks ?? undefined,
             settings: def.settings ?? [],
@@ -305,22 +303,12 @@ export function manifestToSectionIndex(
  */
 export function themeToBlockSchemas(
     sections: Record<string, SectionSchema>,
-    ctx: { channel: DocumentChannel; includeChrome?: boolean } = {
-        channel: 'web',
-    },
+    ctx: { includeChrome?: boolean } = {},
 ): BlockSchema[] {
     const blocks: ManifestBlockDefinition[] = [];
     const emittedBlocks = new Set<string>();
 
     for (const [sectionType, schema] of Object.entries(sections)) {
-        if (
-            Array.isArray(schema.channels) &&
-            schema.channels.length > 0 &&
-            !schema.channels.includes(ctx.channel)
-        ) {
-            continue;
-        }
-
         const isChrome = CHROME_SECTION_TYPES.has(sectionType);
         const extendedSchema = schema as SectionSchema & {
             enabled_on?: { regions?: string[]; templates?: string[] };
@@ -337,7 +325,6 @@ export function themeToBlockSchemas(
             static: isChrome,
             limit: schema.limit ?? null,
             max_blocks: schema.max_blocks ?? null,
-            channels: schema.channels,
             presets: schema.presets ?? [],
             icon: schema.icon ?? null,
             category: isChrome

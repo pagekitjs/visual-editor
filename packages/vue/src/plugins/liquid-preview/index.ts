@@ -1,6 +1,6 @@
 import type { ComposeEditorPlugin } from '@pagekitjs/editor';
 import { DEFAULT_CHROME_REGION_IDS } from '../../core/constants';
-import type { StudioBridge, StudioDocument } from '../../types';
+import type { StudioBridge, StudioPage } from '../../types';
 import { pushPreviewStyleEffect } from './effects';
 import { wirePreviewHandshake } from './handshake';
 import { wireLivePropertyUpdates } from './liveProperty';
@@ -11,8 +11,8 @@ import {
 
 export interface LiquidPreviewPluginOptions {
     bridge: StudioBridge;
-    documentId: string;
-    getBaseDocument: () => StudioDocument;
+    pageId: string;
+    getBasePage: () => StudioPage;
     getBaseVersion?: () => number;
     getThemeSettings?: () => Record<string, unknown>;
     sessionKey: string;
@@ -46,8 +46,8 @@ export function createLiquidPreviewPlugin(
     return ({ editor }) => {
         const sectionRender = wireSectionRenderUpdates(editor, {
             bridge: options.bridge,
-            documentId: options.documentId,
-            getBaseDocument: options.getBaseDocument,
+            pageId: options.pageId,
+            getBasePage: options.getBasePage,
             getBaseVersion: options.getBaseVersion,
             getThemeSettings: options.getThemeSettings,
             chromeRegionIds,
@@ -60,7 +60,7 @@ export function createLiquidPreviewPlugin(
         const disposers = [
             wirePreviewHandshake(editor, {
                 bridge: options.bridge,
-                documentId: options.documentId,
+                pageId: options.pageId,
                 sessionKey: options.sessionKey,
                 hashPrefix,
             }),

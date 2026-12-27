@@ -7,10 +7,10 @@ import {
 } from '../core/constants';
 import type {
     ChromeSectionsMap,
-    StudioBlock,
-    StudioDocument,
-    StudioSection,
     SectionSchema,
+    StudioBlock,
+    StudioPage,
+    StudioSection,
 } from '../types';
 import {
     extractLocalBlockType,
@@ -82,10 +82,10 @@ function populateSectionIntoBlocksMap(
 }
 
 /**
- * Convert a Studio Document v2 JSON into a Pagekit `Page` (flat blocks map + regions).
+ * Convert a Studio Page v2 JSON into a Pagekit `Page` (flat blocks map + regions).
  */
-export function documentToPage(
-    doc: StudioDocument,
+export function studioPageToEditorPage(
+    studioPage: StudioPage,
     schemas: Record<string, SectionSchema> = {},
     chrome?: ChromeSectionsInput,
 ): Page {
@@ -112,8 +112,8 @@ export function documentToPage(
 
     const mainOrder: string[] = [];
 
-    for (const sectionId of doc.order ?? []) {
-        const section = doc.sections[sectionId];
+    for (const sectionId of studioPage.order ?? []) {
+        const section = studioPage.sections[sectionId];
 
         if (!section) {
             continue;

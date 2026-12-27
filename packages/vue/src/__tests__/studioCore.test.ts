@@ -142,17 +142,15 @@ describe('@pagekitjs/studio core utilities', () => {
             fetchImpl: mockFetch,
         });
 
-        expect(bridge.getPreviewFrameUrl('doc-1')).toBe(
-            '/acme/studio/doc-1/preview-frame',
+        expect(bridge.getPreviewFrameUrl('page-1')).toBe(
+            '/acme/studio/page-1/preview-frame',
         );
 
         const effects = await bridge.renderSections({
-            documentId: 'doc-1',
+            pageId: 'page-1',
             sectionIds: ['sec_1'],
             content: {
                 schema_version: '2.0',
-                kind: 'page',
-                channel: 'web',
                 layout: 'page',
                 sections: {},
                 order: [],
@@ -160,7 +158,7 @@ describe('@pagekitjs/studio core utilities', () => {
         });
 
         expect(effects?.html.sec_1).toBe('<section/>');
-        expect(calls[0]?.url).toBe('/acme/studio/doc-1/render-sections');
+        expect(calls[0]?.url).toBe('/acme/studio/page-1/render-sections');
         const headers = calls[0]?.init?.headers as
             | Record<string, string>
             | undefined;

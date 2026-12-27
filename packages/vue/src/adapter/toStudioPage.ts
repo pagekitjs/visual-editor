@@ -2,7 +2,7 @@ import type { Page } from '@pagekitjs/types';
 import { MAIN_REGION_ID } from '../core/constants';
 import type {
     StudioBlock,
-    StudioDocument,
+    StudioPage,
     StudioSection,
 } from '../types';
 import {
@@ -17,13 +17,13 @@ function cloneJson<T>(value: T): T {
 }
 
 /**
- * Convert a Pagekit `Page` back into a Studio Document v2 payload,
- * preserving envelope metadata (`schema_version`, `kind`, `channel`, `layout`).
+ * Convert a Pagekit `Page` back into a Studio Page v2 payload,
+ * preserving envelope metadata (`schema_version`, `layout`).
  */
-export function pageToDocument(
+export function editorPageToStudioPage(
     page: Page,
-    base: StudioDocument,
-): StudioDocument {
+    base: StudioPage,
+): StudioPage {
     const mainRegion =
         page.regions.find((r) => (r.id || r.name) === MAIN_REGION_ID) ??
         page.regions[0];
@@ -77,21 +77,21 @@ export function pageToDocument(
                 const localType = extractLocalBlockType(childBlock.type);
                 const baseChild = baseSection?.blocks?.[localId];
 
-                const docBlock: StudioBlock = {
+                const studioBlock: StudioBlock = {
                     type: localType,
                     settings: cloneJson(childBlock.properties ?? {}),
                 };
 
                 if (childBlock.disabled) {
-                    docBlock.disabled = true;
+                    studioBlock.disabled = true;
                 } else if (
                     baseChild &&
                     typeof baseChild.disabled === 'boolean'
                 ) {
-                    docBlock.disabled = false;
+                    studioBlock.disabled = false;
                 }
 
-                childBlocks[localId] = docBlock;
+                childBlocks[localId] = studioBlock;
                 childOrder.push(localId);
             }
 
@@ -105,8 +105,6 @@ export function pageToDocument(
 
     return {
         schema_version: base.schema_version ?? '2.0',
-        kind: base.kind,
-        channel: base.channel,
         layout: base.layout,
         sections,
         order,
