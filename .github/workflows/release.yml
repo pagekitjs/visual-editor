@@ -17,6 +17,9 @@ jobs:
   release:
     name: Version & Publish
     runs-on: ubuntu-latest
+    outputs:
+      published: ${{ steps.changesets.outputs.published }}
+      publishedPackages: ${{ steps.changesets.outputs.publishedPackages }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -60,6 +63,26 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # No NPM_TOKEN needed — npm CLI authenticates via GitHub OIDC Trusted Publishing
 
+      - name: Split & Tag pagekitjs/studio-php for Packagist
+        if: steps.changesets.outputs.published == 'true' && env.SPLIT_TOKEN != ''
+        env:
+          SPLIT_TOKEN: ${{ secrets.LARAVEL_SPLIT_TOKEN }}
+          PUBLISHED_PACKAGES: ${{ steps.changesets.outputs.publishedPackages }}
+        run: |
+          VERSION=$(node -e 'const p = JSON.parse(process.env.PUBLISHED_PACKAGES || "[]"); console.log(p[0]?.version ?? "");')
+          if [ -z "$VERSION" ]; then
+            echo "No published version detected; skipping PHP split."
+            exit 0
+          fi
+
+          TARGET_TAG="v${VERSION#v}"
+          SPLIT_SHA=$(git subtree split --prefix=packages/laravel-php HEAD)
+          MIRROR_URL="https://x-access-token:${SPLIT_TOKEN}@github.com/pagekitjs/studio-php.git"
+
+          git push "$MIRROR_URL" "${SPLIT_SHA}:refs/heads/main" --force
+          git push "$MIRROR_URL" "${SPLIT_SHA}:refs/tags/${TARGET_TAG}" --force
+          echo "Published ${TARGET_TAG} to pagekitjs/studio-php for Packagist"
+
       - name: Send Discord notification
         if: steps.changesets.outputs.published == 'true' && env.DISCORD_WEBHOOK != ''
         uses: Ilshidur/action-discord@master
@@ -74,4 +97,4 @@ jobs:
             🚀 **Commit:** ${{ github.sha }}
             👤 **Triggered by:** ${{ github.actor }}
 
-            Check out the latest changes on NPM! 🎊
+            Check out the latest changes on NPM & Packagist! 🎊
