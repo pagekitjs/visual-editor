@@ -130,6 +130,7 @@ const sharedStandaloneSidebar: DefaultTheme.SidebarItem[] = [
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
+  base: process.env.DOCS_BASE ?? '/',
   title: 'Pagekit Studio',
   description: 'Visual theme & document studio for Laravel PHP, Laravel Go, Laravel Rust, and Vue 3.',
   appearance: 'dark',
@@ -189,7 +190,7 @@ export default defineConfig({
   },
 
   vite: {
-    plugins: [llmstxt() as any],
+    plugins: [llmstxt()],
   },
 
   sitemap: {

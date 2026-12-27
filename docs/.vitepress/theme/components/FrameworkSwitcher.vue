@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { useData, useRoute, useRouter } from 'vitepress';
+import { useData, useRoute, useRouter, withBase } from 'vitepress';
 
 type FrameworkId = 'php' | 'go' | 'rust';
 
@@ -56,7 +56,7 @@ const FRAMEWORKS: FrameworkOption[] = [
 
 const route = useRoute();
 const router = useRouter();
-const { theme } = useData();
+const { site, theme } = useData();
 
 const fwOpen = ref(false);
 const verOpen = ref(false);
@@ -66,22 +66,27 @@ const versionLabel = computed<string>(() => {
   return (theme.value as Record<string, any>)?.studioVersion ?? '0.x';
 });
 
+function normalizedPath(): string {
+  const base = site.value.base.replace(/\/$/, '');
+  return base && route.path.startsWith(base) ? route.path.slice(base.length) || '/' : route.path;
+}
+
 const activeFramework = computed<FrameworkOption>(() => {
-  const p = route.path;
+  const p = normalizedPath();
   if (p.startsWith('/go/')) return FRAMEWORKS[1];
   if (p.startsWith('/rust/')) return FRAMEWORKS[2];
   return FRAMEWORKS[0];
 });
 
 function currentSlug(): string | null {
-  const match = route.path.match(/^\/(?:php|go|rust)\/([^/.]+)/);
+  const match = normalizedPath().match(/^\/(?:php|go|rust)\/([^/.]+)/);
   return match ? match[1] : null;
 }
 
 function selectFramework(fw: FrameworkOption) {
   fwOpen.value = false;
   const slug = currentSlug();
-  const target = slug && fw.slugs.includes(slug) ? `/${fw.id}/${slug}` : fw.defaultPath;
+  const target = withBase(slug && fw.slugs.includes(slug) ? `/${fw.id}/${slug}` : fw.defaultPath);
   if (route.path !== target) {
     router.go(target);
   }
@@ -238,7 +243,7 @@ onBeforeUnmount(() => {
         <div class="pk-menu-divider" />
         <a
           class="pk-menu-item"
-          href="/shared/spec-contracts"
+          :href="withBase('/shared/spec-contracts')"
           role="menuitem"
           @click="verOpen = false"
         >
@@ -246,7 +251,7 @@ onBeforeUnmount(() => {
         </a>
         <a
           class="pk-menu-item"
-          href="/shared/architecture"
+          :href="withBase('/shared/architecture')"
           role="menuitem"
           @click="verOpen = false"
         >

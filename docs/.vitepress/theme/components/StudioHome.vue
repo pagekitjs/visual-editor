@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { withBase } from 'vitepress';
+
 interface FrameworkCard {
   title: string;
   href: string;
@@ -65,12 +67,12 @@ const cards: FrameworkCard[] = [
     </p>
 
     <div class="pk-home-actions">
-      <a class="pk-btn-primary" href="/php/installation">Get Started with PHP →</a>
-      <a class="pk-btn-secondary" href="/shared/architecture">Explore Architecture</a>
+      <a class="pk-btn-primary" :href="withBase('/php/installation')">Get Started with PHP →</a>
+      <a class="pk-btn-secondary" :href="withBase('/shared/architecture')">Explore Architecture</a>
     </div>
 
     <div class="pk-framework-grid">
-      <a v-for="card in cards" :key="card.href" class="pk-framework-card" :href="card.href">
+      <a v-for="card in cards" :key="card.href" class="pk-framework-card" :href="withBase(card.href)">
         <div class="pk-card-header">
           <span class="pk-card-title">{{ card.title }}</span>
           <span class="pk-card-tag" :class="{ 'is-stable': card.stable }">
