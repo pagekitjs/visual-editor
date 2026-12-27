@@ -1,6 +1,6 @@
 <?php
 
-namespace PagekitStudio\Laravel\Themes\Compiler;
+namespace PagekitStudio\Themes\Compiler;
 
 use RuntimeException;
 

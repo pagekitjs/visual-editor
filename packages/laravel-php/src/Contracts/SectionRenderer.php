@@ -1,8 +1,8 @@
 <?php
 
-namespace PagekitStudio\Laravel\Contracts;
+namespace PagekitStudio\Contracts;
 
-use PagekitStudio\Laravel\Data\RenderedSectionPayload;
+use PagekitStudio\Data\RenderedSectionPayload;
 
 interface SectionRenderer
 {

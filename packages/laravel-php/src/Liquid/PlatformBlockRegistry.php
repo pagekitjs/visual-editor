@@ -1,9 +1,9 @@
 <?php
 
-namespace PagekitStudio\Laravel\Liquid;
+namespace PagekitStudio\Liquid;
 
-use PagekitStudio\Laravel\Contracts\PlatformBlockRenderer;
-use PagekitStudio\Laravel\Enums\RenderMode;
+use PagekitStudio\Contracts\PlatformBlockRenderer;
+use PagekitStudio\Enums\RenderMode;
 
 class PlatformBlockRegistry
 {

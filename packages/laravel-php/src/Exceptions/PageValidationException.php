@@ -1,8 +1,8 @@
 <?php
 
-namespace PagekitStudio\Laravel\Exceptions;
+namespace PagekitStudio\Exceptions;
 
-use PagekitStudio\Laravel\Data\ValidationIssue;
+use PagekitStudio\Data\ValidationIssue;
 use RuntimeException;
 
 class PageValidationException extends RuntimeException

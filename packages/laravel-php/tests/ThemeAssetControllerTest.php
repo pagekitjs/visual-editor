@@ -1,9 +1,9 @@
 <?php
 
-namespace PagekitStudio\Laravel\Tests;
+namespace PagekitStudio\Tests;
 
 use Orchestra\Testbench\TestCase;
-use PagekitStudio\Laravel\StudioServiceProvider;
+use PagekitStudio\StudioServiceProvider;
 
 final class ThemeAssetControllerTest extends TestCase
 {

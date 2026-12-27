@@ -1,14 +1,14 @@
 <?php
 
-namespace PagekitStudio\Laravel\Themes;
+namespace PagekitStudio\Themes;
 
 use FilesystemIterator;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use RuntimeException;
 use SplFileInfo;
-use PagekitStudio\Laravel\Data\ThemePackage;
-use PagekitStudio\Laravel\Storage\Contracts\ThemeStorage;
+use PagekitStudio\Data\ThemePackage;
+use PagekitStudio\Storage\Contracts\ThemeStorage;
 
 class ThemePackageLoader
 {

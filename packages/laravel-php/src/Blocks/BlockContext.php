@@ -1,6 +1,6 @@
 <?php
 
-namespace PagekitStudio\Laravel\Blocks;
+namespace PagekitStudio\Blocks;
 
 final readonly class BlockContext
 {

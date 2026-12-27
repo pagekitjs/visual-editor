@@ -1,11 +1,11 @@
-# pagekit-studio/laravel-php
+# pagekitjs/studio-php
 
 [Laravel PHP](https://laravel.com/php) integration package for Pagekit Studio.
 
 ## Install
 
 ```bash
-composer require pagekit-studio/laravel-php
+composer require pagekitjs/studio-php
 ```
 
 `StudioServiceProvider` is auto-discovered via `composer.json`. Publish config and assets with:
@@ -17,7 +17,7 @@ php artisan vendor:publish --tag=pagekit-studio-assets
 
 ## Documentation
 
-Full documentation for `pagekit-studio/laravel-php` lives in the unified documentation site under [`docs/php/`](../../docs/php/installation.md).
+Full documentation for `pagekitjs/studio-php` lives in the unified documentation site under [`docs/php/`](../../docs/php/installation.md).
 
 ## Publishing note
 

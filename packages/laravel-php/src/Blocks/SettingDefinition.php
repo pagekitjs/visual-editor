@@ -1,8 +1,8 @@
 <?php
 
-namespace PagekitStudio\Laravel\Blocks;
+namespace PagekitStudio\Blocks;
 
-use PagekitStudio\Laravel\Settings\SettingTypeRegistry;
+use PagekitStudio\Settings\SettingTypeRegistry;
 
 final readonly class SettingDefinition
 {
@@ -66,7 +66,7 @@ final readonly class SettingDefinition
     }
 
     /**
-     * Export in the canonical manifest JSON shape consumed by `@pagekit-studio/vue`.
+     * Export in the canonical manifest JSON shape consumed by `@pagekitjs/visual-studio`.
      *
      * @return array<string, mixed>
      */

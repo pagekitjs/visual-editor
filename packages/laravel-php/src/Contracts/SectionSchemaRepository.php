@@ -1,6 +1,6 @@
 <?php
 
-namespace PagekitStudio\Laravel\Contracts;
+namespace PagekitStudio\Contracts;
 
 interface SectionSchemaRepository
 {

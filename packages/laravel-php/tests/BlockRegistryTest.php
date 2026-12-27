@@ -1,16 +1,16 @@
 <?php
 
-namespace PagekitStudio\Laravel\Tests;
+namespace PagekitStudio\Tests;
 
 use Illuminate\Cache\ArrayStore;
 use Illuminate\Cache\Repository as CacheRepository;
 use Orchestra\Testbench\TestCase;
-use PagekitStudio\Laravel\Blocks\BlockContext;
-use PagekitStudio\Laravel\Blocks\BlockDefinition;
-use PagekitStudio\Laravel\Blocks\BlockRegistry;
-use PagekitStudio\Laravel\Blocks\Contracts\BlockSource;
-use PagekitStudio\Laravel\Blocks\Sources\ConfigBlockSource;
-use PagekitStudio\Laravel\Testing\TenantIsolationTest;
+use PagekitStudio\Blocks\BlockContext;
+use PagekitStudio\Blocks\BlockDefinition;
+use PagekitStudio\Blocks\BlockRegistry;
+use PagekitStudio\Blocks\Contracts\BlockSource;
+use PagekitStudio\Blocks\Sources\ConfigBlockSource;
+use PagekitStudio\Testing\TenantIsolationTest;
 use RuntimeException;
 
 class BlockRegistryTest extends TestCase

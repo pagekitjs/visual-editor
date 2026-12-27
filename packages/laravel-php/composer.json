@@ -1,5 +1,5 @@
 {
-    "name": "pagekit-studio/laravel-php",
+    "name": "pagekitjs/studio-php",
     "description": "Multi-tenant, multi-theme Laravel PHP integration for Pagekit Studio (documents, patch engine, block registry, theme storage, Liquid rendering).",
     "type": "library",
     "license": "MIT",
@@ -18,12 +18,12 @@
     },
     "autoload": {
         "psr-4": {
-            "PagekitStudio\\Laravel\\": "src/"
+            "PagekitStudio\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "PagekitStudio\\Laravel\\Tests\\": "tests/"
+            "PagekitStudio\\Tests\\": "tests/"
         }
     },
     "scripts": {
@@ -32,10 +32,10 @@
     "extra": {
         "laravel": {
             "providers": [
-                "PagekitStudio\\Laravel\\StudioServiceProvider"
+                "PagekitStudio\\StudioServiceProvider"
             ],
             "aliases": {
-                "Studio": "PagekitStudio\\Laravel\\Facades\\Studio"
+                "Studio": "PagekitStudio\\Facades\\Studio"
             }
         }
     },

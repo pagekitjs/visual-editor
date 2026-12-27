@@ -1,6 +1,6 @@
 <?php
 
-namespace PagekitStudio\Laravel\Exceptions;
+namespace PagekitStudio\Exceptions;
 
 use RuntimeException;
 

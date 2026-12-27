@@ -1,9 +1,9 @@
 <?php
 
-namespace PagekitStudio\Laravel\Settings\Types;
+namespace PagekitStudio\Settings\Types;
 
-use PagekitStudio\Laravel\Settings\AbstractSettingType;
-use PagekitStudio\Laravel\Settings\SettingContext;
+use PagekitStudio\Settings\AbstractSettingType;
+use PagekitStudio\Settings\SettingContext;
 
 final class LayoutEntrySettingType extends AbstractSettingType
 {

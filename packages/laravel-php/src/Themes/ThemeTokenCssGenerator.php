@@ -1,8 +1,8 @@
 <?php
 
-namespace PagekitStudio\Laravel\Themes;
+namespace PagekitStudio\Themes;
 
-use PagekitStudio\Laravel\Settings\SettingTypeRegistry;
+use PagekitStudio\Settings\SettingTypeRegistry;
 
 class ThemeTokenCssGenerator
 {

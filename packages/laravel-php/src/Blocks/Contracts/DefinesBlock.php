@@ -1,8 +1,8 @@
 <?php
 
-namespace PagekitStudio\Laravel\Blocks\Contracts;
+namespace PagekitStudio\Blocks\Contracts;
 
-use PagekitStudio\Laravel\Blocks\BlockDefinition;
+use PagekitStudio\Blocks\BlockDefinition;
 
 /**
  * Implemented by self-describing platform or plugin block renderers so their

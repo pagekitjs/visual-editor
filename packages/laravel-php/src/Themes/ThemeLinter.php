@@ -1,14 +1,14 @@
 <?php
 
-namespace PagekitStudio\Laravel\Themes;
+namespace PagekitStudio\Themes;
 
-use PagekitStudio\Laravel\Data\ThemeLintIssue;
-use PagekitStudio\Laravel\Data\ThemePackage;
-use PagekitStudio\Laravel\Pages\PageSchema;
-use PagekitStudio\Laravel\Settings\SettingTypeRegistry;
-use PagekitStudio\Laravel\Themes\Compiler\CompiledTheme;
-use PagekitStudio\Laravel\Themes\Compiler\ThemeCompileException;
-use PagekitStudio\Laravel\Themes\Compiler\ThemeCompiler;
+use PagekitStudio\Data\ThemeLintIssue;
+use PagekitStudio\Data\ThemePackage;
+use PagekitStudio\Pages\PageSchema;
+use PagekitStudio\Settings\SettingTypeRegistry;
+use PagekitStudio\Themes\Compiler\CompiledTheme;
+use PagekitStudio\Themes\Compiler\ThemeCompileException;
+use PagekitStudio\Themes\Compiler\ThemeCompiler;
 
 class ThemeLinter
 {

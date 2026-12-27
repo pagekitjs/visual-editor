@@ -1,6 +1,6 @@
 <?php
 
-namespace PagekitStudio\Laravel\Liquid\Tags;
+namespace PagekitStudio\Liquid\Tags;
 
 use Closure;
 use Keepsuit\Liquid\Exceptions\SyntaxException;

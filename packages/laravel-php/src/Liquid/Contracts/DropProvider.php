@@ -1,9 +1,9 @@
 <?php
 
-namespace PagekitStudio\Laravel\Liquid\Contracts;
+namespace PagekitStudio\Liquid\Contracts;
 
 use Keepsuit\Liquid\Drop;
-use PagekitStudio\Laravel\Data\RenderRequest;
+use PagekitStudio\Data\RenderRequest;
 
 /**
  * Contract for host applications to expose domain-specific Liquid drops

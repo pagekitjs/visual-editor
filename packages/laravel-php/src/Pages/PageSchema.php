@@ -1,6 +1,6 @@
 <?php
 
-namespace PagekitStudio\Laravel\Pages;
+namespace PagekitStudio\Pages;
 
 final class PageSchema
 {

@@ -1,8 +1,8 @@
 <?php
 
-namespace PagekitStudio\Laravel\Data;
+namespace PagekitStudio\Data;
 
-use PagekitStudio\Laravel\Enums\RenderMode;
+use PagekitStudio\Enums\RenderMode;
 
 readonly class RenderRequest
 {

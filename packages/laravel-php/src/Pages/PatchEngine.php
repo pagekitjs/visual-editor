@@ -1,10 +1,10 @@
 <?php
 
-namespace PagekitStudio\Laravel\Pages;
+namespace PagekitStudio\Pages;
 
 use Illuminate\Support\Str;
-use PagekitStudio\Laravel\Data\PatchOutcome;
-use PagekitStudio\Laravel\Exceptions\PagePatchException;
+use PagekitStudio\Data\PatchOutcome;
+use PagekitStudio\Exceptions\PagePatchException;
 
 class PatchEngine
 {

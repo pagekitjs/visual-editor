@@ -1,6 +1,6 @@
 <?php
 
-namespace PagekitStudio\Laravel\Data;
+namespace PagekitStudio\Data;
 
 final readonly class RenderedSectionPayload
 {

@@ -1,6 +1,6 @@
 <?php
 
-namespace PagekitStudio\Laravel\Blocks;
+namespace PagekitStudio\Blocks;
 
 enum BlockKind: string
 {

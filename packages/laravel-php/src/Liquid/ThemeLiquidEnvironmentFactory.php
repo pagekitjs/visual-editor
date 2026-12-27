@@ -1,18 +1,18 @@
 <?php
 
-namespace PagekitStudio\Laravel\Liquid;
+namespace PagekitStudio\Liquid;
 
 use Keepsuit\Liquid\Environment;
 use Keepsuit\Liquid\EnvironmentFactory;
 use Keepsuit\Liquid\FileSystems\ArrayFileSystem;
 use Keepsuit\Liquid\Render\ResourceLimits;
 use Keepsuit\Liquid\Security\TemplatePolicy;
-use PagekitStudio\Laravel\Liquid\Drops\BlockDrop;
-use PagekitStudio\Laravel\Liquid\Drops\ColorDrop;
-use PagekitStudio\Laravel\Liquid\Drops\MenuDrop;
-use PagekitStudio\Laravel\Liquid\Drops\MenuItemDrop;
-use PagekitStudio\Laravel\Liquid\Drops\SectionDrop;
-use PagekitStudio\Laravel\Liquid\Drops\ThemeDrop;
+use PagekitStudio\Liquid\Drops\BlockDrop;
+use PagekitStudio\Liquid\Drops\ColorDrop;
+use PagekitStudio\Liquid\Drops\MenuDrop;
+use PagekitStudio\Liquid\Drops\MenuItemDrop;
+use PagekitStudio\Liquid\Drops\SectionDrop;
+use PagekitStudio\Liquid\Drops\ThemeDrop;
 
 class ThemeLiquidEnvironmentFactory
 {

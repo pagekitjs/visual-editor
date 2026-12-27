@@ -1,6 +1,6 @@
 <?php
 
-namespace PagekitStudio\Laravel\Support;
+namespace PagekitStudio\Support;
 
 final class TenantCacheKey
 {

@@ -1,9 +1,9 @@
 <?php
 
-namespace PagekitStudio\Laravel\Blocks\Contracts;
+namespace PagekitStudio\Blocks\Contracts;
 
-use PagekitStudio\Laravel\Blocks\BlockContext;
-use PagekitStudio\Laravel\Blocks\BlockDefinition;
+use PagekitStudio\Blocks\BlockContext;
+use PagekitStudio\Blocks\BlockDefinition;
 
 interface BlockSource
 {

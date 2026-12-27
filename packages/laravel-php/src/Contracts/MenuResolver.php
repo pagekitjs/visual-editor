@@ -1,8 +1,8 @@
 <?php
 
-namespace PagekitStudio\Laravel\Contracts;
+namespace PagekitStudio\Contracts;
 
-use PagekitStudio\Laravel\Liquid\Drops\MenuDrop;
+use PagekitStudio\Liquid\Drops\MenuDrop;
 
 interface MenuResolver
 {

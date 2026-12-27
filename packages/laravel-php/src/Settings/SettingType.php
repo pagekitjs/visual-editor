@@ -1,8 +1,8 @@
 <?php
 
-namespace PagekitStudio\Laravel\Settings;
+namespace PagekitStudio\Settings;
 
-use PagekitStudio\Laravel\Data\ValidationIssue;
+use PagekitStudio\Data\ValidationIssue;
 
 interface SettingType
 {
@@ -48,7 +48,7 @@ interface SettingType
     public function validationRules(array $definition): array;
 
     /**
-     * Manifest UI descriptor consumed by `@pagekit-studio/vue` (`schemas.ts`).
+     * Manifest UI descriptor consumed by `@pagekitjs/visual-studio` (`schemas.ts`).
      *
      * @return array{field: string, props: list<string>, fixed?: array<string, mixed>}
      */

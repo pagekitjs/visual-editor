@@ -1,14 +1,14 @@
 <?php
 
-namespace PagekitStudio\Laravel\Liquid;
+namespace PagekitStudio\Liquid;
 
 use Keepsuit\Liquid\Extensions\Extension;
-use PagekitStudio\Laravel\Liquid\Filters\ThemeFilters;
-use PagekitStudio\Laravel\Liquid\Tags\BlocksTag;
-use PagekitStudio\Laravel\Liquid\Tags\ContentForSectionsTag;
-use PagekitStudio\Laravel\Liquid\Tags\PlatformBlockTag;
-use PagekitStudio\Laravel\Liquid\Tags\PlatformSlotTag;
-use PagekitStudio\Laravel\Liquid\Tags\SectionTag;
+use PagekitStudio\Liquid\Filters\ThemeFilters;
+use PagekitStudio\Liquid\Tags\BlocksTag;
+use PagekitStudio\Liquid\Tags\ContentForSectionsTag;
+use PagekitStudio\Liquid\Tags\PlatformBlockTag;
+use PagekitStudio\Liquid\Tags\PlatformSlotTag;
+use PagekitStudio\Liquid\Tags\SectionTag;
 
 class ThemeLiquidExtension extends Extension
 {

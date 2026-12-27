@@ -1,6 +1,6 @@
 <?php
 
-namespace PagekitStudio\Laravel\Liquid;
+namespace PagekitStudio\Liquid;
 
 use Keepsuit\Liquid\Contracts\LiquidFileSystem;
 use Keepsuit\Liquid\Exceptions\FileSystemException;

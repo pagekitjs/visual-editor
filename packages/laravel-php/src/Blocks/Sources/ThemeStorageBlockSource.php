@@ -1,13 +1,13 @@
 <?php
 
-namespace PagekitStudio\Laravel\Blocks\Sources;
+namespace PagekitStudio\Blocks\Sources;
 
-use PagekitStudio\Laravel\Blocks\BlockContext;
-use PagekitStudio\Laravel\Blocks\BlockDefinition;
-use PagekitStudio\Laravel\Blocks\BlockKind;
-use PagekitStudio\Laravel\Blocks\Contracts\BlockSource;
-use PagekitStudio\Laravel\Blocks\SettingDefinition;
-use PagekitStudio\Laravel\Storage\Contracts\ThemeStorage;
+use PagekitStudio\Blocks\BlockContext;
+use PagekitStudio\Blocks\BlockDefinition;
+use PagekitStudio\Blocks\BlockKind;
+use PagekitStudio\Blocks\Contracts\BlockSource;
+use PagekitStudio\Blocks\SettingDefinition;
+use PagekitStudio\Storage\Contracts\ThemeStorage;
 
 /**
  * Adapts any `ThemeStorage` driver (filesystem, database, or composite) into a

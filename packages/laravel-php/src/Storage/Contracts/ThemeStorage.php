@@ -1,8 +1,8 @@
 <?php
 
-namespace PagekitStudio\Laravel\Storage\Contracts;
+namespace PagekitStudio\Storage\Contracts;
 
-use PagekitStudio\Laravel\Storage\Data\ThemeDescriptor;
+use PagekitStudio\Storage\Data\ThemeDescriptor;
 
 /**
  * Tenant-aware, versioned theme & schema storage contract.

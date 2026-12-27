@@ -1,8 +1,8 @@
 <?php
 
-namespace PagekitStudio\Laravel\Pages;
+namespace PagekitStudio\Pages;
 
-use PagekitStudio\Laravel\Contracts\SectionSchemaRepository;
+use PagekitStudio\Contracts\SectionSchemaRepository;
 
 class InMemorySectionSchemaRepository implements SectionSchemaRepository
 {

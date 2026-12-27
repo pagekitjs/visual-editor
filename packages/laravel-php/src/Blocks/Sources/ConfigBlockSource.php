@@ -1,11 +1,11 @@
 <?php
 
-namespace PagekitStudio\Laravel\Blocks\Sources;
+namespace PagekitStudio\Blocks\Sources;
 
-use PagekitStudio\Laravel\Blocks\BlockContext;
-use PagekitStudio\Laravel\Blocks\BlockDefinition;
-use PagekitStudio\Laravel\Blocks\BlockDefinitionBuilder;
-use PagekitStudio\Laravel\Blocks\Contracts\BlockSource;
+use PagekitStudio\Blocks\BlockContext;
+use PagekitStudio\Blocks\BlockDefinition;
+use PagekitStudio\Blocks\BlockDefinitionBuilder;
+use PagekitStudio\Blocks\Contracts\BlockSource;
 
 /**
  * Collects blocks registered programmatically via `Studio::block(...)`

@@ -6,7 +6,7 @@ return [
     | Preview Runtime Script Path
     |--------------------------------------------------------------------------
     |
-    | Public asset path to the compiled @pagekit-studio/vue preview runtime.
+    | Public asset path to the compiled @pagekitjs/visual-studio preview runtime.
     | Publishable via: php artisan vendor:publish --tag=pagekit-studio-assets
     |
     */

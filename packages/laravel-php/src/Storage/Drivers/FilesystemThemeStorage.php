@@ -1,11 +1,11 @@
 <?php
 
-namespace PagekitStudio\Laravel\Storage\Drivers;
+namespace PagekitStudio\Storage\Drivers;
 
 use Illuminate\Contracts\Filesystem\Filesystem;
 use InvalidArgumentException;
-use PagekitStudio\Laravel\Storage\Contracts\WritableThemeStorage;
-use PagekitStudio\Laravel\Storage\Data\ThemeDescriptor;
+use PagekitStudio\Storage\Contracts\WritableThemeStorage;
+use PagekitStudio\Storage\Data\ThemeDescriptor;
 
 /**
  * Tenant-aware, versioned theme & schema storage backed by any Laravel `Filesystem` disk

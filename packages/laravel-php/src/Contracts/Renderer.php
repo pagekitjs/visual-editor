@@ -1,10 +1,10 @@
 <?php
 
-namespace PagekitStudio\Laravel\Contracts;
+namespace PagekitStudio\Contracts;
 
-use PagekitStudio\Laravel\Data\RenderedSection;
-use PagekitStudio\Laravel\Data\RenderRequest;
-use PagekitStudio\Laravel\Data\RenderResult;
+use PagekitStudio\Data\RenderedSection;
+use PagekitStudio\Data\RenderRequest;
+use PagekitStudio\Data\RenderResult;
 
 interface Renderer
 {

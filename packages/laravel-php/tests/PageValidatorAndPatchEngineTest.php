@@ -1,13 +1,13 @@
 <?php
 
-namespace PagekitStudio\Laravel\Tests;
+namespace PagekitStudio\Tests;
 
-use PagekitStudio\Laravel\Pages\InMemorySectionSchemaRepository;
-use PagekitStudio\Laravel\Pages\PageSchema;
-use PagekitStudio\Laravel\Pages\PageValidator;
-use PagekitStudio\Laravel\Pages\PatchEngine;
-use PagekitStudio\Laravel\Pages\RichTextSanitizer;
-use PagekitStudio\Laravel\Pages\UrlSettingValidator;
+use PagekitStudio\Pages\InMemorySectionSchemaRepository;
+use PagekitStudio\Pages\PageSchema;
+use PagekitStudio\Pages\PageValidator;
+use PagekitStudio\Pages\PatchEngine;
+use PagekitStudio\Pages\RichTextSanitizer;
+use PagekitStudio\Pages\UrlSettingValidator;
 use PHPUnit\Framework\TestCase;
 
 class PageValidatorAndPatchEngineTest extends TestCase

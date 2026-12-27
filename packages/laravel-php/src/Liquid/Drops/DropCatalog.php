@@ -1,6 +1,6 @@
 <?php
 
-namespace PagekitStudio\Laravel\Liquid\Drops;
+namespace PagekitStudio\Liquid\Drops;
 
 class DropCatalog
 {

@@ -1,8 +1,8 @@
 <?php
 
-namespace PagekitStudio\Laravel\Support;
+namespace PagekitStudio\Support;
 
-use PagekitStudio\Laravel\Contracts\TenantContext;
+use PagekitStudio\Contracts\TenantContext;
 
 /**
  * Default single-tenant context used when a host application has not bound

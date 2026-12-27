@@ -1,44 +1,44 @@
 <?php
 
-namespace PagekitStudio\Laravel;
+namespace PagekitStudio;
 
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
-use PagekitStudio\Laravel\Blocks\BlockRegistry;
-use PagekitStudio\Laravel\Blocks\Sources\ConfigBlockSource;
-use PagekitStudio\Laravel\Blocks\Sources\ThemeStorageBlockSource;
-use PagekitStudio\Laravel\Console\InstallStudioCommand;
-use PagekitStudio\Laravel\Contracts\Renderer;
-use PagekitStudio\Laravel\Contracts\SectionSchemaRepository;
-use PagekitStudio\Laravel\Contracts\TenantContext;
-use PagekitStudio\Laravel\Pages\InMemorySectionSchemaRepository;
-use PagekitStudio\Laravel\Pages\PageValidator;
-use PagekitStudio\Laravel\Pages\PatchEngine;
-use PagekitStudio\Laravel\Pages\RichTextSanitizer;
-use PagekitStudio\Laravel\Pages\UrlSettingValidator;
-use PagekitStudio\Laravel\Http\Controllers\StudioController;
-use PagekitStudio\Laravel\Http\Controllers\ThemeAssetController;
-use PagekitStudio\Laravel\Liquid\Contracts\DropProvider;
-use PagekitStudio\Laravel\Liquid\Drops\DropCatalog;
-use PagekitStudio\Laravel\Liquid\Drops\DropRegistry;
-use PagekitStudio\Laravel\Liquid\PlatformBlockRegistry;
-use PagekitStudio\Laravel\Liquid\ThemeLiquidEnvironmentFactory;
-use PagekitStudio\Laravel\Liquid\WebLiquidRenderer;
-use PagekitStudio\Laravel\Services\PreviewFrameResponseBuilder;
-use PagekitStudio\Laravel\Services\SectionEffectsResponseBuilder;
-use PagekitStudio\Laravel\Settings\SettingTypeRegistry;
-use PagekitStudio\Laravel\Storage\Contracts\ThemeStorage;
-use PagekitStudio\Laravel\Storage\Drivers\FilesystemThemeStorage;
-use PagekitStudio\Laravel\Support\SingleTenantContext;
-use PagekitStudio\Laravel\Themes\Compiler\FragmentExpander;
-use PagekitStudio\Laravel\Themes\Compiler\ThemeCompiler;
-use PagekitStudio\Laravel\Themes\ThemeLinter;
-use PagekitStudio\Laravel\Themes\ThemePackageLoader;
-use PagekitStudio\Laravel\Themes\ThemeTokenCssGenerator;
-use PagekitStudio\Laravel\Themes\ThemeTokenResolver;
+use PagekitStudio\Blocks\BlockRegistry;
+use PagekitStudio\Blocks\Sources\ConfigBlockSource;
+use PagekitStudio\Blocks\Sources\ThemeStorageBlockSource;
+use PagekitStudio\Console\InstallStudioCommand;
+use PagekitStudio\Contracts\Renderer;
+use PagekitStudio\Contracts\SectionSchemaRepository;
+use PagekitStudio\Contracts\TenantContext;
+use PagekitStudio\Pages\InMemorySectionSchemaRepository;
+use PagekitStudio\Pages\PageValidator;
+use PagekitStudio\Pages\PatchEngine;
+use PagekitStudio\Pages\RichTextSanitizer;
+use PagekitStudio\Pages\UrlSettingValidator;
+use PagekitStudio\Http\Controllers\StudioController;
+use PagekitStudio\Http\Controllers\ThemeAssetController;
+use PagekitStudio\Liquid\Contracts\DropProvider;
+use PagekitStudio\Liquid\Drops\DropCatalog;
+use PagekitStudio\Liquid\Drops\DropRegistry;
+use PagekitStudio\Liquid\PlatformBlockRegistry;
+use PagekitStudio\Liquid\ThemeLiquidEnvironmentFactory;
+use PagekitStudio\Liquid\WebLiquidRenderer;
+use PagekitStudio\Services\PreviewFrameResponseBuilder;
+use PagekitStudio\Services\SectionEffectsResponseBuilder;
+use PagekitStudio\Settings\SettingTypeRegistry;
+use PagekitStudio\Storage\Contracts\ThemeStorage;
+use PagekitStudio\Storage\Drivers\FilesystemThemeStorage;
+use PagekitStudio\Support\SingleTenantContext;
+use PagekitStudio\Themes\Compiler\FragmentExpander;
+use PagekitStudio\Themes\Compiler\ThemeCompiler;
+use PagekitStudio\Themes\ThemeLinter;
+use PagekitStudio\Themes\ThemePackageLoader;
+use PagekitStudio\Themes\ThemeTokenCssGenerator;
+use PagekitStudio\Themes\ThemeTokenResolver;
 
 class StudioServiceProvider extends ServiceProvider
 {

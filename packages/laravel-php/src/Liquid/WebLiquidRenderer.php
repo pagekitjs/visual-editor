@@ -1,31 +1,31 @@
 <?php
 
-namespace PagekitStudio\Laravel\Liquid;
+namespace PagekitStudio\Liquid;
 
 use Keepsuit\Liquid\Environment;
 use Keepsuit\Liquid\Render\RenderContext;
 use Keepsuit\Liquid\Render\ResourceLimits;
 use RuntimeException;
-use PagekitStudio\Laravel\Contracts\MenuResolver;
-use PagekitStudio\Laravel\Contracts\Renderer;
-use PagekitStudio\Laravel\Data\RenderedSection;
-use PagekitStudio\Laravel\Data\RenderRequest;
-use PagekitStudio\Laravel\Data\RenderResult;
-use PagekitStudio\Laravel\Data\ThemePackage;
-use PagekitStudio\Laravel\Pages\RichTextSanitizer;
-use PagekitStudio\Laravel\Enums\RenderMode;
-use PagekitStudio\Laravel\Liquid\Drops\BlockDrop;
-use PagekitStudio\Laravel\Liquid\Drops\ColorDrop;
-use PagekitStudio\Laravel\Liquid\Drops\DropRegistry;
-use PagekitStudio\Laravel\Liquid\Drops\MenuDrop;
-use PagekitStudio\Laravel\Liquid\Drops\SectionDrop;
-use PagekitStudio\Laravel\Liquid\Drops\ThemeDrop;
-use PagekitStudio\Laravel\Storage\Contracts\ThemeStorage;
-use PagekitStudio\Laravel\Themes\Compiler\CompiledTheme;
-use PagekitStudio\Laravel\Themes\Compiler\ThemeCompiler;
-use PagekitStudio\Laravel\Themes\ThemePackageLoader;
-use PagekitStudio\Laravel\Themes\ThemeTokenCssGenerator;
-use PagekitStudio\Laravel\Themes\ThemeTokenResolver;
+use PagekitStudio\Contracts\MenuResolver;
+use PagekitStudio\Contracts\Renderer;
+use PagekitStudio\Data\RenderedSection;
+use PagekitStudio\Data\RenderRequest;
+use PagekitStudio\Data\RenderResult;
+use PagekitStudio\Data\ThemePackage;
+use PagekitStudio\Pages\RichTextSanitizer;
+use PagekitStudio\Enums\RenderMode;
+use PagekitStudio\Liquid\Drops\BlockDrop;
+use PagekitStudio\Liquid\Drops\ColorDrop;
+use PagekitStudio\Liquid\Drops\DropRegistry;
+use PagekitStudio\Liquid\Drops\MenuDrop;
+use PagekitStudio\Liquid\Drops\SectionDrop;
+use PagekitStudio\Liquid\Drops\ThemeDrop;
+use PagekitStudio\Storage\Contracts\ThemeStorage;
+use PagekitStudio\Themes\Compiler\CompiledTheme;
+use PagekitStudio\Themes\Compiler\ThemeCompiler;
+use PagekitStudio\Themes\ThemePackageLoader;
+use PagekitStudio\Themes\ThemeTokenCssGenerator;
+use PagekitStudio\Themes\ThemeTokenResolver;
 
 class WebLiquidRenderer implements Renderer
 {

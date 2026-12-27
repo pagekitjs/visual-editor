@@ -1,12 +1,12 @@
 <?php
 
-namespace PagekitStudio\Laravel\Console;
+namespace PagekitStudio\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
 
 /**
- * Interactive-free Artisan installer for `pagekit-studio/laravel-php`.
+ * Interactive-free Artisan installer for `pagekitjs/studio-php`.
  *
  * Publishes package configuration, the self-hosted preview runtime script, and
  * copies the bundled starter theme stub into the host application's `resources/themes/`

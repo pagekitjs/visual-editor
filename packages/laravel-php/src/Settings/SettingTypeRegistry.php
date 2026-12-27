@@ -1,17 +1,17 @@
 <?php
 
-namespace PagekitStudio\Laravel\Settings;
+namespace PagekitStudio\Settings;
 
 use InvalidArgumentException;
-use PagekitStudio\Laravel\Data\ValidationIssue;
-use PagekitStudio\Laravel\Settings\Types\BooleanSettingType;
-use PagekitStudio\Laravel\Settings\Types\ColorSettingType;
-use PagekitStudio\Laravel\Settings\Types\LayoutEntrySettingType;
-use PagekitStudio\Laravel\Settings\Types\MediaAndLinkSettingType;
-use PagekitStudio\Laravel\Settings\Types\NumericSettingType;
-use PagekitStudio\Laravel\Settings\Types\SelectSettingType;
-use PagekitStudio\Laravel\Settings\Types\SpacingSettingType;
-use PagekitStudio\Laravel\Settings\Types\TextSettingType;
+use PagekitStudio\Data\ValidationIssue;
+use PagekitStudio\Settings\Types\BooleanSettingType;
+use PagekitStudio\Settings\Types\ColorSettingType;
+use PagekitStudio\Settings\Types\LayoutEntrySettingType;
+use PagekitStudio\Settings\Types\MediaAndLinkSettingType;
+use PagekitStudio\Settings\Types\NumericSettingType;
+use PagekitStudio\Settings\Types\SelectSettingType;
+use PagekitStudio\Settings\Types\SpacingSettingType;
+use PagekitStudio\Settings\Types\TextSettingType;
 
 final class SettingTypeRegistry
 {

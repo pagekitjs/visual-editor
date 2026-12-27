@@ -1,10 +1,10 @@
 <?php
 
-namespace PagekitStudio\Laravel\Liquid\Drops;
+namespace PagekitStudio\Liquid\Drops;
 
 use Keepsuit\Liquid\Drop;
 use Stringable;
-use PagekitStudio\Laravel\Support\Color\ColorMath;
+use PagekitStudio\Support\Color\ColorMath;
 
 class ColorDrop extends Drop implements Stringable
 {

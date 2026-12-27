@@ -1,11 +1,11 @@
 <?php
 
-namespace PagekitStudio\Laravel\Tests;
+namespace PagekitStudio\Tests;
 
-use PagekitStudio\Laravel\Data\PatchOutcome;
-use PagekitStudio\Laravel\Pages\PatchEngine;
-use PagekitStudio\Laravel\Pages\RichTextSanitizer;
-use PagekitStudio\Laravel\Pages\UrlSettingValidator;
+use PagekitStudio\Data\PatchOutcome;
+use PagekitStudio\Pages\PatchEngine;
+use PagekitStudio\Pages\RichTextSanitizer;
+use PagekitStudio\Pages\UrlSettingValidator;
 use PHPUnit\Framework\TestCase;
 
 final class SpecContractTest extends TestCase

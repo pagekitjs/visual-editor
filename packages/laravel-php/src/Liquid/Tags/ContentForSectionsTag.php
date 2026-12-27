@@ -1,6 +1,6 @@
 <?php
 
-namespace PagekitStudio\Laravel\Liquid\Tags;
+namespace PagekitStudio\Liquid\Tags;
 
 use Keepsuit\Liquid\Parse\TagParseContext;
 use Keepsuit\Liquid\Render\RenderContext;

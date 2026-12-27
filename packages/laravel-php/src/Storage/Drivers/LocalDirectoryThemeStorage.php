@@ -1,14 +1,14 @@
 <?php
 
-namespace PagekitStudio\Laravel\Storage\Drivers;
+namespace PagekitStudio\Storage\Drivers;
 
 use FilesystemIterator;
 use InvalidArgumentException;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
-use PagekitStudio\Laravel\Storage\Contracts\ThemeStorage;
-use PagekitStudio\Laravel\Storage\Data\ThemeDescriptor;
+use PagekitStudio\Storage\Contracts\ThemeStorage;
+use PagekitStudio\Storage\Data\ThemeDescriptor;
 
 /**
  * Read-only `ThemeStorage` driver serving first-party themes directly from a

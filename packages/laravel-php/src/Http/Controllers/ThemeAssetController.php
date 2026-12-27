@@ -1,6 +1,6 @@
 <?php
 
-namespace PagekitStudio\Laravel\Http\Controllers;
+namespace PagekitStudio\Http\Controllers;
 
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;

@@ -1,9 +1,9 @@
 <?php
 
-namespace PagekitStudio\Laravel\Themes\Compiler;
+namespace PagekitStudio\Themes\Compiler;
 
-use PagekitStudio\Laravel\Data\ThemePackage;
-use PagekitStudio\Laravel\Settings\SettingTypeRegistry;
+use PagekitStudio\Data\ThemePackage;
+use PagekitStudio\Settings\SettingTypeRegistry;
 
 final class ThemeCompiler
 {

@@ -1,10 +1,10 @@
 <?php
 
-namespace PagekitStudio\Laravel\Liquid\Filters;
+namespace PagekitStudio\Liquid\Filters;
 
 use Keepsuit\Liquid\Filters\FiltersProvider;
-use PagekitStudio\Laravel\Liquid\Drops\ColorDrop;
-use PagekitStudio\Laravel\Support\Color\ColorMath;
+use PagekitStudio\Liquid\Drops\ColorDrop;
+use PagekitStudio\Support\Color\ColorMath;
 
 class ThemeFilters extends FiltersProvider
 {

@@ -1,12 +1,12 @@
 <?php
 
-namespace PagekitStudio\Laravel\Pages;
+namespace PagekitStudio\Pages;
 
-use PagekitStudio\Laravel\Contracts\SectionSchemaRepository;
-use PagekitStudio\Laravel\Data\ValidationIssue;
-use PagekitStudio\Laravel\Exceptions\PageValidationException;
-use PagekitStudio\Laravel\Settings\SettingContext;
-use PagekitStudio\Laravel\Settings\SettingTypeRegistry;
+use PagekitStudio\Contracts\SectionSchemaRepository;
+use PagekitStudio\Data\ValidationIssue;
+use PagekitStudio\Exceptions\PageValidationException;
+use PagekitStudio\Settings\SettingContext;
+use PagekitStudio\Settings\SettingTypeRegistry;
 
 class PageValidator
 {

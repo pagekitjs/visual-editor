@@ -1,9 +1,9 @@
 <?php
 
-namespace PagekitStudio\Laravel\Liquid\Drops;
+namespace PagekitStudio\Liquid\Drops;
 
 use Keepsuit\Liquid\Drop;
-use PagekitStudio\Laravel\Support\Color\ColorMath;
+use PagekitStudio\Support\Color\ColorMath;
 
 class ThemeDrop extends Drop
 {

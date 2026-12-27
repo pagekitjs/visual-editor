@@ -1,18 +1,18 @@
 <?php
 
-namespace PagekitStudio\Laravel\Http\Controllers;
+namespace PagekitStudio\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
-use PagekitStudio\Laravel\Blocks\BlockRegistry;
-use PagekitStudio\Laravel\Contracts\PageRepository;
-use PagekitStudio\Laravel\Contracts\SectionRenderer;
-use PagekitStudio\Laravel\Contracts\TenantContext;
-use PagekitStudio\Laravel\Contracts\ThemeSettingsRepository;
-use PagekitStudio\Laravel\Services\PreviewFrameResponseBuilder;
-use PagekitStudio\Laravel\Services\SectionEffectsResponseBuilder;
+use PagekitStudio\Blocks\BlockRegistry;
+use PagekitStudio\Contracts\PageRepository;
+use PagekitStudio\Contracts\SectionRenderer;
+use PagekitStudio\Contracts\TenantContext;
+use PagekitStudio\Contracts\ThemeSettingsRepository;
+use PagekitStudio\Services\PreviewFrameResponseBuilder;
+use PagekitStudio\Services\SectionEffectsResponseBuilder;
 
 class StudioController extends Controller
 {

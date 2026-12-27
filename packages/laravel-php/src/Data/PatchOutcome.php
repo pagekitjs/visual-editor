@@ -1,6 +1,6 @@
 <?php
 
-namespace PagekitStudio\Laravel\Data;
+namespace PagekitStudio\Data;
 
 /**
  * Pure, framework-agnostic result returned by PatchEngine::apply().

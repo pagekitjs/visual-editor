@@ -1,19 +1,19 @@
 <?php
 
-namespace PagekitStudio\Laravel;
+namespace PagekitStudio;
 
 use Closure;
 use Keepsuit\Liquid\Drop;
-use PagekitStudio\Laravel\Blocks\BlockContext;
-use PagekitStudio\Laravel\Blocks\BlockDefinition;
-use PagekitStudio\Laravel\Blocks\BlockDefinitionBuilder;
-use PagekitStudio\Laravel\Blocks\BlockManifest;
-use PagekitStudio\Laravel\Blocks\BlockRegistry;
-use PagekitStudio\Laravel\Blocks\Contracts\BlockSource;
-use PagekitStudio\Laravel\Blocks\Sources\ConfigBlockSource;
-use PagekitStudio\Laravel\Data\RenderRequest;
-use PagekitStudio\Laravel\Liquid\Contracts\DropProvider;
-use PagekitStudio\Laravel\Liquid\Drops\DropRegistry;
+use PagekitStudio\Blocks\BlockContext;
+use PagekitStudio\Blocks\BlockDefinition;
+use PagekitStudio\Blocks\BlockDefinitionBuilder;
+use PagekitStudio\Blocks\BlockManifest;
+use PagekitStudio\Blocks\BlockRegistry;
+use PagekitStudio\Blocks\Contracts\BlockSource;
+use PagekitStudio\Blocks\Sources\ConfigBlockSource;
+use PagekitStudio\Data\RenderRequest;
+use PagekitStudio\Liquid\Contracts\DropProvider;
+use PagekitStudio\Liquid\Drops\DropRegistry;
 
 final class StudioManager
 {

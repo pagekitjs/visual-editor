@@ -1,9 +1,9 @@
 <?php
 
-namespace PagekitStudio\Laravel\Data;
+namespace PagekitStudio\Data;
 
-use PagekitStudio\Laravel\Settings\SettingTypeRegistry;
-use PagekitStudio\Laravel\Themes\Compiler\ThemeCompiler;
+use PagekitStudio\Settings\SettingTypeRegistry;
+use PagekitStudio\Themes\Compiler\ThemeCompiler;
 
 readonly class ThemePackage
 {

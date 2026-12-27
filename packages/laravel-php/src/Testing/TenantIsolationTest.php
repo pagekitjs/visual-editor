@@ -1,9 +1,9 @@
 <?php
 
-namespace PagekitStudio\Laravel\Testing;
+namespace PagekitStudio\Testing;
 
-use PagekitStudio\Laravel\Blocks\BlockContext;
-use PagekitStudio\Laravel\Blocks\BlockRegistry;
+use PagekitStudio\Blocks\BlockContext;
+use PagekitStudio\Blocks\BlockRegistry;
 
 /**
  * Reusable PHPUnit trait for host applications to assert that two tenants

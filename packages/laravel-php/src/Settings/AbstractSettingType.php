@@ -1,8 +1,8 @@
 <?php
 
-namespace PagekitStudio\Laravel\Settings;
+namespace PagekitStudio\Settings;
 
-use PagekitStudio\Laravel\Data\ValidationIssue;
+use PagekitStudio\Data\ValidationIssue;
 
 abstract class AbstractSettingType implements SettingType
 {

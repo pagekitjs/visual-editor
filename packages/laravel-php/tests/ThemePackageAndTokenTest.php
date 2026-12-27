@@ -1,13 +1,13 @@
 <?php
 
-namespace PagekitStudio\Laravel\Tests;
+namespace PagekitStudio\Tests;
 
 use Orchestra\Testbench\TestCase;
-use PagekitStudio\Laravel\Data\ThemePackage;
-use PagekitStudio\Laravel\Themes\ThemeLinter;
-use PagekitStudio\Laravel\Themes\ThemePackageLoader;
-use PagekitStudio\Laravel\Themes\ThemeTokenCssGenerator;
-use PagekitStudio\Laravel\Themes\ThemeTokenResolver;
+use PagekitStudio\Data\ThemePackage;
+use PagekitStudio\Themes\ThemeLinter;
+use PagekitStudio\Themes\ThemePackageLoader;
+use PagekitStudio\Themes\ThemeTokenCssGenerator;
+use PagekitStudio\Themes\ThemeTokenResolver;
 
 class ThemePackageAndTokenTest extends TestCase
 {

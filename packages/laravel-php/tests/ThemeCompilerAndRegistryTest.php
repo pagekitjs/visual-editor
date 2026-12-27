@@ -1,22 +1,22 @@
 <?php
 
-namespace PagekitStudio\Laravel\Tests;
+namespace PagekitStudio\Tests;
 
 use InvalidArgumentException;
 use Orchestra\Testbench\TestCase;
-use PagekitStudio\Laravel\Data\ThemePackage;
-use PagekitStudio\Laravel\Pages\RichTextSanitizer;
-use PagekitStudio\Laravel\Pages\UrlSettingValidator;
-use PagekitStudio\Laravel\Liquid\Drops\BlockDrop;
-use PagekitStudio\Laravel\Liquid\Drops\ColorDrop;
-use PagekitStudio\Laravel\Liquid\Drops\SectionDrop;
-use PagekitStudio\Laravel\Liquid\Drops\ThemeDrop;
-use PagekitStudio\Laravel\Liquid\ThemeLiquidEnvironmentFactory;
-use PagekitStudio\Laravel\Settings\SettingContext;
-use PagekitStudio\Laravel\Settings\SettingTypeRegistry;
-use PagekitStudio\Laravel\Support\Color\ColorMath;
-use PagekitStudio\Laravel\Themes\Compiler\ThemeCompileException;
-use PagekitStudio\Laravel\Themes\Compiler\ThemeCompiler;
+use PagekitStudio\Data\ThemePackage;
+use PagekitStudio\Pages\RichTextSanitizer;
+use PagekitStudio\Pages\UrlSettingValidator;
+use PagekitStudio\Liquid\Drops\BlockDrop;
+use PagekitStudio\Liquid\Drops\ColorDrop;
+use PagekitStudio\Liquid\Drops\SectionDrop;
+use PagekitStudio\Liquid\Drops\ThemeDrop;
+use PagekitStudio\Liquid\ThemeLiquidEnvironmentFactory;
+use PagekitStudio\Settings\SettingContext;
+use PagekitStudio\Settings\SettingTypeRegistry;
+use PagekitStudio\Support\Color\ColorMath;
+use PagekitStudio\Themes\Compiler\ThemeCompileException;
+use PagekitStudio\Themes\Compiler\ThemeCompiler;
 
 class ThemeCompilerAndRegistryTest extends TestCase
 {

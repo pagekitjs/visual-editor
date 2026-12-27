@@ -1,6 +1,6 @@
 <?php
 
-namespace PagekitStudio\Laravel\Support\Color;
+namespace PagekitStudio\Support\Color;
 
 final class ColorMath
 {

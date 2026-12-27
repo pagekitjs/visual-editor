@@ -1,12 +1,12 @@
 <?php
 
-namespace PagekitStudio\Laravel\Blocks;
+namespace PagekitStudio\Blocks;
 
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
-use PagekitStudio\Laravel\Blocks\Contracts\BlockSource;
-use PagekitStudio\Laravel\Support\TenantCacheKey;
+use PagekitStudio\Blocks\Contracts\BlockSource;
+use PagekitStudio\Support\TenantCacheKey;
 
 final class BlockRegistry
 {

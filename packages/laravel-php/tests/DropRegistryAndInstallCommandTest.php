@@ -1,19 +1,19 @@
 <?php
 
-namespace PagekitStudio\Laravel\Tests;
+namespace PagekitStudio\Tests;
 
 use InvalidArgumentException;
 use Orchestra\Testbench\TestCase;
-use PagekitStudio\Laravel\Data\RenderRequest;
-use PagekitStudio\Laravel\Enums\RenderMode;
-use PagekitStudio\Laravel\Facades\Studio;
-use PagekitStudio\Laravel\Liquid\Contracts\DropProvider;
-use PagekitStudio\Laravel\Liquid\Drops\DropCatalog;
-use PagekitStudio\Laravel\Liquid\Drops\DropRegistry;
-use PagekitStudio\Laravel\Liquid\Drops\StudioDrop;
-use PagekitStudio\Laravel\Liquid\ThemeLiquidEnvironmentFactory;
-use PagekitStudio\Laravel\Liquid\WebLiquidRenderer;
-use PagekitStudio\Laravel\StudioServiceProvider;
+use PagekitStudio\Data\RenderRequest;
+use PagekitStudio\Enums\RenderMode;
+use PagekitStudio\Facades\Studio;
+use PagekitStudio\Liquid\Contracts\DropProvider;
+use PagekitStudio\Liquid\Drops\DropCatalog;
+use PagekitStudio\Liquid\Drops\DropRegistry;
+use PagekitStudio\Liquid\Drops\StudioDrop;
+use PagekitStudio\Liquid\ThemeLiquidEnvironmentFactory;
+use PagekitStudio\Liquid\WebLiquidRenderer;
+use PagekitStudio\StudioServiceProvider;
 
 class DropRegistryAndInstallCommandTest extends TestCase
 {

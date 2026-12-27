@@ -1,12 +1,12 @@
 <?php
 
-namespace PagekitStudio\Laravel\Liquid\Tags;
+namespace PagekitStudio\Liquid\Tags;
 
 use Keepsuit\Liquid\Parse\TagParseContext;
 use Keepsuit\Liquid\Render\RenderContext;
 use Keepsuit\Liquid\Tag;
-use PagekitStudio\Laravel\Liquid\Drops\BlockDrop;
-use PagekitStudio\Laravel\Liquid\Drops\SectionDrop;
+use PagekitStudio\Liquid\Drops\BlockDrop;
+use PagekitStudio\Liquid\Drops\SectionDrop;
 
 class BlocksTag extends Tag
 {

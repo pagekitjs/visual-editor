@@ -1,6 +1,6 @@
 <?php
 
-namespace PagekitStudio\Laravel\Themes;
+namespace PagekitStudio\Themes;
 
 class ThemeTokenResolver
 {

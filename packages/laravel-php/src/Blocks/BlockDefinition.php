@@ -1,6 +1,6 @@
 <?php
 
-namespace PagekitStudio\Laravel\Blocks;
+namespace PagekitStudio\Blocks;
 
 final readonly class BlockDefinition
 {
@@ -51,7 +51,7 @@ final readonly class BlockDefinition
     }
 
     /**
-     * Export as the canonical `ManifestBlockDefinition` shape consumed 1:1 by `@pagekit-studio/vue`.
+     * Export as the canonical `ManifestBlockDefinition` shape consumed 1:1 by `@pagekitjs/visual-studio`.
      *
      * @return array<string, mixed>
      */

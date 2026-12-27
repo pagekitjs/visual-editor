@@ -1,8 +1,8 @@
 <?php
 
-namespace PagekitStudio\Laravel\Contracts;
+namespace PagekitStudio\Contracts;
 
-use PagekitStudio\Laravel\Enums\RenderMode;
+use PagekitStudio\Enums\RenderMode;
 
 interface PlatformBlockRenderer
 {

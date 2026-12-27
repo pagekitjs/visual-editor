@@ -1,9 +1,9 @@
 <?php
 
-namespace PagekitStudio\Laravel\Storage\Drivers;
+namespace PagekitStudio\Storage\Drivers;
 
-use PagekitStudio\Laravel\Storage\Contracts\ThemeStorage;
-use PagekitStudio\Laravel\Storage\Data\ThemeDescriptor;
+use PagekitStudio\Storage\Contracts\ThemeStorage;
+use PagekitStudio\Storage\Data\ThemeDescriptor;
 
 /**
  * Chains a primary `ThemeStorage` (e.g. Database) with a secondary `ThemeStorage`

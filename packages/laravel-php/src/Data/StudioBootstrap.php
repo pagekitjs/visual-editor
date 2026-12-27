@@ -1,8 +1,8 @@
 <?php
 
-namespace PagekitStudio\Laravel\Data;
+namespace PagekitStudio\Data;
 
-use PagekitStudio\Laravel\Blocks\BlockManifest;
+use PagekitStudio\Blocks\BlockManifest;
 
 final readonly class StudioBootstrap
 {

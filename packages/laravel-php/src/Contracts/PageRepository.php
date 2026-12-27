@@ -1,8 +1,8 @@
 <?php
 
-namespace PagekitStudio\Laravel\Contracts;
+namespace PagekitStudio\Contracts;
 
-use PagekitStudio\Laravel\Blocks\BlockContext;
+use PagekitStudio\Blocks\BlockContext;
 
 interface PageRepository
 {

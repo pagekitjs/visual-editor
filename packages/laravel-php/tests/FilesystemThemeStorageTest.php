@@ -1,16 +1,16 @@
 <?php
 
-namespace PagekitStudio\Laravel\Tests;
+namespace PagekitStudio\Tests;
 
 use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
 use Orchestra\Testbench\TestCase;
-use PagekitStudio\Laravel\Blocks\BlockContext;
-use PagekitStudio\Laravel\Blocks\BlockRegistry;
-use PagekitStudio\Laravel\Blocks\Sources\ThemeStorageBlockSource;
-use PagekitStudio\Laravel\Storage\Drivers\CompositeThemeStorage;
-use PagekitStudio\Laravel\Storage\Drivers\FilesystemThemeStorage;
-use PagekitStudio\Laravel\Storage\Drivers\LocalDirectoryThemeStorage;
+use PagekitStudio\Blocks\BlockContext;
+use PagekitStudio\Blocks\BlockRegistry;
+use PagekitStudio\Blocks\Sources\ThemeStorageBlockSource;
+use PagekitStudio\Storage\Drivers\CompositeThemeStorage;
+use PagekitStudio\Storage\Drivers\FilesystemThemeStorage;
+use PagekitStudio\Storage\Drivers\LocalDirectoryThemeStorage;
 
 class FilesystemThemeStorageTest extends TestCase
 {

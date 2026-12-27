@@ -1,6 +1,6 @@
 <?php
 
-namespace PagekitStudio\Laravel\Services;
+namespace PagekitStudio\Services;
 
 use Illuminate\Http\Response;
 
@@ -15,7 +15,7 @@ class PreviewFrameResponseBuilder
     }
 
     /**
-     * Inject the self-hosted `@pagekit-studio/vue` preview runtime script (with CSP nonce
+     * Inject the self-hosted `@pagekitjs/visual-studio` preview runtime script (with CSP nonce
      * and configured prefix attributes) and wrap the HTML in a hardened HTTP Response.
      *
      * @param  array{

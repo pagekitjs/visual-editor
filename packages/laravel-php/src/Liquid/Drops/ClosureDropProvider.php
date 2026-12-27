@@ -1,11 +1,11 @@
 <?php
 
-namespace PagekitStudio\Laravel\Liquid\Drops;
+namespace PagekitStudio\Liquid\Drops;
 
 use Closure;
 use Keepsuit\Liquid\Drop;
-use PagekitStudio\Laravel\Data\RenderRequest;
-use PagekitStudio\Laravel\Liquid\Contracts\DropProvider;
+use PagekitStudio\Data\RenderRequest;
+use PagekitStudio\Liquid\Contracts\DropProvider;
 
 /**
  * Internal `DropProvider` adapter backing closure-based `Studio::drop(...)` registrations.

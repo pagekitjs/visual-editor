@@ -1,6 +1,6 @@
 <?php
 
-namespace PagekitStudio\Laravel\Enums;
+namespace PagekitStudio\Enums;
 
 enum RenderMode: string
 {

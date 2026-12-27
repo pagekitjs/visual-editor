@@ -1,6 +1,6 @@
 <?php
 
-namespace PagekitStudio\Laravel\Storage\Data;
+namespace PagekitStudio\Storage\Data;
 
 final readonly class ThemeDescriptor
 {

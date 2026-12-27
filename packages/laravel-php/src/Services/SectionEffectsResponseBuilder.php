@@ -1,15 +1,15 @@
 <?php
 
-namespace PagekitStudio\Laravel\Services;
+namespace PagekitStudio\Services;
 
 use Illuminate\Http\JsonResponse;
-use PagekitStudio\Laravel\Data\RenderedSectionPayload;
+use PagekitStudio\Data\RenderedSectionPayload;
 
 class SectionEffectsResponseBuilder
 {
     /**
      * Assemble the `{ html, css, js }` morphdom effects payload expected by
-     * `@pagekit-studio/vue` (`createLiquidPreviewPlugin`).
+     * `@pagekitjs/visual-studio` (`createLiquidPreviewPlugin`).
      *
      * @param  iterable<int, RenderedSectionPayload>  $sections
      * @param  array{
