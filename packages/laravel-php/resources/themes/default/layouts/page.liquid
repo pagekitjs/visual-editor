@@ -15,11 +15,11 @@
   {{ theme_styles }}
 </head>
 <body>
-  {% section 'header' %}
+  {% region 'header' %}
   <main id="main-content">
     {% content_for_sections %}
   </main>
-  {% section 'footer' %}
+  {% region 'footer' %}
   <script{% if csp_nonce != blank %} nonce="{{ csp_nonce }}"{% endif %} src="{{ 'theme.js' | asset_url }}" defer></script>
 </body>
 </html>

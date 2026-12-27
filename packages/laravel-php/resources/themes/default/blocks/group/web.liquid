@@ -1,0 +1,7 @@
+<div
+  class="yp-block-group"
+  style="display: flex; flex-direction: {{ block.settings.direction | default: 'column' }}; align-items: {{ block.settings.align | default: 'stretch' }}; gap: {{ block.settings.gap | default: 16 }}px; {% render 'spacing-style', spacing: block.settings.spacing %}"
+  {{ block.editor_attributes }}
+>
+  {% content_for 'blocks' %}
+</div>

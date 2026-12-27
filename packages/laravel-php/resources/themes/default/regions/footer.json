@@ -1,0 +1,31 @@
+{
+  "id": "footer",
+  "name": "Footer",
+  "sections": {
+    "main_footer": {
+      "type": "footer",
+      "settings": {
+        "copyright": "© 2026 All rights reserved."
+      },
+      "blocks": {
+        "logo_1": {
+          "type": "logo",
+          "settings": {}
+        },
+        "nav_1": {
+          "type": "menu",
+          "settings": {
+            "menu": "footer-menu",
+            "layout": "inline"
+          }
+        },
+        "social_1": {
+          "type": "social_links",
+          "settings": {}
+        }
+      },
+      "block_order": ["logo_1", "nav_1", "social_1"]
+    }
+  },
+  "order": ["main_footer"]
+}
