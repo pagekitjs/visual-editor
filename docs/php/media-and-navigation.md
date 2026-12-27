@@ -2,14 +2,14 @@
 
 ## Media Library Integration
 
-The frontend Media Library modal is completely **storage-agnostic**. Host apps opt into features via `StudioBridge` / `createLaravelBridge`:
+The frontend Media Library modal is completely **storage-agnostic**. Host apps opt into features via `CustomizerBridge` / `createHttpBridge`:
 
 ```ts
-createLaravelBridge({
+createHttpBridge({
   baseUrl: '/my-workspace/documents',
   endpoints: {
-    listMedia: '/my-workspace/media',                // GET  (?kind=&q=)  -> { data: UploadedMedia[] }
-    uploadMedia: '/my-workspace/media/upload',       // POST (multipart)  -> { data: UploadedMedia }
+    listMedia: '/my-workspace/media',                 // GET  (?kind=&q=)  -> { data: UploadedMedia[] }
+    uploadMedia: '/my-workspace/media/upload',        // POST (multipart)  -> { data: UploadedMedia }
     deleteMedia: (id) => `/my-workspace/media/${id}`, // DELETE            -> 200 OK
   },
 });
@@ -36,3 +36,5 @@ Implement `PagekitStudio\Laravel\Contracts\MenuResolver` to resolve `link_list` 
 - **Rich Text & URL Sanitization:** `RichTextSanitizer` strips scripts/event handlers; `UrlSettingValidator` enforces `http`, `https`, `mailto`, `tel`, relative paths, and `#` (rejecting `javascript:` and `data:`).
 - **CSS Variable Validation:** `ThemeTokenCssGenerator` and `ThemeCompiler` validate `css_var` names against `config('pagekit-studio.css_var_prefix')` and reject `;`, `{`, `}`, `<`, `>`, `url(`, and `expression(`.
 - **No Raw Liquid in Saved Data:** Palette references store structured JSON (`{ "palette": "color1" }`) instead of Liquid strings.
+
+See [Security Invariants](/shared/security) for the full cross-framework security contract.

@@ -1,12 +1,10 @@
-# Custom Liquid Drops — Developer Guide
+# Custom Liquid Drops
 
 Pagekit Studio uses a sandboxed `0x15f/liquid` environment (`TemplatePolicy` + `ResourceLimits`) so theme templates can never access arbitrary PHP objects, Eloquent models, or methods outside an explicit whitelist.
 
 To keep `pagekit-studio/laravel-php` domain-agnostic, the package ships **only core engine drops** and provides a clean contract + registry for host applications to expose their own domain objects (`document`, `workspace`, `product`, `member`, `post`, `cart`, etc.).
 
----
-
-## 1. Core Drops vs. Host Drops
+## Core Drops vs. Host Drops
 
 ### Built-in Core Drops (Always Available)
 
@@ -18,15 +16,15 @@ To keep `pagekit-studio/laravel-php` domain-agnostic, the package ships **only c
 | *(hydrated setting)* | `ColorDrop` | Hydrated automatically for `palette_color` settings |
 | *(hydrated setting)* | `MenuDrop` / `MenuItemDrop` | Hydrated automatically for `link_list` settings via `MenuResolver` |
 
-> **Reserved Keys:** Top-level names `theme`, `section`, and `block` are reserved by the rendering engine and cannot be overwritten by host drop providers.
+::: warning Reserved Keys
+Top-level names `theme`, `section`, and `block` are reserved by the rendering engine and cannot be overwritten by host drop providers.
+:::
 
-### Host-Application Drops (Owned by Your App)
+### Host-Application Drops
 
 Everything specific to your domain — `document`, `workspace`, `product`, `member`, `store`, `author`, `course`, etc. — is defined in your Laravel application and registered through `DropProvider` or `Studio::drop(...)`.
 
----
-
-## 2. Creating a Custom Drop
+## Creating a Custom Drop
 
 Extend `PagekitStudio\Laravel\Liquid\Drops\StudioDrop` (a thin wrapper around `Keepsuit\Liquid\Drop`) and expose only safe, read-only public properties or methods:
 
@@ -61,18 +59,19 @@ class ProductDrop extends StudioDrop
 }
 ```
 
-> **Security Tip:** Never pass raw Eloquent models directly into Liquid templates. Always wrap them in narrow read-only `StudioDrop` DTOs so sensitive columns (password hashes, internal IDs, billing keys) can never leak to template authors.
+::: warning Security Tip
+Never pass raw Eloquent models directly into Liquid templates. Always wrap them in narrow read-only `StudioDrop` DTOs so sensitive columns (password hashes, internal IDs, billing keys) can never leak to template authors.
+:::
 
----
+## Registering Custom Drops
 
-## 3. Registering Custom Drops (3 Ways)
+Registering a drop through Pagekit Studio automatically handles three things:
 
-Registering a drop through Pagekit Studio automatically handles **three** things:
 1. **Security Whitelisting:** Adds your drop class(es) to `ThemeLiquidEnvironmentFactory`'s `TemplatePolicy`.
 2. **Runtime Injection:** Resolves and injects the drop into every layout, section, and block render context in `WebLiquidRenderer`.
 3. **Catalog Introspection:** Merges the drop's description and fields into `DropCatalog::toArray()` for theme documentation and editor/AI tooling.
 
-### Option A: `DropProvider` Class + Config (Recommended for Multiple Drops)
+### Option A: `DropProvider` Class + Config (Recommended)
 
 Implement `PagekitStudio\Laravel\Liquid\Contracts\DropProvider`:
 
@@ -167,32 +166,29 @@ Studio::drop(
         : null,
     description: 'Active storefront metadata.',
     fields: ['name', 'currency', 'locale'],
-    extraAllowedClasses: [StoreAddressDrop::class], // optional nested drops
+    extraAllowedClasses: [StoreAddressDrop::class],
 );
 ```
 
 Returning `null` from the resolver omits the variable from the template context for that request.
 
----
-
-## 4. Passing Request Context to `RenderRequest`
+## Passing Request Context to `RenderRequest`
 
 Inside your `SectionRenderer` implementation, populate `RenderRequest::$context` with whatever data your `DropProvider` needs:
 
 ```php
 new RenderRequest(
-    channel: DocumentChannel::Web,
     mode: RenderMode::Editor,
     themeId: 'default',
     themeVersion: '2.0.0',
     themeDigest: $package->digest,
     themeFilesPath: resource_path('themes/default'),
     themeSettingsSchema: $package->settingsSchema,
-    document: $document->draft_content,
+    page: $page->draft_content,
     settings: $savedSettings,
     context: [
-        'document_id' => $document->id,
-        'title' => $document->title,
+        'page_id' => $page->id,
+        'title' => $page->title,
         'product' => $product?->only(['id', 'name', 'slug', 'formatted_price', 'checkout_url']),
     ],
     cspNonce: $cspNonce,
@@ -211,9 +207,7 @@ Then in any Liquid layout, section, or block template:
 {% endif %}
 ```
 
----
-
-## 5. Inspecting the Combined Drop Catalog
+## Inspecting the Combined Drop Catalog
 
 Resolve `DropCatalog` from the container to export core + host-registered drops (for docs, autocomplete, or MCP tooling):
 

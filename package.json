@@ -1,20 +1,30 @@
 {
-    "name": "pagekit-studio",
-    "private": true,
-    "workspaces": [
-        "packages/vue"
-    ],
-    "scripts": {
-        "build:vue": "bun --cwd packages/vue run build",
-        "test:vue": "bun --cwd packages/vue run test",
-        "types:vue": "bun --cwd packages/vue run types:check",
-        "sync:preview": "bun run scripts/sync-preview.mjs"
-    },
-    "devDependencies": {
-        "@vitejs/plugin-vue": "^5.2.0",
-        "typescript": "^5.7.0",
-        "vite": "^6.0.0",
-        "vue": "^3.5.13",
-        "vue-tsc": "^2.2.0"
-    }
+  "name": "pagekit-studio",
+  "private": true,
+  "workspaces": [
+    "packages/vue"
+  ],
+  "scripts": {
+    "build:vue": "bun --cwd packages/vue run build",
+    "test:vue": "bun --cwd packages/vue run test",
+    "types:vue": "bun --cwd packages/vue run types:check",
+    "sync:preview": "bun run scripts/sync-preview.mjs",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs"
+  },
+  "devDependencies": {
+    "@red-asuka/vitepress-plugin-tabs": "^0.0.4",
+    "@vitejs/plugin-vue": "^5.2.0",
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0",
+    "vitepress": "^2.0.0-alpha.21",
+    "vitepress-plugin-llms": "^1.16.0",
+    "vue": "^3.5.13",
+    "vue-tsc": "^2.2.0",
+    "vue3-tabs-component": "^1.4.0"
+  },
+  "dependencies": {
+    "markdown-it": "^15.2.2"
+  }
 }

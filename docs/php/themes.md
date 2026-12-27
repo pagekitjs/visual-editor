@@ -74,7 +74,9 @@ In **Editor mode**, emit child-block comment markers so Pagekit's `RawHtmlRender
 {%- if section.editor_attributes != blank -%}<!-- END children: {{ section.id }} -->{%- endif -%}
 ```
 
-Always output `{{ section.editor_attributes }}` on the section root and `{{ block.editor_attributes }}` on every block root.
+::: info Editor Attributes
+Always output <code v-pre>{{ section.editor_attributes }}</code> on the section root and <code v-pre>{{ block.editor_attributes }}</code> on every block root so selection, drag-and-drop reordering, and inline text editing work in the preview iframe.
+:::
 
 ## Linting Themes
 
@@ -84,7 +86,8 @@ Run `ThemeLinter` in CI or during theme upload:
 $issues = app(\PagekitStudio\Laravel\Themes\ThemeLinter::class)->lint($package);
 ```
 
-It validates:
+`ThemeLinter` validates:
+
 - All setting types are registered in `SettingTypeRegistry`.
 - Required settings declare a non-empty `default`.
 - All `css_var` values match your configured `css_var_prefix`.
