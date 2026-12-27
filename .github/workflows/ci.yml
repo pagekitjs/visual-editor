@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  vue:
+    name: Vue Studio (Build, Types & Tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Type check
+        run: bun run types:vue
+      - name: Build Vue package
+        run: bun run build:vue
+      - name: Run Vue tests
+        run: bun run test:vue
+
+  docs:
+    name: Docs Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Build VitePress docs
+        run: bun run docs:build
+
+  laravel-php:
+    name: Laravel PHP (Tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+      - name: Install Composer dependencies
+        working-directory: packages/laravel-php
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Run PHPUnit tests
+        working-directory: packages/laravel-php
+        run: composer test
