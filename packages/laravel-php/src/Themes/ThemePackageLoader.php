@@ -101,6 +101,7 @@ class ThemePackageLoader
         $layouts = [];
         $sections = [];
         $templates = [];
+        $regions = [];
         $bundles = [];
         $migrations = [];
 
@@ -145,6 +146,13 @@ class ThemePackageLoader
                 continue;
             }
 
+            if (str_starts_with($relativePath, 'regions/') && str_ends_with($relativePath, '.json')) {
+                $key = basename($relativePath, '.json');
+                $regions[$key] = $this->decodeJsonString($contents, $relativePath);
+
+                continue;
+            }
+
             if (str_starts_with($relativePath, 'bundles/') && str_ends_with($relativePath, '.json')) {
                 $key = basename($relativePath, '.json');
                 $bundles[$key] = $this->decodeJsonString($contents, $relativePath);
@@ -160,6 +168,7 @@ class ThemePackageLoader
         ksort($layouts);
         ksort($sections);
         ksort($templates);
+        ksort($regions);
         ksort($bundles);
 
         return new ThemePackage(
@@ -173,6 +182,7 @@ class ThemePackageLoader
             bundles: $bundles,
             migrations: $migrations,
             files: $files,
+            regions: $regions,
         );
     }
 

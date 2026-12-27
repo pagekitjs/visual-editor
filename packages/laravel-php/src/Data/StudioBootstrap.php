@@ -10,7 +10,7 @@ final readonly class StudioBootstrap
      * @param  array<string, mixed>  $page
      * @param  array<string, mixed>|null  $theme
      * @param  array<int, array<string, mixed>>  $themePresets
-     * @param  array<string, mixed>  $chromeSections
+     * @param  array<string, array<string, mixed>>  $regions
      * @param  array<int, array<string, mixed>>  $pages
      * @param  array<string, array<int, array<string, mixed>>>  $pickers
      * @param  array<string, string|null>  $endpoints
@@ -21,7 +21,7 @@ final readonly class StudioBootstrap
         public ?array $theme,
         public ?BlockManifest $manifest = null,
         public array $themePresets = [],
-        public array $chromeSections = [],
+        public array $regions = [],
         public array $pages = [],
         public array $pickers = [],
         public array $endpoints = [],
@@ -40,7 +40,7 @@ final readonly class StudioBootstrap
             'theme' => $this->theme,
             'manifest' => $this->manifest?->toArray(),
             'themePresets' => $this->themePresets,
-            'chromeSections' => $this->chromeSections,
+            'regions' => $this->regions,
             'pages' => $this->pages,
             'pickers' => $this->pickers,
             'endpoints' => $this->endpoints,

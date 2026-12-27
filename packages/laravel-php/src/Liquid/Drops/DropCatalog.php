@@ -28,8 +28,8 @@ class DropCatalog
                 'fields' => ['id', 'type', 'settings', 'blocks', 'disabled', 'editor_attributes'],
             ],
             'block' => [
-                'description' => 'Current block inside a section.blocks loop.',
-                'fields' => ['id', 'type', 'settings', 'disabled', 'editor_attributes'],
+                'description' => 'Current block inside a section or container block.',
+                'fields' => ['id', 'type', 'settings', 'blocks', 'disabled', 'static', 'editor_attributes'],
             ],
         ];
 

@@ -12,6 +12,8 @@ final class PageSchema
 
     public const MAX_BLOCKS_HARD_CAP = 500;
 
+    public const MAX_BLOCK_DEPTH = 8;
+
     public const MAX_PAGE_BYTES = 524288;
 
     public const NODE_ID_PATTERN = '/^[a-zA-Z0-9_-]{1,64}$/';
@@ -162,9 +164,29 @@ final class PageSchema
                             'maxLength' => 64,
                         ],
                         'disabled' => ['type' => 'boolean'],
+                        'static' => ['type' => 'boolean'],
                         'settings' => [
                             'type' => 'object',
                             'additionalProperties' => true,
+                        ],
+                        'blocks' => [
+                            'type' => 'object',
+                            'maxProperties' => self::MAX_BLOCKS_HARD_CAP,
+                            'propertyNames' => [
+                                'pattern' => '^[a-zA-Z0-9_-]{1,64}$',
+                            ],
+                            'additionalProperties' => [
+                                '$ref' => '#/$defs/block',
+                            ],
+                        ],
+                        'block_order' => [
+                            'type' => 'array',
+                            'maxItems' => self::MAX_BLOCKS_HARD_CAP,
+                            'uniqueItems' => true,
+                            'items' => [
+                                'type' => 'string',
+                                'pattern' => '^[a-zA-Z0-9_-]{1,64}$',
+                            ],
                         ],
                     ],
                 ],

@@ -37,7 +37,11 @@ final class SpecContractTest extends TestCase
         );
         $this->assertSame(
             $fixture['expected_block_disabled'],
-            $outcome->content['sections']['hero_1']['blocks']['cta_1']['disabled'],
+            $outcome->content['sections']['hero_1']['blocks']['group_1']['blocks']['cta_1']['disabled'],
+        );
+        $this->assertSame(
+            'Get started',
+            $outcome->content['sections']['hero_1']['blocks']['group_1']['blocks']['cta_1']['settings']['label'],
         );
 
         // Inverse ops restore the original empty page

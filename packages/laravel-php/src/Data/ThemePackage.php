@@ -16,6 +16,7 @@ readonly class ThemePackage
      * @param  array<string, array<string, mixed>>  $bundles
      * @param  array<int, array<string, mixed>>  $migrations
      * @param  array<string, string>  $files
+     * @param  array<string, array<string, mixed>>  $regions
      */
     public function __construct(
         public string $filesPath,
@@ -28,6 +29,7 @@ readonly class ThemePackage
         public array $bundles,
         public array $migrations,
         public array $files,
+        public array $regions = [],
     ) {}
 
     public function name(): string
@@ -61,6 +63,7 @@ readonly class ThemePackage
             'sections' => $compiled->sectionSchemas(),
             'blocks' => $compiled->blockSchemas(),
             'templates' => array_keys($this->templates),
+            'regions' => array_keys($this->regions),
             'bundles' => array_keys($this->bundles),
         ];
     }

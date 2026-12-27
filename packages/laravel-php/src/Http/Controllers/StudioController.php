@@ -66,6 +66,7 @@ class StudioController extends Controller
             'section_ids' => ['sometimes', 'array', 'max:25'],
             'section_ids.*' => ['string', 'max:64'],
             'content' => ['sometimes', 'nullable', 'array'],
+            'regions' => ['sometimes', 'nullable', 'array'],
             'base_version' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'settings' => ['sometimes', 'nullable', 'array'],
             'mode' => ['sometimes', 'in:editor,preview'],
@@ -75,6 +76,12 @@ class StudioController extends Controller
         $sectionIds = $validated['section_ids'] ?? [];
         $contentOverride = is_array($validated['content'] ?? null) ? $validated['content'] : null;
         $settingsOverride = is_array($validated['settings'] ?? null) ? $validated['settings'] : null;
+
+        if (is_array($validated['regions'] ?? null)) {
+            $settingsOverride = array_merge($settingsOverride ?? [], [
+                'regions' => $validated['regions'],
+            ]);
+        }
         $mode = is_string($validated['mode'] ?? null) ? $validated['mode'] : 'editor';
 
         $rendered = [];

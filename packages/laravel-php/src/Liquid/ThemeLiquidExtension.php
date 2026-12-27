@@ -6,9 +6,10 @@ use Keepsuit\Liquid\Extensions\Extension;
 use PagekitStudio\Liquid\Filters\ThemeFilters;
 use PagekitStudio\Liquid\Tags\BlocksTag;
 use PagekitStudio\Liquid\Tags\ContentForSectionsTag;
+use PagekitStudio\Liquid\Tags\ContentForTag;
 use PagekitStudio\Liquid\Tags\PlatformBlockTag;
 use PagekitStudio\Liquid\Tags\PlatformSlotTag;
-use PagekitStudio\Liquid\Tags\SectionTag;
+use PagekitStudio\Liquid\Tags\RegionTag;
 
 class ThemeLiquidExtension extends Extension
 {
@@ -17,7 +18,8 @@ class ThemeLiquidExtension extends Extension
         return [
             BlocksTag::class,
             ContentForSectionsTag::class,
-            SectionTag::class,
+            ContentForTag::class,
+            RegionTag::class,
             PlatformBlockTag::class,
             PlatformSlotTag::class,
         ];

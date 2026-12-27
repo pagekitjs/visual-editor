@@ -15,6 +15,7 @@ final readonly class CompiledTheme
      * @param  array<string, array<string, mixed>>  $bundles
      * @param  array<string, string>  $snippets
      * @param  array<string, string>  $assets
+     * @param  array<string, array<string, mixed>>  $regions
      */
     public function __construct(
         public string $digest,
@@ -28,6 +29,7 @@ final readonly class CompiledTheme
         public array $bundles,
         public array $snippets,
         public array $assets,
+        public array $regions = [],
     ) {}
 
     /**

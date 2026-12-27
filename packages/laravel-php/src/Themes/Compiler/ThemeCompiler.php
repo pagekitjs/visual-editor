@@ -33,6 +33,51 @@ final class ThemeCompiler
         $blocks = $this->compileSharedBlocks($package->files, $fragments);
         $publicBlockTypes = array_keys(array_filter($blocks, static fn (array $b): bool => ! $b['private']));
 
+        // Resolve container block accepts (e.g. `@theme` or explicit block lists)
+        foreach ($blocks as $blockType => $blockData) {
+            $blockSchema = $blockData['schema'];
+            $rawAccepts = is_array($blockSchema['accepts'] ?? null)
+                ? $blockSchema['accepts']
+                : (is_array($blockSchema['blocks'] ?? null) ? $blockSchema['blocks'] : []);
+
+            $resolvedAccepts = [];
+            $seenAccepts = [];
+
+            foreach ($rawAccepts as $entry) {
+                $ref = is_string($entry) ? $entry : (is_array($entry) && is_string($entry['type'] ?? null) ? $entry['type'] : null);
+
+                if ($ref === null) {
+                    continue;
+                }
+
+                if ($ref === '@theme') {
+                    foreach ($publicBlockTypes as $publicType) {
+                        if (! isset($seenAccepts[$publicType])) {
+                            $seenAccepts[$publicType] = true;
+                            $resolvedAccepts[] = $publicType;
+                        }
+                    }
+
+                    continue;
+                }
+
+                if (! isset($seenAccepts[$ref])) {
+                    $seenAccepts[$ref] = true;
+                    $resolvedAccepts[] = $ref;
+                }
+            }
+
+            $rejects = is_array($blockSchema['rejects'] ?? null) ? array_values($blockSchema['rejects']) : [];
+
+            if (! in_array('section:*', $rejects, true)) {
+                $rejects[] = 'section:*';
+            }
+
+            $blockSchema['accepts'] = $resolvedAccepts;
+            $blockSchema['rejects'] = $rejects;
+            $blocks[$blockType]['schema'] = $blockSchema;
+        }
+
         $sections = [];
 
         foreach ($package->sections as $sectionType => $sectionData) {
@@ -84,6 +129,7 @@ final class ThemeCompiler
             bundles: $package->bundles,
             snippets: $snippets,
             assets: $assets,
+            regions: $package->regions,
         );
     }
 

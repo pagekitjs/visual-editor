@@ -173,32 +173,46 @@ final class BlockRegistry
 
             foreach ($def->presets as $preset) {
                 $presetBlocks = is_array($preset['blocks'] ?? null) ? $preset['blocks'] : [];
-                $sectionPrefix = str_starts_with($def->type, 'section:')
-                    ? substr($def->type, strlen('section:'))
-                    : $def->type;
-
-                foreach ($presetBlocks as $child) {
-                    if (! is_array($child) || ! is_string($child['type'] ?? null)) {
-                        continue;
-                    }
-
-                    $childType = str_contains($child['type'], '.')
-                        ? $child['type']
-                        : "{$sectionPrefix}.{$child['type']}";
-
-                    if (! array_key_exists($childType, $blocks)) {
-                        $issues[] = new ManifestIssue(
-                            blockType: $def->type,
-                            code: 'unknown_preset_block',
-                            message: "Preset in [{$def->type}] references unknown block [{$childType}].",
-                            severity: 'warning',
-                        );
-                    }
-                }
+                $this->validatePresetBlocks($def->type, $presetBlocks, $blocks, $issues);
             }
         }
 
         return $issues;
+    }
+
+    /**
+     * Recursively validate preset block references against the global block registry.
+     *
+     * @param  array<int, mixed>  $presetBlocks
+     * @param  array<string, BlockDefinition>  $blocks
+     * @param  array<int, ManifestIssue>  $issues
+     */
+    private function validatePresetBlocks(
+        string $ownerType,
+        array $presetBlocks,
+        array $blocks,
+        array &$issues,
+    ): void {
+        foreach ($presetBlocks as $child) {
+            if (! is_array($child) || ! is_string($child['type'] ?? null)) {
+                continue;
+            }
+
+            $childType = $child['type'];
+
+            if (! array_key_exists($childType, $blocks)) {
+                $issues[] = new ManifestIssue(
+                    blockType: $ownerType,
+                    code: 'unknown_preset_block',
+                    message: "Preset in [{$ownerType}] references unknown block [{$childType}].",
+                    severity: 'warning',
+                );
+            }
+
+            if (is_array($child['blocks'] ?? null)) {
+                $this->validatePresetBlocks($ownerType, $child['blocks'], $blocks, $issues);
+            }
+        }
     }
 
     /**

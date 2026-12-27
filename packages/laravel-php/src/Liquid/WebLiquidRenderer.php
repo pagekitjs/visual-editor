@@ -5,14 +5,12 @@ namespace PagekitStudio\Liquid;
 use Keepsuit\Liquid\Environment;
 use Keepsuit\Liquid\Render\RenderContext;
 use Keepsuit\Liquid\Render\ResourceLimits;
-use RuntimeException;
 use PagekitStudio\Contracts\MenuResolver;
 use PagekitStudio\Contracts\Renderer;
 use PagekitStudio\Data\RenderedSection;
 use PagekitStudio\Data\RenderRequest;
 use PagekitStudio\Data\RenderResult;
 use PagekitStudio\Data\ThemePackage;
-use PagekitStudio\Pages\RichTextSanitizer;
 use PagekitStudio\Enums\RenderMode;
 use PagekitStudio\Liquid\Drops\BlockDrop;
 use PagekitStudio\Liquid\Drops\ColorDrop;
@@ -20,12 +18,15 @@ use PagekitStudio\Liquid\Drops\DropRegistry;
 use PagekitStudio\Liquid\Drops\MenuDrop;
 use PagekitStudio\Liquid\Drops\SectionDrop;
 use PagekitStudio\Liquid\Drops\ThemeDrop;
+use PagekitStudio\Pages\PageSchema;
+use PagekitStudio\Pages\RichTextSanitizer;
 use PagekitStudio\Storage\Contracts\ThemeStorage;
 use PagekitStudio\Themes\Compiler\CompiledTheme;
 use PagekitStudio\Themes\Compiler\ThemeCompiler;
 use PagekitStudio\Themes\ThemePackageLoader;
 use PagekitStudio\Themes\ThemeTokenCssGenerator;
 use PagekitStudio\Themes\ThemeTokenResolver;
+use RuntimeException;
 
 class WebLiquidRenderer implements Renderer
 {
@@ -47,6 +48,7 @@ class WebLiquidRenderer implements Renderer
         private readonly ?ThemeCompiler $themeCompiler = null,
         private readonly ?MenuResolver $menuResolver = null,
         private readonly DropRegistry $dropRegistry = new DropRegistry,
+        private readonly DynamicSourceResolver $dynamicSources = new DynamicSourceResolver,
     ) {}
 
     public function render(RenderRequest $request, ?ResourceLimits $resourceLimits = null): RenderResult
@@ -58,7 +60,10 @@ class WebLiquidRenderer implements Renderer
             extraAllowedClasses: $this->dropRegistry->allowedClasses(),
         );
 
-        $tokens = $this->tokenResolver->resolve($request->themeSettingsSchema !== [] ? $request->themeSettingsSchema : $package->settingsSchema, $request->settings);
+        $tokens = $this->tokenResolver->resolve(
+            $request->themeSettingsSchema !== [] ? $request->themeSettingsSchema : $package->settingsSchema,
+            $request->settings,
+        );
         $tokensCss = $this->cssGenerator->generateRootCss(
             $request->themeSettingsSchema !== [] ? $request->themeSettingsSchema : $package->settingsSchema,
             $request->settings,
@@ -101,13 +106,50 @@ class WebLiquidRenderer implements Renderer
             array_push($warnings, ...$rendered->warnings);
         }
 
-        // Collect chrome section styles if header/footer exist
-        foreach (['header', 'footer'] as $chromeType) {
-            $chromeCss = $package->sections[$chromeType]['style'] ?? null;
+        // Pre-render all defined regions so their CSS is collected into <style> before layout renders
+        $renderedRegions = [];
 
-            if (is_string($chromeCss) && $chromeCss !== '') {
-                $sectionStyles[$chromeType] = $chromeCss;
+        foreach ($this->collectAllRegions($package, $request) as $regionId => $regionData) {
+            $regionHtmlParts = [];
+            $regionSections = is_array($regionData['sections'] ?? null) ? $regionData['sections'] : [];
+            $regionOrder = is_array($regionData['order'] ?? null)
+                ? $regionData['order']
+                : array_keys($regionSections);
+
+            foreach ($regionOrder as $secId) {
+                if (! is_string($secId) || ! isset($regionSections[$secId]) || ! is_array($regionSections[$secId])) {
+                    continue;
+                }
+
+                $secData = $regionSections[$secId];
+
+                if (($secData['disabled'] ?? false) === true) {
+                    continue;
+                }
+
+                $rendered = $this->renderSingleSectionInternal(
+                    env: $env,
+                    package: $package,
+                    request: $request,
+                    sectionId: $secId,
+                    sectionData: $secData,
+                    sharedDrops: $sharedDrops,
+                );
+
+                $regionHtmlParts[] = $rendered->html;
+                $renderedSections[$secId] = $rendered->html;
+
+                if ($rendered->css !== '') {
+                    $sectionStyles[$rendered->type] = $rendered->css;
+                }
+
+                array_push($warnings, ...$rendered->warnings);
             }
+
+            $regionHtml = implode("\n", $regionHtmlParts);
+            $renderedRegions[$regionId] = $request->mode === RenderMode::Editor
+                ? "<!--BEGIN region: {$regionId}-->\n{$regionHtml}\n<!--END region: {$regionId}-->"
+                : $regionHtml;
         }
 
         $layoutName = is_string($request->page['layout'] ?? null) ? $request->page['layout'] : 'page';
@@ -126,44 +168,28 @@ class WebLiquidRenderer implements Renderer
             ]),
         );
         $layoutContext->setRegister('theme_digest', $request->themeDigest);
-        $layoutContext->setRegister('font_catalogue', (array) config('pagekit-studio.fonts', []));
+        $layoutContext->setRegister('font_catalogue', (array) $this->configValue('pagekit-studio.fonts', []));
 
-        $renderedSectionsHtml = implode("\n", $renderedSections);
+        $renderedSectionsHtml = implode("\n", array_intersect_key($renderedSections, array_flip($order)));
 
         if ($request->mode === RenderMode::Editor) {
             $renderedSectionsHtml = "<!--BEGIN region: main-->\n{$renderedSectionsHtml}\n<!--END region: main-->";
         }
 
         $layoutContext->setRegister('rendered_sections_html', $renderedSectionsHtml);
-        $layoutContext->setRegister('render_static_section', function (string $staticType) use ($env, $package, $request, $sharedDrops): string {
-            $sectionData = $this->resolveChromeSectionData($staticType, $request);
-
-            if (($sectionData['disabled'] ?? false) === true) {
-                return $request->mode === RenderMode::Editor
-                    ? "<!--BEGIN region: {$staticType}-->\n<!--END region: {$staticType}-->"
-                    : '';
+        $layoutContext->setRegister('render_region', function (string $regionId) use ($renderedRegions, $request): string {
+            if (array_key_exists($regionId, $renderedRegions)) {
+                return $renderedRegions[$regionId];
             }
 
-            $rendered = $this->renderSingleSectionInternal(
-                env: $env,
-                package: $package,
-                request: $request,
-                sectionId: $staticType,
-                sectionData: $sectionData,
-                sharedDrops: $sharedDrops,
-                isStaticChrome: false,
-            );
-
-            if ($request->mode === RenderMode::Editor) {
-                return "<!--BEGIN region: {$staticType}-->\n{$rendered->html}\n<!--END region: {$staticType}-->";
-            }
-
-            return $rendered->html;
+            return $request->mode === RenderMode::Editor
+                ? "<!--BEGIN region: {$regionId}-->\n<!--END region: {$regionId}-->"
+                : '';
         });
 
         $html = $env->parseString($layoutTemplate)->render($layoutContext);
 
-        $defaultTitle = (string) (config('pagekit-studio.default_title') ?? config('app.name', 'Site'));
+        $defaultTitle = (string) ($this->configValue('pagekit-studio.default_title') ?? $this->configValue('app.name', 'Site'));
         $title = is_string($request->context['title'] ?? null) && $request->context['title'] !== ''
             ? $request->context['title']
             : $defaultTitle;
@@ -182,17 +208,25 @@ class WebLiquidRenderer implements Renderer
 
     public function renderSection(RenderRequest $request, string $sectionId, ?ResourceLimits $resourceLimits = null): RenderedSection
     {
+        $package = $this->loadPackage($request);
         $sectionsMap = is_array($request->page['sections'] ?? null) ? $request->page['sections'] : [];
+        $sectionData = null;
 
         if (isset($sectionsMap[$sectionId]) && is_array($sectionsMap[$sectionId])) {
             $sectionData = $sectionsMap[$sectionId];
-        } elseif ($sectionId === 'header' || $sectionId === 'footer') {
-            $sectionData = $this->resolveChromeSectionData($sectionId, $request);
         } else {
-            throw new RuntimeException("Section '{$sectionId}' not found in page.");
+            foreach ($this->collectAllRegions($package, $request) as $regionData) {
+                if (is_array($regionData['sections'][$sectionId] ?? null)) {
+                    $sectionData = $regionData['sections'][$sectionId];
+                    break;
+                }
+            }
         }
 
-        $package = $this->loadPackage($request);
+        if ($sectionData === null) {
+            throw new RuntimeException("Section '{$sectionId}' not found in page or regions.");
+        }
+
         $env = $this->liquidFactory->make(
             themeFiles: $package->files,
             resourceLimits: $resourceLimits,
@@ -214,32 +248,34 @@ class WebLiquidRenderer implements Renderer
     }
 
     /**
-     * @return array<string, mixed>
+     * Collect all theme-defined and tenant-overridden regions for this render request.
+     *
+     * Resolution precedence per region ID:
+     * 1. Explicit `$request->regions[$id]`
+     * 2. Persisted `$request->settings['regions'][$id]`
+     * 3. Theme default `regions/{$id}.json` (`$package->regions[$id]`)
+     *
+     * @return array<string, array<string, mixed>>
      */
-    private function resolveChromeSectionData(string $staticType, RenderRequest $request): array
+    private function collectAllRegions(ThemePackage $package, RenderRequest $request): array
     {
-        $savedChrome = is_array($request->settings["{$staticType}_section"] ?? null)
-            ? $request->settings["{$staticType}_section"]
-            : [];
-        $staticSettings = is_array($savedChrome['settings'] ?? null) ? $savedChrome['settings'] : [];
+        $regions = $package->regions;
 
-        $sectionData = [
-            'type' => $staticType,
-            'settings' => $staticSettings,
-        ];
-
-        if (is_bool($savedChrome['disabled'] ?? null)) {
-            $sectionData['disabled'] = $savedChrome['disabled'];
+        if (is_array($request->settings['regions'] ?? null)) {
+            foreach ($request->settings['regions'] as $regionId => $regionData) {
+                if (is_string($regionId) && is_array($regionData)) {
+                    $regions[$regionId] = $regionData;
+                }
+            }
         }
 
-        if (is_array($savedChrome['blocks'] ?? null)) {
-            $sectionData['blocks'] = $savedChrome['blocks'];
-            $sectionData['block_order'] = is_array($savedChrome['block_order'] ?? null)
-                ? array_values($savedChrome['block_order'])
-                : array_keys($savedChrome['blocks']);
+        foreach ($request->regions as $regionId => $regionData) {
+            if (is_string($regionId) && is_array($regionData)) {
+                $regions[$regionId] = $regionData;
+            }
         }
 
-        return $sectionData;
+        return $regions;
     }
 
     /**
@@ -253,7 +289,6 @@ class WebLiquidRenderer implements Renderer
         string $sectionId,
         array $sectionData,
         array $sharedDrops,
-        bool $isStaticChrome = false,
     ): RenderedSection {
         $type = is_string($sectionData['type'] ?? null) ? $sectionData['type'] : '';
         $sectionPackage = $package->sections[$type] ?? null;
@@ -278,56 +313,37 @@ class WebLiquidRenderer implements Renderer
         $rawPalette = is_array($sharedDrops['theme']?->settings['color_palette'] ?? null)
             ? $sharedDrops['theme']->settings['color_palette']
             : (is_array($request->settings['color_palette'] ?? null) ? $request->settings['color_palette'] : []);
+
+        $resolvedSettings = $this->dynamicSources->resolveSettings($rawSettings, $sharedDrops);
         $sanitizedSettings = $this->hydrateSettingsDrops(
-            $this->sanitizeSectionSettings($rawSettings, $schema),
+            $this->sanitizeSectionSettings($resolvedSettings, $schema),
             is_array($schema['settings'] ?? null) ? $schema['settings'] : [],
             $rawPalette,
             $requestPath,
         );
 
-        $blockDrops = [];
-        $blocksMap = is_array($sectionData['blocks'] ?? null) ? $sectionData['blocks'] : [];
-        $blockOrder = is_array($sectionData['block_order'] ?? null) ? $sectionData['block_order'] : [];
+        $sectionProvides = is_array($schema['provides'] ?? null) ? $schema['provides'] : [];
+        $childScope = array_merge(
+            $sharedDrops,
+            $this->dynamicSources->resolveProvides($sectionProvides, $sanitizedSettings, $sharedDrops),
+        );
 
-        foreach ($blockOrder as $blockId) {
-            if (! is_string($blockId) || ! isset($blocksMap[$blockId]) || ! is_array($blocksMap[$blockId])) {
-                continue;
-            }
+        $blockDrops = $this->buildBlockDropsRecursive(
+            containerData: $sectionData,
+            sectionId: $sectionId,
+            sectionSchema: $schema,
+            compiled: $compiled,
+            package: $package,
+            request: $request,
+            scope: $childScope,
+            rawPalette: $rawPalette,
+            requestPath: $requestPath,
+            depth: 1,
+        );
 
-            $blockData = $blocksMap[$blockId];
-
-            if (($blockData['disabled'] ?? false) === true) {
-                continue;
-            }
-
-            $blockSettings = is_array($blockData['settings'] ?? null) ? $blockData['settings'] : [];
-            $childBlockType = is_string($blockData['type'] ?? null) ? $blockData['type'] : '';
-            $blockSettings = $this->sanitizeBlockSettings($blockSettings, $schema, $childBlockType);
-            $blockSettings = $this->hydrateBlockSettingsDrops($blockSettings, $schema, $childBlockType, $package, $rawPalette, $requestPath);
-
-            $isUuidBlockId = preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $blockId) === 1;
-            $dataBlockAttr = $isUuidBlockId ? $blockId : "{$sectionId}.{$blockId}";
-            $blockEditorAttrs = $request->mode === RenderMode::Editor
-                ? sprintf(
-                    'data-block="%s" data-block-id="%s" data-block-type="%s"',
-                    e($dataBlockAttr),
-                    e($blockId),
-                    e($childBlockType),
-                )
-                : '';
-
-            $blockDrops[] = new BlockDrop(
-                id: $blockId,
-                type: $childBlockType,
-                settings: $blockSettings,
-                disabled: false,
-                editor_attributes: $blockEditorAttrs,
-            );
-        }
-
-        $sectionEditorAttrs = (! $isStaticChrome && $request->mode === RenderMode::Editor)
+        $sectionEditorAttrs = $request->mode === RenderMode::Editor
             ? sprintf(
-                'data-block="%s" data-block-type="section.%s" data-section-id="%s" data-section-type="%s"',
+                'data-block="%s" data-block-type="section:%s" data-section-id="%s" data-section-type="%s"',
                 e($sectionId),
                 e($type),
                 e($sectionId),
@@ -344,19 +360,17 @@ class WebLiquidRenderer implements Renderer
             editor_attributes: $sectionEditorAttrs,
         );
 
-        $context = $env->newRenderContext(
-            staticData: array_merge($sharedDrops, [
-                'section' => $sectionDrop,
-            ]),
-        );
-        $context->setRegister('theme_digest', $request->themeDigest);
-        $context->setRegister('font_catalogue', (array) config('pagekit-studio.fonts', []));
+        $renderBlockFn = null;
+        $renderStaticBlockFn = null;
 
-        $context->setRegister('render_platform_block', function (string $blockType, RenderContext $ctx) use ($sanitizedSettings, $request): string {
-            return $this->platformBlocks->render($blockType, $sanitizedSettings, $request->context, $request->mode);
-        });
-
-        $context->setRegister('render_block', function (BlockDrop $block, SectionDrop $section) use ($env, $package, $sharedDrops, $request): string {
+        $renderBlockFn = function (BlockDrop $block, SectionDrop $section, ?array $extraScope = null) use (
+            $env,
+            $package,
+            $sharedDrops,
+            $request,
+            &$renderBlockFn,
+            &$renderStaticBlockFn,
+        ): string {
             $blockTemplatePath = "blocks/{$block->type}/web.liquid";
             $blockTemplate = $package->files[$blockTemplatePath] ?? null;
 
@@ -365,16 +379,102 @@ class WebLiquidRenderer implements Renderer
             }
 
             $blockContext = $env->newRenderContext(
-                staticData: array_merge($sharedDrops, [
+                staticData: array_merge($sharedDrops, $extraScope ?? [], [
                     'section' => $section,
                     'block' => $block,
                 ]),
             );
             $blockContext->setRegister('theme_digest', $request->themeDigest);
-            $blockContext->setRegister('font_catalogue', (array) config('pagekit-studio.fonts', []));
+            $blockContext->setRegister('font_catalogue', (array) $this->configValue('pagekit-studio.fonts', []));
+            $blockContext->setRegister('render_block', $renderBlockFn);
+            $blockContext->setRegister('render_static_block', $renderStaticBlockFn);
 
             return $env->parseString($blockTemplate)->render($blockContext);
+        };
+
+        $renderStaticBlockFn = function (
+            string $blockType,
+            string $blockId,
+            array $extraContext,
+            RenderContext $callerContext,
+        ) use (
+            $sectionId,
+            $sectionData,
+            $schema,
+            $compiled,
+            $package,
+            $request,
+            $childScope,
+            $rawPalette,
+            $requestPath,
+            $sectionDrop,
+            &$renderBlockFn,
+        ): string {
+            $activeBlock = $callerContext->get('block');
+            $existingDrop = null;
+
+            $searchList = $activeBlock instanceof BlockDrop ? $activeBlock->blocks : $sectionDrop->blocks;
+
+            foreach ($searchList as $candidate) {
+                if ($candidate instanceof BlockDrop && $candidate->id === $blockId) {
+                    $existingDrop = $candidate;
+                    break;
+                }
+            }
+
+            if ($existingDrop !== null && $existingDrop->disabled) {
+                return '';
+            }
+
+            $staticScope = array_merge($childScope, $extraContext);
+
+            if ($existingDrop === null) {
+                $persisted = is_array($sectionData['blocks'][$blockId] ?? null) ? $sectionData['blocks'][$blockId] : [];
+                $rawBlockSettings = is_array($persisted['settings'] ?? null)
+                    ? $persisted['settings']
+                    : $this->extractDefaultBlockSettings($blockType, $compiled, $package);
+
+                $resolvedBlockSettings = $this->dynamicSources->resolveSettings($rawBlockSettings, $staticScope);
+                $sanitizedBlockSettings = $this->sanitizeBlockSettings($resolvedBlockSettings, $schema, $blockType, $compiled);
+                $hydratedBlockSettings = $this->hydrateBlockSettingsDrops($sanitizedBlockSettings, $schema, $blockType, $package, $rawPalette, $requestPath);
+
+                $isUuid = preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $blockId) === 1;
+                $dataBlockAttr = $isUuid ? $blockId : "{$sectionId}.{$blockId}";
+                $editorAttrs = $request->mode === RenderMode::Editor
+                    ? sprintf(
+                        'data-block="%s" data-block-id="%s" data-block-type="%s" data-block-static="true"',
+                        e($dataBlockAttr),
+                        e($blockId),
+                        e($blockType),
+                    )
+                    : '';
+
+                $existingDrop = new BlockDrop(
+                    id: $blockId,
+                    type: $blockType,
+                    settings: $hydratedBlockSettings,
+                    disabled: false,
+                    editor_attributes: $editorAttrs,
+                    blocks: [],
+                    static: true,
+                );
+            }
+
+            return $renderBlockFn($existingDrop, $sectionDrop, $extraContext);
+        };
+
+        $context = $env->newRenderContext(
+            staticData: array_merge($sharedDrops, [
+                'section' => $sectionDrop,
+            ]),
+        );
+        $context->setRegister('theme_digest', $request->themeDigest);
+        $context->setRegister('font_catalogue', (array) $this->configValue('pagekit-studio.fonts', []));
+        $context->setRegister('render_platform_block', function (string $blockType, RenderContext $ctx) use ($sanitizedSettings, $request): string {
+            return $this->platformBlocks->render($blockType, $sanitizedSettings, $request->context, $request->mode);
         });
+        $context->setRegister('render_block', $renderBlockFn);
+        $context->setRegister('render_static_block', $renderStaticBlockFn);
 
         $html = $env->parseString($sectionPackage['web'])->render($context);
         $css = is_string($sectionPackage['style'] ?? null) ? $sectionPackage['style'] : '';
@@ -386,6 +486,135 @@ class WebLiquidRenderer implements Renderer
             css: $css,
             warnings: $warnings,
         );
+    }
+
+    /**
+     * Recursively hydrate `BlockDrop[]` up to `PageSchema::MAX_BLOCK_DEPTH`.
+     *
+     * @param  array<string, mixed>  $containerData
+     * @param  array<string, mixed>  $sectionSchema
+     * @param  array<string, mixed>  $scope
+     * @param  array<string, string>  $rawPalette
+     * @return array<int, BlockDrop>
+     */
+    private function buildBlockDropsRecursive(
+        array $containerData,
+        string $sectionId,
+        array $sectionSchema,
+        ?CompiledTheme $compiled,
+        ThemePackage $package,
+        RenderRequest $request,
+        array $scope,
+        array $rawPalette,
+        string $requestPath,
+        int $depth,
+    ): array {
+        if ($depth > PageSchema::MAX_BLOCK_DEPTH) {
+            return [];
+        }
+
+        $blocksMap = is_array($containerData['blocks'] ?? null) ? $containerData['blocks'] : [];
+        $blockOrder = is_array($containerData['block_order'] ?? null) ? $containerData['block_order'] : [];
+        $drops = [];
+
+        foreach ($blockOrder as $blockId) {
+            if (! is_string($blockId) || ! isset($blocksMap[$blockId]) || ! is_array($blocksMap[$blockId])) {
+                continue;
+            }
+
+            $blockData = $blocksMap[$blockId];
+            $isDisabled = ($blockData['disabled'] ?? false) === true;
+            $isStatic = ($blockData['static'] ?? false) === true;
+
+            if ($isDisabled && ! $isStatic) {
+                continue;
+            }
+
+            $childBlockType = is_string($blockData['type'] ?? null) ? $blockData['type'] : '';
+            $rawBlockSettings = is_array($blockData['settings'] ?? null) ? $blockData['settings'] : [];
+            $resolvedBlockSettings = $this->dynamicSources->resolveSettings($rawBlockSettings, $scope);
+            $sanitizedBlockSettings = $this->sanitizeBlockSettings($resolvedBlockSettings, $sectionSchema, $childBlockType, $compiled);
+            $hydratedBlockSettings = $this->hydrateBlockSettingsDrops($sanitizedBlockSettings, $sectionSchema, $childBlockType, $package, $rawPalette, $requestPath);
+
+            $blockSchema = $compiled?->blocks[$childBlockType]['schema'] ?? [];
+            $blockProvides = is_array($blockSchema['provides'] ?? null) ? $blockSchema['provides'] : [];
+            $childScope = array_merge(
+                $scope,
+                $this->dynamicSources->resolveProvides($blockProvides, $hydratedBlockSettings, $scope),
+            );
+
+            $nestedDrops = $this->buildBlockDropsRecursive(
+                containerData: $blockData,
+                sectionId: $sectionId,
+                sectionSchema: $sectionSchema,
+                compiled: $compiled,
+                package: $package,
+                request: $request,
+                scope: $childScope,
+                rawPalette: $rawPalette,
+                requestPath: $requestPath,
+                depth: $depth + 1,
+            );
+
+            $isUuidBlockId = preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $blockId) === 1;
+            $dataBlockAttr = $isUuidBlockId ? $blockId : "{$sectionId}.{$blockId}";
+            $staticAttr = $isStatic ? ' data-block-static="true"' : '';
+            $blockEditorAttrs = $request->mode === RenderMode::Editor
+                ? sprintf(
+                    'data-block="%s" data-block-id="%s" data-block-type="%s"%s',
+                    e($dataBlockAttr),
+                    e($blockId),
+                    e($childBlockType),
+                    $staticAttr,
+                )
+                : '';
+
+            $drops[] = new BlockDrop(
+                id: $blockId,
+                type: $childBlockType,
+                settings: $hydratedBlockSettings,
+                disabled: $isDisabled,
+                editor_attributes: $blockEditorAttrs,
+                blocks: $nestedDrops,
+                static: $isStatic,
+            );
+        }
+
+        return $drops;
+    }
+
+    /**
+     * Extract default settings from a shared block schema for unpersisted static blocks.
+     *
+     * @return array<string, mixed>
+     */
+    private function extractDefaultBlockSettings(string $blockType, ?CompiledTheme $compiled, ThemePackage $package): array
+    {
+        $defs = [];
+
+        if (is_array($compiled?->blocks[$blockType]['schema']['settings'] ?? null)) {
+            $defs = $compiled->blocks[$blockType]['schema']['settings'];
+        } else {
+            $path = "blocks/{$blockType}/schema.json";
+
+            if (isset($package->files[$path])) {
+                $decoded = json_decode($package->files[$path], true);
+
+                if (is_array($decoded['settings'] ?? null)) {
+                    $defs = $decoded['settings'];
+                }
+            }
+        }
+
+        $defaults = [];
+
+        foreach ($defs as $def) {
+            if (is_array($def) && is_string($def['id'] ?? null) && array_key_exists('default', $def)) {
+                $defaults[$def['id']] = $def['default'];
+            }
+        }
+
+        return $defaults;
     }
 
     /**
@@ -427,8 +656,12 @@ class WebLiquidRenderer implements Renderer
      * @param  array<string, mixed>  $schema
      * @return array<string, mixed>
      */
-    private function sanitizeBlockSettings(array $settings, array $schema, string $blockType): array
+    private function sanitizeBlockSettings(array $settings, array $schema, string $blockType, ?CompiledTheme $compiled = null): array
     {
+        if (is_array($compiled?->blocks[$blockType]['schema']['settings'] ?? null)) {
+            return $this->applySettingSanitization($settings, $compiled->blocks[$blockType]['schema']['settings']);
+        }
+
         $blocks = is_array($schema['blocks'] ?? null) ? $schema['blocks'] : [];
 
         foreach ($blocks as $blockDef) {
@@ -571,6 +804,15 @@ class WebLiquidRenderer implements Renderer
             $request->themeFilesPath,
             $this->themeStorage,
         );
+    }
+
+    private function configValue(string $key, mixed $default = null): mixed
+    {
+        if (function_exists('app') && app()->bound('config')) {
+            return config($key, $default);
+        }
+
+        return $default;
     }
 
     /**

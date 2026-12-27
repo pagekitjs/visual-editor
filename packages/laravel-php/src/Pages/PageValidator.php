@@ -23,12 +23,14 @@ class PageValidator
      *
      * @param  array<string, mixed>  $page
      * @param  array<string, array<string, mixed>>|null  $explicitSectionSchemas
+     * @param  array<string, array<string, mixed>>|null  $explicitBlockSchemas
      * @return array<int, ValidationIssue>
      */
     public function validate(
         array $page,
         ?string $themeVersion = null,
         ?array $explicitSectionSchemas = null,
+        ?array $explicitBlockSchemas = null,
     ): array {
         $issues = [];
 
@@ -152,7 +154,7 @@ class PageValidator
                 $this->validateUntypedSettingsSafety($settings, "{$sectionPath}/settings", $issues);
             }
 
-            $this->validateBlocks($section, $sectionPath, $schema, $issues);
+            $this->validateBlocks($section, $sectionPath, $schema, $explicitBlockSchemas ?? [], 1, $issues);
         }
 
         return $issues;
@@ -163,6 +165,7 @@ class PageValidator
      *
      * @param  array<string, mixed>  $page
      * @param  array<string, array<string, mixed>>|null  $explicitSectionSchemas
+     * @param  array<string, array<string, mixed>>|null  $explicitBlockSchemas
      *
      * @throws PageValidationException
      */
@@ -170,8 +173,9 @@ class PageValidator
         array $page,
         ?string $themeVersion = null,
         ?array $explicitSectionSchemas = null,
+        ?array $explicitBlockSchemas = null,
     ): void {
-        $issues = $this->validate($page, $themeVersion, $explicitSectionSchemas);
+        $issues = $this->validate($page, $themeVersion, $explicitSectionSchemas, $explicitBlockSchemas);
 
         if ($issues !== []) {
             throw new PageValidationException($issues);
@@ -293,41 +297,57 @@ class PageValidator
     }
 
     /**
-     * @param  array<string, mixed>  $section
-     * @param  array<string, mixed>|null  $sectionSchema
+     * Recursively validate blocks inside a section or container block (up to `PageSchema::MAX_BLOCK_DEPTH`).
+     *
+     * @param  array<string, mixed>  $container
+     * @param  array<string, mixed>|null  $containerSchema
+     * @param  array<string, array<string, mixed>>  $sharedBlockSchemas
      * @param  array<int, ValidationIssue>  $issues
      */
     private function validateBlocks(
-        array $section,
-        string $sectionPath,
-        ?array $sectionSchema,
+        array $container,
+        string $containerPath,
+        ?array $containerSchema,
+        array $sharedBlockSchemas,
+        int $depth,
         array &$issues,
     ): void {
-        $hasBlocks = array_key_exists('blocks', $section);
-        $hasBlockOrder = array_key_exists('block_order', $section);
+        $hasBlocks = array_key_exists('blocks', $container);
+        $hasBlockOrder = array_key_exists('block_order', $container);
 
         if (! $hasBlocks && ! $hasBlockOrder) {
             return;
         }
 
-        $blocks = is_array($section['blocks'] ?? null) ? $section['blocks'] : [];
-        $blockOrder = is_array($section['block_order'] ?? null) ? $section['block_order'] : [];
-
-        if ($hasBlocks && ! is_array($section['blocks'])) {
+        if ($depth > PageSchema::MAX_BLOCK_DEPTH) {
             $issues[] = new ValidationIssue(
-                path: "{$sectionPath}/blocks",
-                rule: 'type',
-                message: 'Section blocks must be an object map.',
+                path: "{$containerPath}/blocks",
+                rule: 'max_block_depth',
+                message: 'Nested blocks exceed the maximum depth of '.PageSchema::MAX_BLOCK_DEPTH.' levels.',
+                suggestion: 'Flatten nested container blocks to at most '.PageSchema::MAX_BLOCK_DEPTH.' levels deep.',
             );
 
             return;
         }
 
-        if ($hasBlockOrder && (! is_array($section['block_order']) || ! array_is_list($section['block_order']))) {
+        $blocks = is_array($container['blocks'] ?? null) ? $container['blocks'] : [];
+        $blockOrder = is_array($container['block_order'] ?? null) ? $container['block_order'] : [];
+
+        if ($hasBlocks && ! is_array($container['blocks'])) {
             $issues[] = new ValidationIssue(
-                path: "{$sectionPath}/block_order",
+                path: "{$containerPath}/blocks",
                 rule: 'type',
-                message: 'Section block_order must be a list of block IDs.',
+                message: 'Container blocks must be an object map.',
+            );
+
+            return;
+        }
+
+        if ($hasBlockOrder && (! is_array($container['block_order']) || ! array_is_list($container['block_order']))) {
+            $issues[] = new ValidationIssue(
+                path: "{$containerPath}/block_order",
+                rule: 'type',
+                message: 'Container block_order must be a list of block IDs.',
             );
 
             return;
@@ -335,27 +355,35 @@ class PageValidator
 
         $maxBlocks = PageSchema::MAX_BLOCKS_PER_SECTION;
 
-        if ($sectionSchema !== null && isset($sectionSchema['max_blocks']) && is_int($sectionSchema['max_blocks'])) {
-            $maxBlocks = min(PageSchema::MAX_BLOCKS_HARD_CAP, max(1, $sectionSchema['max_blocks']));
+        if ($containerSchema !== null && isset($containerSchema['max_blocks']) && is_int($containerSchema['max_blocks'])) {
+            $maxBlocks = min(PageSchema::MAX_BLOCKS_HARD_CAP, max(1, $containerSchema['max_blocks']));
         }
 
         if (count($blocks) > $maxBlocks) {
             $issues[] = new ValidationIssue(
-                path: "{$sectionPath}/blocks",
+                path: "{$containerPath}/blocks",
                 rule: 'max_blocks',
-                message: "Section exceeds the maximum of {$maxBlocks} block(s).",
-                suggestion: "Remove blocks so this section has at most {$maxBlocks} block(s).",
+                message: "Container exceeds the maximum of {$maxBlocks} block(s).",
+                suggestion: "Remove blocks so this container has at most {$maxBlocks} block(s).",
             );
         }
 
-        $this->validateOrderIntegrity($blocks, $blockOrder, "{$sectionPath}/blocks", "{$sectionPath}/block_order", $issues);
+        $this->validateOrderIntegrity($blocks, $blockOrder, "{$containerPath}/blocks", "{$containerPath}/block_order", $issues);
 
         $blockSchemaMap = [];
 
-        if ($sectionSchema !== null && is_array($sectionSchema['blocks'] ?? null)) {
-            foreach ($sectionSchema['blocks'] as $blockDef) {
+        if ($containerSchema !== null && is_array($containerSchema['blocks'] ?? null)) {
+            foreach ($containerSchema['blocks'] as $blockDef) {
                 if (is_array($blockDef) && is_string($blockDef['type'] ?? null)) {
                     $blockSchemaMap[$blockDef['type']] = $blockDef;
+                }
+            }
+        }
+
+        if ($containerSchema !== null && is_array($containerSchema['accepts'] ?? null)) {
+            foreach ($containerSchema['accepts'] as $acceptedType) {
+                if (is_string($acceptedType) && ! isset($blockSchemaMap[$acceptedType]) && isset($sharedBlockSchemas[$acceptedType])) {
+                    $blockSchemaMap[$acceptedType] = $sharedBlockSchemas[$acceptedType];
                 }
             }
         }
@@ -363,7 +391,7 @@ class PageValidator
         $blockTypeCounts = [];
 
         foreach ($blocks as $blockId => $block) {
-            $blockPath = "{$sectionPath}/blocks/{$blockId}";
+            $blockPath = "{$containerPath}/blocks/{$blockId}";
 
             if (! is_string($blockId) || preg_match(PageSchema::NODE_ID_PATTERN, $blockId) !== 1) {
                 $issues[] = new ValidationIssue(
@@ -395,6 +423,22 @@ class PageValidator
                 continue;
             }
 
+            if (array_key_exists('disabled', $block) && ! is_bool($block['disabled'])) {
+                $issues[] = new ValidationIssue(
+                    path: "{$blockPath}/disabled",
+                    rule: 'type',
+                    message: 'Block disabled flag must be a boolean.',
+                );
+            }
+
+            if (array_key_exists('static', $block) && ! is_bool($block['static'])) {
+                $issues[] = new ValidationIssue(
+                    path: "{$blockPath}/static",
+                    rule: 'type',
+                    message: 'Block static flag must be a boolean.',
+                );
+            }
+
             $blockTypeCounts[$blockType] = ($blockTypeCounts[$blockType] ?? 0) + 1;
 
             $blockSettings = is_array($block['settings'] ?? null) ? $block['settings'] : [];
@@ -407,36 +451,45 @@ class PageValidator
                 );
             }
 
-            if ($sectionSchema !== null) {
-                $blockDef = $blockSchemaMap[$blockType] ?? null;
+            $blockDef = null;
 
-                if ($blockDef === null) {
+            if ($containerSchema !== null) {
+                $isStaticBlock = ($block['static'] ?? false) === true;
+                $blockDef = $blockSchemaMap[$blockType] ?? ($isStaticBlock ? ($sharedBlockSchemas[$blockType] ?? null) : null);
+
+                if ($blockDef === null && ! $isStaticBlock) {
                     $issues[] = new ValidationIssue(
                         path: "{$blockPath}/type",
                         rule: 'unknown_block_type',
-                        message: "Block type '{$blockType}' is not allowed inside this section.",
+                        message: "Block type '{$blockType}' is not allowed inside this container.",
                         allowedValues: array_keys($blockSchemaMap),
                     );
 
                     continue;
                 }
 
-                if (isset($blockDef['limit']) && is_int($blockDef['limit']) && $blockTypeCounts[$blockType] > $blockDef['limit']) {
-                    $issues[] = new ValidationIssue(
-                        path: $blockPath,
-                        rule: 'block_limit',
-                        message: "Block type '{$blockType}' may appear at most {$blockDef['limit']} time(s) in this section.",
+                if ($blockDef !== null) {
+                    if (isset($blockDef['limit']) && is_int($blockDef['limit']) && $blockTypeCounts[$blockType] > $blockDef['limit']) {
+                        $issues[] = new ValidationIssue(
+                            path: $blockPath,
+                            rule: 'block_limit',
+                            message: "Block type '{$blockType}' may appear at most {$blockDef['limit']} time(s) in this container.",
+                        );
+                    }
+
+                    $this->validateSettingsAgainstSchema(
+                        $blockSettings,
+                        is_array($blockDef['settings'] ?? null) ? $blockDef['settings'] : [],
+                        "{$blockPath}/settings",
+                        $issues,
                     );
                 }
-
-                $this->validateSettingsAgainstSchema(
-                    $blockSettings,
-                    is_array($blockDef['settings'] ?? null) ? $blockDef['settings'] : [],
-                    "{$blockPath}/settings",
-                    $issues,
-                );
             } else {
                 $this->validateUntypedSettingsSafety($blockSettings, "{$blockPath}/settings", $issues);
+            }
+
+            if (array_key_exists('blocks', $block) || array_key_exists('block_order', $block)) {
+                $this->validateBlocks($block, $blockPath, $blockDef, $sharedBlockSchemas, $depth + 1, $issues);
             }
         }
     }
