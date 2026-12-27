@@ -1,0 +1,35 @@
+{
+  "id": "header",
+  "name": "Header",
+  "sections": {
+    "announcement_1": {
+      "type": "announcement_bar",
+      "settings": {
+        "message": "Free shipping on orders over $50"
+      }
+    },
+    "main_header": {
+      "type": "header",
+      "settings": {
+        "sticky": true
+      },
+      "blocks": {
+        "logo_1": {
+          "type": "logo",
+          "static": true,
+          "settings": {
+            "text": "@workspace.name"
+          }
+        },
+        "nav_1": {
+          "type": "menu",
+          "settings": {
+            "menu": "main"
+          }
+        }
+      },
+      "block_order": ["logo_1", "nav_1"]
+    }
+  },
+  "order": ["announcement_1", "main_header"]
+}

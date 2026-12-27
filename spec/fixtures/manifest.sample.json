@@ -6,6 +6,7 @@
       "type": "section:hero",
       "kind": "section",
       "name": "Hero",
+      "description": "Opening hero container section.",
       "settings": [
         {
           "id": "heading",
@@ -25,8 +26,8 @@
           "default": "center"
         }
       ],
-      "accepts": ["button", "text"],
-      "rejects": [],
+      "accepts": ["group", "button", "text"],
+      "rejects": ["section:*"],
       "private": false,
       "static": false,
       "ghost": false,
@@ -36,15 +37,61 @@
       "presets": [
         {
           "name": "Default Hero",
+          "description": "Centered hero with action group.",
+          "icon": "<svg viewBox=\"0 0 24 24\"></svg>",
+          "category": "Sections",
+          "preview_image": null,
           "settings": { "heading": "Welcome" },
           "blocks": [
-            { "type": "button", "settings": { "label": "Explore" } }
+            {
+              "type": "group",
+              "settings": { "direction": "row" },
+              "blocks": [
+                { "type": "button", "settings": { "label": "Explore" } }
+              ]
+            }
           ]
         }
       ],
-      "icon": "sparkles",
-      "category": "layout",
+      "icon": "<svg viewBox=\"0 0 24 24\"></svg>",
+      "category": "Sections",
       "preview_image": null,
+      "preview": {
+        "settings": { "heading": "Hero Preview" }
+      },
+      "provides": {
+        "hero_align": "settings.align"
+      },
+      "meta": {}
+    },
+    {
+      "type": "group",
+      "kind": "block",
+      "name": "Group",
+      "description": "Flexible container block for nesting child blocks.",
+      "settings": [
+        {
+          "id": "direction",
+          "type": "select",
+          "label": "Direction",
+          "options": ["row", "column"],
+          "default": "column"
+        }
+      ],
+      "accepts": ["button", "text"],
+      "rejects": ["section:*"],
+      "private": false,
+      "static": false,
+      "ghost": false,
+      "repeated": false,
+      "limit": null,
+      "max_blocks": 20,
+      "presets": [],
+      "icon": "<svg viewBox=\"0 0 24 24\"></svg>",
+      "category": "Layout",
+      "preview_image": null,
+      "preview": null,
+      "provides": {},
       "meta": {}
     }
   ],

@@ -73,23 +73,48 @@
         "multiline": { "type": "boolean" }
       }
     },
-    "sectionPreset": {
+    "presetBlock": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": true,
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string" },
+        "name": { "type": "string" },
+        "static": { "type": "boolean" },
+        "settings": { "type": "object", "additionalProperties": true },
+        "blocks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/presetBlock" }
+        }
+      }
+    },
+    "blockPreset": {
       "type": "object",
       "required": ["name"],
       "additionalProperties": true,
       "properties": {
         "name": { "type": "string" },
+        "description": { "type": ["string", "null"] },
+        "icon": { "type": ["string", "null"] },
+        "category": { "type": ["string", "null"] },
+        "preview_image": { "type": ["string", "null"] },
         "settings": { "type": "object", "additionalProperties": true },
         "blocks": {
           "type": "array",
-          "items": {
-            "type": "object",
-            "required": ["type"],
-            "properties": {
-              "type": { "type": "string" },
-              "settings": { "type": "object", "additionalProperties": true }
-            }
-          }
+          "items": { "$ref": "#/$defs/presetBlock" }
+        }
+      }
+    },
+    "blockPreview": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "image": { "type": ["string", "null"] },
+        "settings": { "type": "object", "additionalProperties": true },
+        "blocks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/presetBlock" }
         }
       }
     },
@@ -101,6 +126,7 @@
         "type": { "type": "string", "minLength": 1, "maxLength": 64 },
         "kind": { "enum": ["section", "block", "platform"] },
         "name": { "type": "string", "minLength": 1 },
+        "description": { "type": ["string", "null"] },
         "settings": {
           "type": "array",
           "items": { "$ref": "#/$defs/settingSchema" }
@@ -115,11 +141,21 @@
         "max_blocks": { "type": ["integer", "null"], "minimum": 0 },
         "presets": {
           "type": "array",
-          "items": { "$ref": "#/$defs/sectionPreset" }
+          "items": { "$ref": "#/$defs/blockPreset" }
         },
         "icon": { "type": ["string", "null"] },
         "category": { "type": ["string", "null"] },
         "preview_image": { "type": ["string", "null"] },
+        "preview": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/blockPreview" }
+          ]
+        },
+        "provides": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
         "meta": { "type": "object", "additionalProperties": true }
       }
     },
