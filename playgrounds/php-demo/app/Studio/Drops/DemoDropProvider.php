@@ -28,9 +28,9 @@ class DemoDropProvider implements DropProvider
             'document' => new DocumentDrop(
                 id: is_string($request->context['document_id'] ?? null) ? $request->context['document_id'] : '',
                 title: is_string($request->context['title'] ?? null) ? $request->context['title'] : '',
-                kind: is_string($request->document['kind'] ?? null) ? $request->document['kind'] : 'page',
-                channel: $request->channel->value,
-                layout: is_string($request->document['layout'] ?? null) ? $request->document['layout'] : 'page',
+                kind: is_string($request->context['kind'] ?? null) ? $request->context['kind'] : 'page',
+                channel: is_string($request->context['channel'] ?? null) ? $request->context['channel'] : 'web',
+                layout: is_string($request->page['layout'] ?? null) ? $request->page['layout'] : 'page',
             ),
         ];
 

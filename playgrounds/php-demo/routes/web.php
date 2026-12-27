@@ -10,7 +10,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 // Pagekit Studio Visual Theme Editor Demo
-Route::get('/', [StudioPageController::class, 'index'])->name('studio.index');
+Route::get('/', [StudioPageController::class, 'index'])->name('studio.home');
+Route::get('/studio', [StudioPageController::class, 'index'])->name('studio.index');
 Route::get('/studio/{document}', [StudioPageController::class, 'show'])->name('studio.editor');
 Route::get('/pages/{document:slug}', [StudioPageController::class, 'publicPreview'])->name('studio.public-page');
 

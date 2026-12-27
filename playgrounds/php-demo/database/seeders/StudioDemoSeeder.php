@@ -10,47 +10,65 @@ class StudioDemoSeeder extends Seeder
 {
     public function run(): void
     {
-        StudioThemeSetting::query()->firstOrCreate(
+        StudioThemeSetting::query()->updateOrCreate(
             ['tenant_id' => 'demo'],
             [
                 'theme_id' => 'default',
                 'theme_version' => '2.0.0',
                 'settings' => [
-                    'header_section' => [
-                        'settings' => [
-                            'sticky' => true,
-                        ],
-                        'blocks' => [
-                            'h_logo' => [
-                                'type' => 'logo',
-                                'settings' => ['text' => 'Pagekit Studio'],
-                            ],
-                            'h_menu' => [
-                                'type' => 'menu',
-                                'settings' => ['menu' => 'main'],
-                            ],
-                            'h_cta' => [
-                                'type' => 'button',
-                                'settings' => [
-                                    'label' => 'Enroll now',
-                                    'url' => '/pages/checkout',
-                                    'style' => 'primary',
+                    'regions' => [
+                        'header' => [
+                            'id' => 'header',
+                            'name' => 'Header',
+                            'sections' => [
+                                'main_header' => [
+                                    'type' => 'header',
+                                    'settings' => [
+                                        'sticky' => true,
+                                    ],
+                                    'blocks' => [
+                                        'h_logo' => [
+                                            'type' => 'logo',
+                                            'settings' => ['text' => 'Pagekit Studio'],
+                                        ],
+                                        'h_menu' => [
+                                            'type' => 'menu',
+                                            'settings' => ['menu' => 'main'],
+                                        ],
+                                        'h_cta' => [
+                                            'type' => 'button',
+                                            'settings' => [
+                                                'label' => 'Enroll now',
+                                                'url' => '/pages/checkout',
+                                                'style' => 'primary',
+                                            ],
+                                        ],
+                                    ],
+                                    'block_order' => ['h_logo', 'h_menu', 'h_cta'],
                                 ],
                             ],
+                            'order' => ['main_header'],
                         ],
-                        'block_order' => ['h_logo', 'h_menu', 'h_cta'],
-                    ],
-                    'footer_section' => [
-                        'settings' => [
-                            'copyright' => '© Pagekit Studio Demo. All rights reserved.',
-                        ],
-                        'blocks' => [
-                            'f_menu' => [
-                                'type' => 'menu',
-                                'settings' => ['menu' => 'footer'],
+                        'footer' => [
+                            'id' => 'footer',
+                            'name' => 'Footer',
+                            'sections' => [
+                                'main_footer' => [
+                                    'type' => 'footer',
+                                    'settings' => [
+                                        'copyright' => '© Pagekit Studio Demo. All rights reserved.',
+                                    ],
+                                    'blocks' => [
+                                        'f_menu' => [
+                                            'type' => 'menu',
+                                            'settings' => ['menu' => 'footer'],
+                                        ],
+                                    ],
+                                    'block_order' => ['f_menu'],
+                                ],
                             ],
+                            'order' => ['main_footer'],
                         ],
-                        'block_order' => ['f_menu'],
                     ],
                 ],
             ],
@@ -79,29 +97,34 @@ class StudioDemoSeeder extends Seeder
 
         foreach ($templates as $spec) {
             $templatePath = resource_path("themes/default/templates/{$spec['template']}");
-            $content = is_file($templatePath)
+            $raw = is_file($templatePath)
                 ? json_decode((string) file_get_contents($templatePath), true)
                 : [
                     'schema_version' => '2.0',
-                    'kind' => 'page',
-                    'channel' => 'web',
                     'layout' => 'page',
                     'sections' => [],
                     'order' => [],
                 ];
 
-            if (! is_array($content)) {
+            if (! is_array($raw)) {
                 continue;
             }
 
-            StudioDocument::query()->firstOrCreate(
+            $content = [
+                'schema_version' => is_string($raw['schema_version'] ?? null) ? $raw['schema_version'] : '2.0',
+                'layout' => is_string($raw['layout'] ?? null) ? $raw['layout'] : 'page',
+                'sections' => is_array($raw['sections'] ?? null) ? $raw['sections'] : [],
+                'order' => is_array($raw['order'] ?? null) ? array_values($raw['order']) : [],
+            ];
+
+            StudioDocument::query()->updateOrCreate(
                 ['id' => $spec['id']],
                 [
                     'title' => $spec['title'],
                     'slug' => $spec['slug'],
-                    'kind' => is_string($content['kind'] ?? null) ? $content['kind'] : 'page',
-                    'channel' => is_string($content['channel'] ?? null) ? $content['channel'] : 'web',
-                    'layout' => is_string($content['layout'] ?? null) ? $content['layout'] : 'page',
+                    'kind' => is_string($raw['kind'] ?? null) ? $raw['kind'] : 'page',
+                    'channel' => is_string($raw['channel'] ?? null) ? $raw['channel'] : 'web',
+                    'layout' => $content['layout'],
                     'status' => 'published',
                     'version' => 1,
                     'draft_content' => $content,

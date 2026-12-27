@@ -8,7 +8,6 @@ use PagekitStudio\Contracts\SectionRenderer;
 use PagekitStudio\Contracts\TenantContext;
 use PagekitStudio\Data\RenderedSectionPayload;
 use PagekitStudio\Data\RenderRequest;
-use PagekitStudio\Enums\DocumentChannel;
 use PagekitStudio\Enums\RenderMode;
 use PagekitStudio\Liquid\WebLiquidRenderer;
 use PagekitStudio\Themes\ThemePackageLoader;
@@ -25,9 +24,9 @@ final class DemoSectionRenderer implements SectionRenderer
         private readonly ThemeTokenCssGenerator $tokenCssGenerator,
     ) {}
 
-    public function renderPreviewDocument(TenantContext $tenant, string $documentId, string $cspNonce): string
+    public function renderPreviewPage(TenantContext $tenant, string $pageId, string $cspNonce): string
     {
-        $document = StudioDocument::query()->findOrFail($documentId);
+        $document = StudioDocument::query()->findOrFail($pageId);
         $request = $this->buildRenderRequest(
             tenant: $tenant,
             document: $document,
@@ -52,13 +51,13 @@ final class DemoSectionRenderer implements SectionRenderer
 
     public function renderSection(
         TenantContext $tenant,
-        string $documentId,
+        string $pageId,
         string $sectionId,
         ?array $contentOverride = null,
         ?array $settingsOverride = null,
         string $mode = 'editor',
     ): RenderedSectionPayload {
-        $document = StudioDocument::query()->findOrFail($documentId);
+        $document = StudioDocument::query()->findOrFail($pageId);
         $renderMode = $mode === 'preview' ? RenderMode::Preview : RenderMode::Editor;
 
         $request = $this->buildRenderRequest(
@@ -81,7 +80,7 @@ final class DemoSectionRenderer implements SectionRenderer
 
     public function renderThemeTokensCss(
         TenantContext $tenant,
-        string $documentId,
+        string $pageId,
         array $settingsOverride,
     ): string {
         $themeDir = resource_path('themes/default');
@@ -111,14 +110,13 @@ final class DemoSectionRenderer implements SectionRenderer
         $savedSettings = $this->savedSettings($tenant);
 
         return new RenderRequest(
-            channel: DocumentChannel::tryFrom($document->channel) ?? DocumentChannel::Web,
             mode: $mode,
             themeId: 'default',
             themeVersion: (string) ($package->manifest['semver'] ?? '2.0.0'),
             themeDigest: $package->digest,
             themeFilesPath: $themeDir,
             themeSettingsSchema: $package->settingsSchema,
-            document: $contentOverride ?? $document->draft_content,
+            page: $contentOverride ?? $document->draft_content,
             settings: $settingsOverride !== null ? array_merge($savedSettings, $settingsOverride) : $savedSettings,
             context: [
                 'document_id' => $document->id,

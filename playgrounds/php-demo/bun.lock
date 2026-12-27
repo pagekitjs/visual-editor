@@ -8,7 +8,7 @@
         "@inertiajs/vue3": "^3.0.0",
         "@laravel/passkeys": "^0.2.0",
         "@lucide/vue": "^1.17.0",
-        "@pagekit-studio/vue": "file:../../packages/vue",
+        "@pagekitjs/visual-studio": "file:../../packages/vue",
         "@vueuse/core": "^12.8.2",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
@@ -181,8 +181,6 @@
 
     "@oxlint/plugins": ["@oxlint/plugins@1.94.0", "", {}, "sha512-YT6htikBOBQ00XDxZpRZLZ0anEDo7h9s4+YvjRU0/Ng/cLd0D6SZQ3tsms4g/GDer/z8UKlegC5iptEfyRXJcw=="],
 
-    "@pagekit-studio/vue": ["@pagekit-studio/vue@file:../../packages/vue", { "dependencies": { "@pagekitjs/core": "^1.4.1", "@pagekitjs/editor": "^1.4.1", "@pagekitjs/plugin-common-properties": "^1.4.1", "@pagekitjs/preview-client": "^1.4.1", "@pagekitjs/preview-client-html": "^1.4.1", "@pagekitjs/types": "^1.4.1", "morphdom": "^2.7.5" }, "peerDependencies": { "vue": "^3.5.0" } }],
-
     "@pagekitjs/core": ["@pagekitjs/core@1.4.1", "", { "dependencies": { "@pagekitjs/event-bus": "1.4.1", "@pagekitjs/types": "1.4.1" }, "peerDependencies": { "vue": "^3.0.0" } }, "sha512-lHLl90pSxdeJnypBi00csDtBb6vAHhqaidBNlWCgJib9AkJ1FJ0fjWmX94HMZFuNsqMwAjWDisPF+xEbdRyn8w=="],
 
     "@pagekitjs/editor": ["@pagekitjs/editor@1.4.1", "", { "dependencies": { "@pagekitjs/core": "1.4.1", "@pagekitjs/event-bus": "1.4.1", "@pagekitjs/messenger": "1.4.1", "@pagekitjs/types": "1.4.1", "vue": "^3.5.17", "vue-draggable-plus": "^0.6.0" } }, "sha512-W0bx6uDg2Byjd67YcqTL0sWKLU8do2NpMJrv+/Byj0YNFf84L5IBtvwQ+UrN8aCMhsFSU9+PX4xgLo25au+7UQ=="],
@@ -198,6 +196,8 @@
     "@pagekitjs/preview-client-html": ["@pagekitjs/preview-client-html@1.4.1", "", {}, "sha512-Tzhvv62wPayr2hMrMsvV5EN5XmBZStuEH3VuN10WYpzCGTWDqHga/6aqQBVEN0nGp3RVcZNGnxU7WtM60+WsnQ=="],
 
     "@pagekitjs/types": ["@pagekitjs/types@1.4.1", "", {}, "sha512-IjQOj9sHxMemylc2OCgQirE+B9BjCtUt4+x71KvfEARMxuXc5xzdcXLWxLbYstwfsuzEkk0gY34Clw9LVDgkYw=="],
+
+    "@pagekitjs/visual-studio": ["@pagekitjs/visual-studio@file:../../packages/vue", { "dependencies": { "@pagekitjs/core": "^1.4.1", "@pagekitjs/editor": "^1.4.1", "@pagekitjs/plugin-common-properties": "^1.4.1", "@pagekitjs/preview-client": "^1.4.1", "@pagekitjs/preview-client-html": "^1.4.1", "@pagekitjs/types": "^1.4.1", "morphdom": "^2.7.5" }, "peerDependencies": { "vue": "^3.5.0" } }],
 
     "@polka/url": ["@polka/url@1.0.0-next.29", "", {}, "sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww=="],
 

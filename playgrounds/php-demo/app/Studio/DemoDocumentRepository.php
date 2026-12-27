@@ -6,40 +6,38 @@ use App\Models\StudioDocument;
 use App\Models\StudioThemeSetting;
 use Illuminate\Support\Facades\DB;
 use PagekitStudio\Blocks\BlockContext;
-use PagekitStudio\Contracts\DocumentRepository;
+use PagekitStudio\Contracts\PageRepository;
 use PagekitStudio\Contracts\TenantContext;
-use PagekitStudio\Documents\DocumentValidator;
-use PagekitStudio\Documents\PatchEngine;
-use PagekitStudio\Exceptions\DocumentPatchException;
+use PagekitStudio\Pages\PageValidator;
+use PagekitStudio\Pages\PatchEngine;
+use PagekitStudio\Exceptions\PagePatchException;
 
 /**
  * Eloquent-backed `DocumentRepository` implementing optimistic concurrency (`base_version`),
  * server-side validation, atomic `PatchEngine` updates, and publishing.
  */
-final class DemoDocumentRepository implements DocumentRepository
+final class DemoDocumentRepository implements PageRepository
 {
     public function __construct(
         private readonly PatchEngine $patchEngine,
-        private readonly DocumentValidator $validator,
+        private readonly PageValidator $validator,
     ) {}
 
-    public function resolveBlockContext(TenantContext $tenant, string $documentId): BlockContext
+    public function resolveBlockContext(TenantContext $tenant, string $pageId): BlockContext
     {
-        $document = StudioDocument::query()->findOrFail($documentId);
+        $document = StudioDocument::query()->findOrFail($pageId);
         $themeSetting = StudioThemeSetting::query()->where('tenant_id', (string) $tenant->id())->first();
 
         return new BlockContext(
             tenantId: $tenant->id(),
-            themeVersionId: $themeSetting->theme_version ?? '2.0.0',
-            channel: $document->channel,
-            documentKind: $document->kind,
             themeId: $themeSetting->theme_id ?? 'default',
+            themeVersion: $themeSetting->theme_version ?? '2.0.0',
         );
     }
 
-    public function getState(TenantContext $tenant, string $documentId): array
+    public function getState(TenantContext $tenant, string $pageId): array
     {
-        $document = StudioDocument::query()->findOrFail($documentId);
+        $document = StudioDocument::query()->findOrFail($pageId);
 
         return [
             'id' => $document->id,
@@ -55,11 +53,11 @@ final class DemoDocumentRepository implements DocumentRepository
         ];
     }
 
-    public function applyOps(TenantContext $tenant, string $documentId, int $baseVersion, array $ops): array
+    public function applyOps(TenantContext $tenant, string $pageId, int $baseVersion, array $ops): array
     {
-        return DB::transaction(function () use ($documentId, $baseVersion, $ops): array {
+        return DB::transaction(function () use ($pageId, $baseVersion, $ops): array {
             /** @var StudioDocument $document */
-            $document = StudioDocument::query()->lockForUpdate()->findOrFail($documentId);
+            $document = StudioDocument::query()->lockForUpdate()->findOrFail($pageId);
 
             if ($document->version !== $baseVersion) {
                 return [
@@ -75,7 +73,7 @@ final class DemoDocumentRepository implements DocumentRepository
 
             try {
                 $outcome = $this->patchEngine->apply($document->draft_content, $ops);
-            } catch (DocumentPatchException $e) {
+            } catch (PagePatchException $e) {
                 return [
                     'status' => 422,
                     'body' => [
@@ -127,10 +125,10 @@ final class DemoDocumentRepository implements DocumentRepository
         });
     }
 
-    public function publish(TenantContext $tenant, string $documentId): array
+    public function publish(TenantContext $tenant, string $pageId): array
     {
         /** @var StudioDocument $document */
-        $document = StudioDocument::query()->findOrFail($documentId);
+        $document = StudioDocument::query()->findOrFail($pageId);
 
         $publishedAt = now();
         $document->published_content = $document->draft_content;

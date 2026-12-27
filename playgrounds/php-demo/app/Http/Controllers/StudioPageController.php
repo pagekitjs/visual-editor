@@ -40,44 +40,36 @@ class StudioPageController extends Controller
 
         $manifest = $blockRegistry->resolve(new BlockContext(
             tenantId: $tenant->id(),
-            themeVersionId: $themeVersion,
-            channel: $document->channel,
-            documentKind: $document->kind,
             themeId: 'default',
+            themeVersion: $themeVersion,
         ));
 
-        $chromeSections = [];
+        $regions = $package->regions;
 
-        foreach (['header', 'footer'] as $chromeKey) {
-            $chromePayload = $savedSettings["{$chromeKey}_section"] ?? null;
-
-            if (is_array($chromePayload)) {
-                $chromeSections[$chromeKey] = array_merge(
-                    ['type' => $chromeKey],
-                    $chromePayload,
-                );
+        if (is_array($savedSettings['regions'] ?? null)) {
+            foreach ($savedSettings['regions'] as $regionId => $regionData) {
+                if (is_string($regionId) && is_array($regionData)) {
+                    $regions[$regionId] = $regionData;
+                }
             }
         }
 
-        $documentsList = StudioDocument::query()
+        $pagesList = StudioDocument::query()
             ->orderBy('title')
             ->get()
             ->map(static fn (StudioDocument $doc): array => [
-                'id' => $doc->id,
+                'id' => (string) $doc->id,
                 'name' => $doc->title,
-                'kind' => $doc->kind,
                 'status' => $doc->status,
-                'url' => route('studio.editor', ['document' => $doc->id]),
+                'edit_url' => route('studio.editor', ['document' => $doc->id]),
             ])
             ->values()
             ->all();
 
         $bootstrap = new StudioBootstrap(
-            document: [
-                'id' => $document->id,
+            page: [
+                'id' => (string) $document->id,
                 'name' => $document->title,
-                'kind' => $document->kind,
-                'channel' => $document->channel,
                 'status' => $document->status,
                 'version_number' => $document->version,
                 'content' => $document->draft_content,
@@ -93,12 +85,12 @@ class StudioPageController extends Controller
                 'settings_values' => $savedSettings,
             ],
             manifest: $manifest,
-            chromeSections: $chromeSections,
-            documents: $documentsList,
+            regions: $regions,
+            pages: $pagesList,
             pickers: [
-                'link_list' => [
-                    ['value' => 'main', 'label' => 'Main Navigation'],
-                    ['value' => 'footer', 'label' => 'Footer Links'],
+                'menu' => [
+                    ['id' => 'main-menu', 'value' => 'main-menu', 'label' => 'Main Navigation'],
+                    ['id' => 'footer-menu', 'value' => 'footer-menu', 'label' => 'Footer Links'],
                 ],
             ],
             endpoints: [

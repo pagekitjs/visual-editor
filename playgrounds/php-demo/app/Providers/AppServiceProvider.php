@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
-use PagekitStudio\Contracts\DocumentRepository;
+use PagekitStudio\Contracts\PageRepository;
 use PagekitStudio\Contracts\MenuResolver;
 use PagekitStudio\Contracts\SectionRenderer;
 use PagekitStudio\Contracts\SectionSchemaRepository;
@@ -34,7 +34,7 @@ class AppServiceProvider extends ServiceProvider
         ));
         $this->app->singleton(TenantContext::class, DemoTenantContext::class);
         $this->app->singleton(SectionSchemaRepository::class, DemoSectionSchemaRepository::class);
-        $this->app->singleton(DocumentRepository::class, DemoDocumentRepository::class);
+        $this->app->singleton(PageRepository::class, DemoDocumentRepository::class);
         $this->app->singleton(ThemeSettingsRepository::class, DemoThemeSettingsRepository::class);
         $this->app->singleton(SectionRenderer::class, DemoSectionRenderer::class);
         $this->app->singleton(MenuResolver::class, DemoMenuResolver::class);
