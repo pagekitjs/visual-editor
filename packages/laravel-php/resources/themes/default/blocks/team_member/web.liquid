@@ -1,5 +1,4 @@
-{%- assign img_val = block.settings.photo | default: '/_theme/default/assets/images/picture-team-00-2x.webp' -%}
-{%- capture img_src -%}{% render 'asset-src', src: img_val %}{%- endcapture -%}{%- assign img_src = img_src | strip -%}
+{%- assign img_src = block.settings.photo | default: '/_theme/default/assets/images/picture-team-00-2x.webp' -%}
 <article
   class="bn-team-card"
   {{ block.editor_attributes }}

@@ -1,5 +1,4 @@
-{%- assign img_val = block.settings.image | default: '/_theme/default/assets/images/logo-01-2x.webp' -%}
-{%- capture img_src -%}{% render 'asset-src', src: img_val %}{%- endcapture -%}{%- assign img_src = img_src | strip -%}
+{%- assign img_src = block.settings.image | default: '/_theme/default/assets/images/logo-01-2x.webp' -%}
 <div
   class="bn-partner-logo"
   {{ block.editor_attributes }}

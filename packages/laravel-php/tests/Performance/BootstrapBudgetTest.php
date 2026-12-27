@@ -63,6 +63,7 @@ final class BootstrapBudgetTest extends TestCase
         ));
 
         // When manifest is present, EditorBootstrap omits theme.sections completely
+        $this->assertGreaterThanOrEqual(46, count($manifest->blocks));
         $manifestBytes = strlen((string) json_encode($manifest->toArray()));
         $settingsBytes = strlen((string) json_encode($package->settingsSchema));
         $bootstrapBytes = $manifestBytes + $settingsBytes;

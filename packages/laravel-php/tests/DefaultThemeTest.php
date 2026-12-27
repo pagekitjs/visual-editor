@@ -156,7 +156,7 @@ final class DefaultThemeTest extends TestCase
                 $this->assertStringContainsString('bn-header', $result->html);
                 $this->assertStringContainsString('bn-footer', $result->html);
                 $this->assertStringContainsString('--theme-palette-color1: #fb4d17;', $result->html);
-                $this->assertStringContainsString('--theme-btn-primary-bg: var(--theme-palette-foreground);', $result->html);
+                $this->assertStringContainsString('--theme-btn-primary-bg: var(--theme-palette-foreground, #222e3c);', $result->html);
                 $this->assertStringNotContainsString('src="/images/', $result->html);
                 $this->assertMatchesRegularExpression('/<style id="studio-theme-tokens">[\s\S]*?<\/style>/', $result->html);
                 $this->assertStringNotContainsString('--yp-', $result->html);
@@ -178,7 +178,7 @@ final class DefaultThemeTest extends TestCase
 
         $this->assertStringContainsString('--theme-logo-height: 44px;', $liveCss);
         $this->assertStringContainsString('--theme-palette-color1: #fb4d17;', $liveCss);
-        $this->assertStringContainsString('--theme-btn-primary-bg: var(--theme-palette-foreground);', $liveCss);
+        $this->assertStringContainsString('--theme-btn-primary-bg: var(--theme-palette-foreground, #222e3c);', $liveCss);
         $this->assertStringNotContainsString('--yp-', $liveCss);
     }
 }

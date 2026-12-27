@@ -1,11 +1,10 @@
-{%- assign icon_val = block.settings.icon | default: '/_theme/default/assets/images/icon-jackhammer.svg' -%}
-{%- capture icon_src -%}{% render 'asset-src', src: icon_val %}{%- endcapture -%}{%- assign icon_src = icon_src | strip -%}
+{%- assign icon_src = block.settings.icon | default: '/_theme/default/assets/images/icon-jackhammer.svg' -%}
 <article
   class="bn-value-card bn-value-card--{{ block.settings.variant | default: 'boxed-vertical' }}"
   {{ block.editor_attributes }}
   style="{% render 'spacing-style', spacing: block.settings.spacing %}"
 >
-  {%- if icon_val != blank -%}
+  {%- if icon_src != blank -%}
     <div class="bn-value-card__icon" aria-hidden="true">
       <img src="{{ icon_src }}" alt="" width="40" height="40" loading="lazy">
     </div>

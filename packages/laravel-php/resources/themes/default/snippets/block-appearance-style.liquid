@@ -1,8 +1,8 @@
 {%- doc -%}
   @reads background_color, border_width, border_color, border_radius, shadow
 {%- enddoc -%}
-{%- if settings.background_color != blank -%}background-color: {% render 'color-value', color: settings.background_color %};{%- endif -%}
-{%- if settings.border_width and settings.border_width > 0 -%}border: {{ settings.border_width }}px solid {% if settings.border_color != blank %}{% render 'color-value', color: settings.border_color %}{% else %}var(--theme-palette-border){% endif %};{%- endif -%}
+{%- if settings.background_color != blank -%}background-color: {{ settings.background_color }};{%- endif -%}
+{%- if settings.border_width and settings.border_width > 0 -%}border: {{ settings.border_width }}px solid {% if settings.border_color != blank %}{{ settings.border_color }}{% else %}var(--theme-palette-border){% endif %};{%- endif -%}
 {%- if settings.border_radius and settings.border_radius > 0 -%}border-radius: {{ settings.border_radius }}px;{%- endif -%}
 {%- case settings.shadow -%}
   {%- when 'sm' -%}box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);

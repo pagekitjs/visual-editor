@@ -35,21 +35,21 @@
     --theme-palette-lightest-rgb: 255, 255, 255;--theme-palette-darkest: #222e3c;
     --theme-palette-darkest-rgb: 34, 46, 60;--theme-palette-lightest: #ffffff;
   --theme-palette-darkest: #222e3c;
-  --theme-page-bg: var(--theme-palette-background);--theme-text: var(--theme-palette-foreground, #222e3c);--theme-btn-primary-bg: var(--theme-palette-foreground);
-  --theme-btn-primary-text: var(--theme-palette-background);
-  --theme-btn-primary-border: var(--theme-palette-foreground);
-  --theme-btn-accent-bg: var(--theme-palette-color1);
-  --theme-btn-accent-text: var(--theme-palette-background);
+  --theme-page-bg: var(--theme-palette-background, #ffffff);--theme-text: var(--theme-palette-foreground, #222e3c);--theme-btn-primary-bg: var(--theme-palette-foreground, #222e3c);
+  --theme-btn-primary-text: var(--theme-palette-background, #ffffff);
+  --theme-btn-primary-border: var(--theme-palette-foreground, #222e3c);
+  --theme-btn-accent-bg: var(--theme-palette-color1, #fb4d17);
+  --theme-btn-accent-text: var(--theme-palette-background, #ffffff);
   --theme-btn-secondary-bg: transparent;
-  --theme-btn-secondary-text: var(--theme-palette-foreground);
-  --theme-btn-secondary-border: var(--theme-palette-foreground);
-  --theme-badge-bg: var(--theme-palette-surface_subtle);
-  --theme-badge-text: var(--theme-palette-color1);
-  --theme-input-bg: var(--theme-palette-background);
-  --theme-input-border: var(--theme-palette-border);
-  --theme-drawer-bg: var(--theme-palette-background);
-  --theme-drawer-text: var(--theme-palette-foreground);
-  --theme-drawer-border: var(--theme-palette-border);
+  --theme-btn-secondary-text: var(--theme-palette-foreground, #222e3c);
+  --theme-btn-secondary-border: var(--theme-palette-foreground, #222e3c);
+  --theme-badge-bg: var(--theme-palette-surface_subtle, #fff6f2);
+  --theme-badge-text: var(--theme-palette-color1, #fb4d17);
+  --theme-input-bg: var(--theme-palette-background, #ffffff);
+  --theme-input-border: var(--theme-palette-border, #c8c8c8);
+  --theme-drawer-bg: var(--theme-palette-background, #ffffff);
+  --theme-drawer-text: var(--theme-palette-foreground, #222e3c);
+  --theme-drawer-border: var(--theme-palette-border, #c8c8c8);
   --theme-type-p-size: clamp(1.0125rem, 1.406vw, 1.125rem);
   --theme-type-p-lh: 1.625;
   --theme-type-h1-size: clamp(2.5rem, 6.25vw, 5rem);
@@ -198,7 +198,7 @@
       <div class="bn-project-recent__meta-row"><strong>Kevin & Marissa Lake</strong><span class="bn-dot-sep" aria-hidden="true"></span><span class="bn-muted">San Diego, CA</span><span class="bn-dot-sep" aria-hidden="true"></span><span class="bn-muted">June 2025</span></div>
     </div>
     <div class="bn-project-recent__media">
-      <img src="/_theme/default/__DIGEST__/assets/images/hero-04-2x.webp" alt="Oakridge Smart Home" loading="lazy" decoding="async">
+      <img src="/_theme/default/assets/images/hero-04-2x.webp" alt="Oakridge Smart Home" loading="lazy" decoding="async">
     </div><div><span class="bn-label bn-label--outline-dark">Residential Construction</span></div><div class="bn-project-recent__bottom">
       <p class="bn-muted" style="margin:0;flex:1;">A modern two-story smart home featuring energy-efficient systems, open-concept living, and sustainable materials.</p><a href="/project-details" class="bn-btn bn-btn--outline-dark">
           <span>See Details</span>
@@ -210,7 +210,7 @@
       <div class="bn-project-recent__meta-row"><strong>Michael Chen & Associates</strong><span class="bn-dot-sep" aria-hidden="true"></span><span class="bn-muted">Portland, OR</span><span class="bn-dot-sep" aria-hidden="true"></span><span class="bn-muted">September 2025</span></div>
     </div>
     <div class="bn-project-recent__media">
-      <img src="/_theme/default/__DIGEST__/assets/images/hero-02-2x.webp" alt="Riverfront Commercial Plaza" loading="lazy" decoding="async">
+      <img src="/_theme/default/assets/images/hero-02-2x.webp" alt="Riverfront Commercial Plaza" loading="lazy" decoding="async">
     </div><div><span class="bn-label bn-label--outline-dark">Commercial Development</span></div><div class="bn-project-recent__bottom">
       <p class="bn-muted" style="margin:0;flex:1;">An innovative mixed-use commercial plaza featuring sustainable architecture, riverside dining venues, and premium office spaces.</p><a href="/project-details" class="bn-btn bn-btn--outline-dark">
           <span>See Details</span>
@@ -222,7 +222,7 @@
       <div class="bn-project-recent__meta-row"><strong>Sarah Williams Design Group</strong><span class="bn-dot-sep" aria-hidden="true"></span><span class="bn-muted">Denver, CO</span><span class="bn-dot-sep" aria-hidden="true"></span><span class="bn-muted">March 2026</span></div>
     </div>
     <div class="bn-project-recent__media">
-      <img src="/_theme/default/__DIGEST__/assets/images/hero-03-2x.webp" alt="Mountain View Residences" loading="lazy" decoding="async">
+      <img src="/_theme/default/assets/images/hero-03-2x.webp" alt="Mountain View Residences" loading="lazy" decoding="async">
     </div><div><span class="bn-label bn-label--outline-dark">Multi-Family Housing</span></div><div class="bn-project-recent__bottom">
       <p class="bn-muted" style="margin:0;flex:1;">A luxury apartment complex featuring panoramic mountain views, state-of-the-art amenities, and eco-friendly design elements.</p><a href="/project-details" class="bn-btn bn-btn--outline-dark">
           <span>See Details</span>
@@ -242,21 +242,21 @@
     class="pk-section__content"
     style=""
   ><header class="bn-section-head bn-section-head--center"><h2 class="pk-type-h2">Featured Projects</h2></header><div class="pk-grid" style="--grid-cols:3;--grid-col-gap:40px;--grid-row-gap:40px;"><article class="bn-project-card bn-project-card--dark-grid"  style="">
-    <div class="bn-project-card__media"><span class="bn-project-card__floating-tag">Commercial Construction</span><img src="/_theme/default/__DIGEST__/assets/images/picture-fp-00-2x.webp" alt="StoneCore Office Park" loading="lazy" decoding="async">
+    <div class="bn-project-card__media"><span class="bn-project-card__floating-tag">Commercial Construction</span><img src="/_theme/default/assets/images/picture-fp-00-2x.webp" alt="StoneCore Office Park" loading="lazy" decoding="async">
     </div>
     <div class="bn-project-card__meta-dots"><span>StoneCore Real Estate</span><span class="bn-dot-sep" aria-hidden="true"></span><span>Austin, TX</span><span class="bn-dot-sep" aria-hidden="true"></span><span>2025</span></div>
     <h3 class="pk-type-h4" style="color:inherit;">StoneCore Office Park</h3><a href="/project-details" class="bn-btn bn-btn--link bn-project-card__link">
         <span>See Details</span>
         <svg class="bn-icon bn-btn__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
       </a></article><article class="bn-project-card bn-project-card--dark-grid"  style="">
-    <div class="bn-project-card__media"><span class="bn-project-card__floating-tag">Renovation & Remodeling</span><img src="/_theme/default/__DIGEST__/assets/images/picture-fp-01-2x.webp" alt="Elm Street Renovation" loading="lazy" decoding="async">
+    <div class="bn-project-card__media"><span class="bn-project-card__floating-tag">Renovation & Remodeling</span><img src="/_theme/default/assets/images/picture-fp-01-2x.webp" alt="Elm Street Renovation" loading="lazy" decoding="async">
     </div>
     <div class="bn-project-card__meta-dots"><span>City of Boulder</span><span class="bn-dot-sep" aria-hidden="true"></span><span>Boulder, CO</span><span class="bn-dot-sep" aria-hidden="true"></span><span>2025</span></div>
     <h3 class="pk-type-h4" style="color:inherit;">Elm Street Renovation</h3><a href="/project-details" class="bn-btn bn-btn--link bn-project-card__link">
         <span>See Details</span>
         <svg class="bn-icon bn-btn__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
       </a></article><article class="bn-project-card bn-project-card--dark-grid"  style="">
-    <div class="bn-project-card__media"><span class="bn-project-card__floating-tag">Commercial Construction</span><img src="/_theme/default/__DIGEST__/assets/images/picture-fp-02-2x.webp" alt="Horizon Mall Expansion" loading="lazy" decoding="async">
+    <div class="bn-project-card__media"><span class="bn-project-card__floating-tag">Commercial Construction</span><img src="/_theme/default/assets/images/picture-fp-02-2x.webp" alt="Horizon Mall Expansion" loading="lazy" decoding="async">
     </div>
     <div class="bn-project-card__meta-dots"><span>Horizon Property Group</span><span class="bn-dot-sep" aria-hidden="true"></span><span>Phoenix, AZ</span><span class="bn-dot-sep" aria-hidden="true"></span><span>2025</span></div>
     <h3 class="pk-type-h4" style="color:inherit;">Horizon Mall Expansion</h3><a href="/project-details" class="bn-btn bn-btn--link bn-project-card__link">
@@ -293,7 +293,7 @@
     style=""
   >
     <a href="/project-details" class="bn-project-card__media">
-      <img src="/_theme/default/__DIGEST__/assets/images/picture-portfolio-00-2x.webp" alt="Skyline Residence" loading="lazy" decoding="async">
+      <img src="/_theme/default/assets/images/picture-portfolio-00-2x.webp" alt="Skyline Residence" loading="lazy" decoding="async">
     </a>
     <h3 class="pk-type-h4">Skyline Residence</h3>
     <div class="bn-project-card__footer"><span class="bn-label bn-label--outline-dark">Residential Construction</span><a href="/project-details" class="bn-btn bn-btn--link bn-project-card__link">
@@ -309,7 +309,7 @@
     style=""
   >
     <a href="/project-details" class="bn-project-card__media">
-      <img src="/_theme/default/__DIGEST__/assets/images/picture-portfolio-01-2x.webp" alt="Meadowview Apartments" loading="lazy" decoding="async">
+      <img src="/_theme/default/assets/images/picture-portfolio-01-2x.webp" alt="Meadowview Apartments" loading="lazy" decoding="async">
     </a>
     <h3 class="pk-type-h4">Meadowview Apartments</h3>
     <div class="bn-project-card__footer"><span class="bn-label bn-label--outline-dark">Residential Construction</span><a href="/project-details" class="bn-btn bn-btn--link bn-project-card__link">
@@ -325,7 +325,7 @@
     style=""
   >
     <a href="/project-details" class="bn-project-card__media">
-      <img src="/_theme/default/__DIGEST__/assets/images/picture-portfolio-02-2x.webp" alt="Pacific Trade Hub" loading="lazy" decoding="async">
+      <img src="/_theme/default/assets/images/picture-portfolio-02-2x.webp" alt="Pacific Trade Hub" loading="lazy" decoding="async">
     </a>
     <h3 class="pk-type-h4">Pacific Trade Hub</h3>
     <div class="bn-project-card__footer"><span class="bn-label bn-label--outline-dark">Commercial Construction</span><a href="/project-details" class="bn-btn bn-btn--link bn-project-card__link">
@@ -341,7 +341,7 @@
     style=""
   >
     <a href="/project-details" class="bn-project-card__media">
-      <img src="/_theme/default/__DIGEST__/assets/images/picture-portfolio-03-2x.webp" alt="Downtown Plaza Upgrade" loading="lazy" decoding="async">
+      <img src="/_theme/default/assets/images/picture-portfolio-03-2x.webp" alt="Downtown Plaza Upgrade" loading="lazy" decoding="async">
     </a>
     <h3 class="pk-type-h4">Downtown Plaza Upgrade</h3>
     <div class="bn-project-card__footer"><span class="bn-label bn-label--outline-dark">Renovation & Remodeling</span><a href="/project-details" class="bn-btn bn-btn--link bn-project-card__link">
@@ -357,7 +357,7 @@
     style=""
   >
     <a href="/project-details" class="bn-project-card__media">
-      <img src="/_theme/default/__DIGEST__/assets/images/picture-portfolio-04-2x.webp" alt="GreenTower Offices" loading="lazy" decoding="async">
+      <img src="/_theme/default/assets/images/picture-portfolio-04-2x.webp" alt="GreenTower Offices" loading="lazy" decoding="async">
     </a>
     <h3 class="pk-type-h4">GreenTower Offices</h3>
     <div class="bn-project-card__footer"><span class="bn-label bn-label--outline-dark">Architectural Planning</span><a href="/project-details" class="bn-btn bn-btn--link bn-project-card__link">
@@ -373,7 +373,7 @@
     style=""
   >
     <a href="/project-details" class="bn-project-card__media">
-      <img src="/_theme/default/__DIGEST__/assets/images/picture-portfolio-05-2x.webp" alt="Eastpoint Family Home" loading="lazy" decoding="async">
+      <img src="/_theme/default/assets/images/picture-portfolio-05-2x.webp" alt="Eastpoint Family Home" loading="lazy" decoding="async">
     </a>
     <h3 class="pk-type-h4">Eastpoint Family Home</h3>
     <div class="bn-project-card__footer"><span class="bn-label bn-label--outline-dark">Residential Construction</span><a href="/project-details" class="bn-btn bn-btn--link bn-project-card__link">
@@ -397,27 +397,27 @@
   class="bn-partner-logo"
   
   style="height:36px;"
-><img src="/_theme/default/__DIGEST__/assets/images/logo-01-2x.webp" alt="Partner 01" loading="lazy" decoding="async"></div>
+><img src="/_theme/default/assets/images/logo-01-2x.webp" alt="Partner 01" loading="lazy" decoding="async"></div>
 <div
   class="bn-partner-logo"
   
   style="height:36px;"
-><img src="/_theme/default/__DIGEST__/assets/images/logo-02-2x.webp" alt="Partner 02" loading="lazy" decoding="async"></div>
+><img src="/_theme/default/assets/images/logo-02-2x.webp" alt="Partner 02" loading="lazy" decoding="async"></div>
 <div
   class="bn-partner-logo"
   
   style="height:36px;"
-><img src="/_theme/default/__DIGEST__/assets/images/logo-03-2x.webp" alt="Partner 03" loading="lazy" decoding="async"></div>
+><img src="/_theme/default/assets/images/logo-03-2x.webp" alt="Partner 03" loading="lazy" decoding="async"></div>
 <div
   class="bn-partner-logo"
   
   style="height:36px;"
-><img src="/_theme/default/__DIGEST__/assets/images/logo-04-2x.webp" alt="Partner 04" loading="lazy" decoding="async"></div>
+><img src="/_theme/default/assets/images/logo-04-2x.webp" alt="Partner 04" loading="lazy" decoding="async"></div>
 <div
   class="bn-partner-logo"
   
   style="height:36px;"
-><img src="/_theme/default/__DIGEST__/assets/images/logo-05-2x.webp" alt="Partner 05" loading="lazy" decoding="async"></div>
+><img src="/_theme/default/assets/images/logo-05-2x.webp" alt="Partner 05" loading="lazy" decoding="async"></div>
 </div></div>
 </section>
 

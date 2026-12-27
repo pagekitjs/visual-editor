@@ -41,6 +41,7 @@ const phpSidebar: DefaultTheme.SidebarItem[] = [
     collapsed: false,
     items: [
       { text: 'Theme Creation', link: '/php/themes' },
+      { text: 'Theme Manifest & Assets', link: '/php/theme-manifest' },
       { text: 'Blocks & Sections', link: '/php/blocks-and-sections' },
       { text: 'Schema Reference', link: '/php/schema-reference' },
     ],
@@ -49,6 +50,7 @@ const phpSidebar: DefaultTheme.SidebarItem[] = [
     text: 'Digging Deeper',
     collapsed: false,
     items: [
+      { text: 'Extending Studio', link: '/php/extending' },
       { text: 'Custom Liquid Drops', link: '/php/liquid-drops' },
       { text: 'Media, Navigation & Security', link: '/php/media-and-navigation' },
     ],

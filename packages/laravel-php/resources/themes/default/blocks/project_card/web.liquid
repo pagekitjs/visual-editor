@@ -1,6 +1,5 @@
 {%- assign v = block.settings.variant | default: 'portfolio-card' -%}
-{%- assign img_val = block.settings.image | default: '/_theme/default/assets/images/gallery-01-2x.webp' -%}
-{%- capture img_src -%}{% render 'asset-src', src: img_val %}{%- endcapture -%}{%- assign img_src = img_src | strip -%}
+{%- assign img_src = block.settings.image | default: '/_theme/default/assets/images/gallery-01-2x.webp' -%}
 {%- if v == 'featured-slide' -%}
   <article class="bn-project-featured" {{ block.editor_attributes }} style="{% render 'spacing-style', spacing: block.settings.spacing %}">
     <div class="bn-project-featured__media">

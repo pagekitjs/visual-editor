@@ -1,5 +1,0 @@
-{%- doc -%}
-  Resolves a ColorDrop (`color.palette_key`), raw palette map (`color.palette`),
-  or CSS color string into a `--theme-palette-*` CSS value.
-{%- enddoc -%}
-{%- if color.palette_key != blank -%}var(--theme-palette-{{ color.palette_key }}, {{ color.hex }}){%- elsif color.palette != blank -%}var(--theme-palette-{{ color.palette }}){%- elsif color != blank -%}{{ color }}{%- endif -%}

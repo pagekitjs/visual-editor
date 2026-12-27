@@ -11,7 +11,7 @@
 {%- elsif settings.section_background_color != blank -%}
   {%- assign bg = settings.section_background_color -%}
   {%- if bg.alpha == nil or bg.alpha > 0 -%}
-    --section-bg: {% render 'color-value', color: bg %};
+    --section-bg: {{ bg }};
     {%- assign page_ratio = theme.text_color | color_contrast: bg -%}
     {%- if page_ratio >= 4.5 -%}
       --section-text: var(--theme-text);

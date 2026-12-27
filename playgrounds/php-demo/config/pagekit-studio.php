@@ -24,35 +24,31 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Style Tag & CSS Custom Property Identifiers
+    | Style Tag Identifiers
     |--------------------------------------------------------------------------
     */
     'style_prefix' => 'studio-style-',
     'theme_tokens_style_id' => 'studio-theme-tokens',
-    'css_var_prefix' => '--theme-',
 
     /*
     |--------------------------------------------------------------------------
-    | Default Document Title & Chrome Sections
+    | Default Theme, API Base URL, Page Title & Chrome Sections
     |--------------------------------------------------------------------------
     */
+    'default_theme' => 'default',
+    'default_theme_path' => null,
+    'api_base_url' => '/studio/api',
     'default_title' => null,
     'chrome_sections' => ['header', 'footer'],
-    'document_schema_id' => 'https://pagekit-studio.dev/spec/document.schema.json',
+    'page_schema_id' => 'https://pagekit-studio.dev/spec/page.schema.json',
 
     /*
     |--------------------------------------------------------------------------
-    | Host Font Catalogue, Theme Assets Path & Optional Platform Base CSS
+    | Theme Assets Path & Asset Contributors
     |--------------------------------------------------------------------------
-    |
-    | Set `theme_assets_path` to an absolute directory containing the active
-    | theme's `assets/` files. When null, ThemeAssetController falls back to
-    | scanning `resource_path('themes')/*\/assets`.
-    |
     */
-    'fonts' => [],
     'theme_assets_path' => null,
-    'platform_css' => null,
+    'asset_contributors' => [],
 
     /*
     |--------------------------------------------------------------------------
@@ -89,12 +85,6 @@ return [
     |--------------------------------------------------------------------------
     | Custom Liquid Drop Providers (optional)
     |--------------------------------------------------------------------------
-    |
-    | Register host-application `DropProvider` classes to expose domain-specific
-    | Liquid drops (e.g. `document`, `workspace`, `product`, `member`, `post`).
-    | Each class is resolved from the Laravel container, automatically whitelisted
-    | in Liquid's TemplatePolicy, injected into renders, and exported in DropCatalog.
-    |
     */
     'drop_providers' => [
         DemoDropProvider::class,

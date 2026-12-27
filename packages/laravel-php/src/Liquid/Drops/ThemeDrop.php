@@ -9,6 +9,9 @@ use PagekitStudio\Themes\TokenNamespace;
 class ThemeDrop extends Drop
 {
     /** @var array<string, mixed> */
+    public readonly array $settings;
+
+    /** @var array<string, mixed> */
     public readonly array $palette;
 
     /** @var list<array{key: string, hex: string, rgb: string}> */
@@ -29,7 +32,7 @@ class ThemeDrop extends Drop
         public readonly string $id,
         public readonly string $version,
         public readonly string $digest,
-        public readonly array $settings = [],
+        array $settings = [],
         array $settingsSchema = [],
         ?TokenNamespace $tokens = null,
     ) {
@@ -38,6 +41,7 @@ class ThemeDrop extends Drop
 
         $rawPalette = $this->discoverPalette($settings, $settingsSchema);
         $this->rawPaletteMap = $rawPalette;
+        $this->settings = $this->hydratePaletteColorSettings($settings, $settingsSchema, $rawPalette, $namespace);
 
         $paletteMap = [];
         $entries = [];
@@ -198,6 +202,42 @@ class ThemeDrop extends Drop
         }
 
         return null;
+    }
+
+    /**
+     * Hydrate `palette_color` settings into `ColorDrop` instances so theme templates
+     * can output `{{ theme.settings.<id> }}` directly with the theme's `TokenNamespace`.
+     *
+     * @param  array<string, mixed>  $settings
+     * @param  array<string, mixed>  $settingsSchema
+     * @param  array<string, string>  $rawPalette
+     * @return array<string, mixed>
+     */
+    private function hydratePaletteColorSettings(
+        array $settings,
+        array $settingsSchema,
+        array $rawPalette,
+        TokenNamespace $namespace,
+    ): array {
+        foreach ($this->iterateSettings($settingsSchema) as [$setting]) {
+            if (($setting['type'] ?? null) !== 'palette_color') {
+                continue;
+            }
+
+            $id = is_string($setting['id'] ?? null) ? $setting['id'] : null;
+
+            if ($id === null || ! array_key_exists($id, $settings) || $settings[$id] === null || $settings[$id] === '') {
+                continue;
+            }
+
+            $drop = ColorDrop::fromValue($settings[$id], $rawPalette, $namespace);
+
+            if ($drop !== null) {
+                $settings[$id] = $drop;
+            }
+        }
+
+        return $settings;
     }
 
     /**
