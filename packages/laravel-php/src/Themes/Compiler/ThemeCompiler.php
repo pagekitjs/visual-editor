@@ -117,6 +117,7 @@ final class ThemeCompiler
                 'schema' => $compiledSchema,
                 'web' => is_string($sectionData['web'] ?? null) ? $sectionData['web'] : null,
                 'style' => is_string($sectionData['style'] ?? null) ? $sectionData['style'] : null,
+                'script' => is_string($sectionData['script'] ?? null) ? $sectionData['script'] : null,
                 'accepts' => $accepts,
             ];
         }
@@ -197,7 +198,7 @@ final class ThemeCompiler
     /**
      * @param  array<string, string>  $files
      * @param  array<string, array<int, mixed>>  $fragments
-     * @return array<string, array{schema: array<string, mixed>, web: ?string, private: bool}>
+     * @return array<string, array{schema: array<string, mixed>, web: ?string, style: ?string, script: ?string, private: bool}>
      */
     private function compileSharedBlocks(array $files, array $fragments, TokenNamespace $tokens): array
     {
@@ -215,7 +216,7 @@ final class ThemeCompiler
             }
 
             [$blockType, $fileName] = $parts;
-            $raw[$blockType] ??= ['schema' => null, 'web' => null];
+            $raw[$blockType] ??= ['schema' => null, 'web' => null, 'style' => null, 'script' => null];
 
             if ($fileName === 'schema.json') {
                 $decoded = json_decode($contents, true);
@@ -226,6 +227,10 @@ final class ThemeCompiler
                 $raw[$blockType]['schema'] = $decoded;
             } elseif ($fileName === 'web.liquid') {
                 $raw[$blockType]['web'] = $contents;
+            } elseif ($fileName === 'style.css') {
+                $raw[$blockType]['style'] = $contents;
+            } elseif ($fileName === 'script.js') {
+                $raw[$blockType]['script'] = $contents;
             }
         }
 
@@ -255,6 +260,8 @@ final class ThemeCompiler
             $compiled[$blockType] = [
                 'schema' => $compiledSchema,
                 'web' => $data['web'],
+                'style' => $data['style'],
+                'script' => $data['script'],
                 'private' => $isPrivate,
             ];
         }
@@ -264,7 +271,7 @@ final class ThemeCompiler
 
     /**
      * @param  array<int, mixed>  $rawBlocks
-     * @param  array<string, array{schema: array<string, mixed>, web: ?string, private: bool}>  $sharedBlocks
+     * @param  array<string, array{schema: array<string, mixed>, web: ?string, style: ?string, script: ?string, private: bool}>  $sharedBlocks
      * @param  list<string>  $publicBlockTypes
      * @param  array<string, array<int, mixed>>  $fragments
      * @return array{0: list<array<string, mixed>>, 1: list<string>}

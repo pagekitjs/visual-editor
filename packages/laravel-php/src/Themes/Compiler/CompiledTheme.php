@@ -11,8 +11,8 @@ final readonly class CompiledTheme
      * @param  array<string, mixed>  $manifest
      * @param  array<string, mixed>  $settingsSchema
      * @param  array<string, 'css'|'markup'>  $settingAffects
-     * @param  array<string, array{schema: array<string, mixed>, web: ?string, private: bool}>  $blocks
-     * @param  array<string, array{schema: array<string, mixed>, web: ?string, style: ?string, accepts: list<string>}>  $sections
+     * @param  array<string, array{schema: array<string, mixed>, web: ?string, style: ?string, script: ?string, private: bool}>  $blocks
+     * @param  array<string, array{schema: array<string, mixed>, web: ?string, style: ?string, script: ?string, accepts: list<string>}>  $sections
      * @param  array<string, string>  $layouts
      * @param  array<string, array<string, mixed>>  $templates
      * @param  array<string, array<string, mixed>>  $bundles

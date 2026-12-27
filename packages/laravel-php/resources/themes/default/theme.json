@@ -4,5 +4,22 @@
     "semver": "3.0.0",
     "schema_version": "2.0",
     "min_platform_version": "2.0.0",
-    "description": "Architectural, fully customizable multi-page theme inspired by Bricknet with 30 reusable blocks, 16 composable sections, design-token palette, fluid typography, and zero external CDN dependencies."
+    "description": "Architectural, fully customizable multi-page theme inspired by Bricknet with 30 reusable blocks, 16 composable sections, design-token palette, fluid typography, and zero external CDN dependencies.",
+    "tokens": {
+        "prefix": "--theme-",
+        "derive": "snippets/theme-styles"
+    },
+    "assets": {
+        "delivery": "link",
+        "styles": [
+            { "src": "assets/base.css" }
+        ],
+        "scripts": [
+            { "src": "assets/theme.js", "defer": true }
+        ]
+    },
+    "lint": {
+        "token_prefix": true,
+        "inline_scripts": false
+    }
 }

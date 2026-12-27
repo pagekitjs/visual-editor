@@ -7,6 +7,8 @@ use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
+use PagekitStudio\Assets\AssetContributorRegistry;
+use PagekitStudio\Assets\Contracts\AssetContributor;
 use PagekitStudio\Blocks\BlockRegistry;
 use PagekitStudio\Blocks\Sources\ConfigBlockSource;
 use PagekitStudio\Blocks\Sources\ThemeStorageBlockSource;
@@ -37,6 +39,7 @@ use PagekitStudio\Themes\Compiler\FragmentExpander;
 use PagekitStudio\Themes\Compiler\ThemeCompiler;
 use PagekitStudio\Themes\ThemeLinter;
 use PagekitStudio\Themes\ThemePackageLoader;
+use PagekitStudio\Themes\ThemeStyles;
 use PagekitStudio\Themes\ThemeTokenCssGenerator;
 use PagekitStudio\Themes\ThemeTokenResolver;
 
@@ -71,7 +74,24 @@ class StudioServiceProvider extends ServiceProvider
         $this->app->singleton(ThemePackageLoader::class);
         $this->app->singleton(ThemeTokenResolver::class);
         $this->app->singleton(ThemeTokenCssGenerator::class);
+        $this->app->singleton(ThemeStyles::class);
         $this->app->singleton(ThemeLinter::class);
+        $this->app->singleton(AssetContributorRegistry::class, function (): AssetContributorRegistry {
+            $registry = new AssetContributorRegistry;
+
+            /** @var array<int, mixed> $contributors */
+            $contributors = (array) config('pagekit-studio.asset_contributors', []);
+
+            foreach ($contributors as $contributor) {
+                $instance = is_string($contributor) ? $this->app->make($contributor) : $contributor;
+
+                if ($instance instanceof AssetContributor) {
+                    $registry->register($instance);
+                }
+            }
+
+            return $registry;
+        });
         $this->app->singleton(DropRegistry::class, function (): DropRegistry {
             $registry = new DropRegistry;
 
@@ -158,6 +178,7 @@ class StudioServiceProvider extends ServiceProvider
                 registry: $this->app->make(BlockRegistry::class),
                 configSource: $this->app->make(ConfigBlockSource::class),
                 dropRegistry: $this->app->make(DropRegistry::class),
+                assetContributors: $this->app->make(AssetContributorRegistry::class),
             );
         });
 
@@ -192,10 +213,16 @@ class StudioServiceProvider extends ServiceProvider
             ]);
         }
 
-        Route::get('/_theme/{digest}/assets/{path}', [ThemeAssetController::class, 'show'])
+        Route::get('/_theme/{theme}/{digest}/assets/{path}', [ThemeAssetController::class, 'showVersioned'])
+            ->where('theme', '[a-zA-Z0-9_-]+')
             ->where('digest', '[a-zA-Z0-9_-]+')
             ->where('path', '[a-zA-Z0-9._\/-]+')
             ->name('studio.theme-asset');
+
+        Route::get('/_theme/{theme}/assets/{path}', [ThemeAssetController::class, 'showStable'])
+            ->where('theme', '[a-zA-Z0-9_-]+')
+            ->where('path', '[a-zA-Z0-9._\/-]+')
+            ->name('studio.theme-asset.stable');
     }
 
     /**

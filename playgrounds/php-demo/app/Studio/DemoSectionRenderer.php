@@ -75,6 +75,8 @@ final class DemoSectionRenderer implements SectionRenderer
             type: $rendered->type,
             html: $rendered->html,
             css: $rendered->css,
+            js: $rendered->scripts,
+            styles: $rendered->styles,
         );
     }
 
@@ -91,7 +93,7 @@ final class DemoSectionRenderer implements SectionRenderer
             settingsOverride: $settingsOverride,
         );
 
-        return $this->liquidRenderer->renderThemeStylesCss($request);
+        return $this->liquidRenderer->compileThemeStyles($request);
     }
 
     /**

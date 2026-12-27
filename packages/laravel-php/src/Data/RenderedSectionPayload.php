@@ -5,7 +5,8 @@ namespace PagekitStudio\Data;
 final readonly class RenderedSectionPayload
 {
     /**
-     * @param  array<int, string>  $js
+     * @param  list<string>  $js
+     * @param  array<string, string>  $styles  Per-component CSS or `<link>` entries (sections & used blocks)
      */
     public function __construct(
         public string $sectionId,
@@ -13,5 +14,6 @@ final readonly class RenderedSectionPayload
         public string $html,
         public string $css = '',
         public array $js = [],
+        public array $styles = [],
     ) {}
 }

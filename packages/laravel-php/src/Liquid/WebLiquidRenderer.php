@@ -5,6 +5,10 @@ namespace PagekitStudio\Liquid;
 use Keepsuit\Liquid\Environment;
 use Keepsuit\Liquid\Render\RenderContext;
 use Keepsuit\Liquid\Render\ResourceLimits;
+use PagekitStudio\Assets\AssetCollector;
+use PagekitStudio\Assets\AssetContributorRegistry;
+use PagekitStudio\Assets\ScriptAsset;
+use PagekitStudio\Assets\StyleAsset;
 use PagekitStudio\Contracts\MenuResolver;
 use PagekitStudio\Contracts\Renderer;
 use PagekitStudio\Data\RenderedSection;
@@ -24,6 +28,7 @@ use PagekitStudio\Storage\Contracts\ThemeStorage;
 use PagekitStudio\Themes\Compiler\CompiledTheme;
 use PagekitStudio\Themes\Compiler\ThemeCompiler;
 use PagekitStudio\Themes\ThemePackageLoader;
+use PagekitStudio\Themes\ThemeStyles;
 use PagekitStudio\Themes\ThemeTokenCssGenerator;
 use PagekitStudio\Themes\ThemeTokenResolver;
 use PagekitStudio\Themes\TokenNamespace;
@@ -38,6 +43,8 @@ class WebLiquidRenderer implements Renderer
      */
     private array $packageCache = [];
 
+    private readonly ThemeStyles $themeStyles;
+
     public function __construct(
         private readonly ThemePackageLoader $packageLoader,
         private readonly ThemeTokenResolver $tokenResolver,
@@ -50,7 +57,11 @@ class WebLiquidRenderer implements Renderer
         private readonly ?MenuResolver $menuResolver = null,
         private readonly DropRegistry $dropRegistry = new DropRegistry,
         private readonly DynamicSourceResolver $dynamicSources = new DynamicSourceResolver,
-    ) {}
+        private readonly AssetContributorRegistry $assetContributors = new AssetContributorRegistry,
+        ?ThemeStyles $themeStyles = null,
+    ) {
+        $this->themeStyles = $themeStyles ?? new ThemeStyles($this->cssGenerator);
+    }
 
     public function render(RenderRequest $request, ?ResourceLimits $resourceLimits = null): RenderResult
     {
@@ -68,16 +79,23 @@ class WebLiquidRenderer implements Renderer
             $request->settings,
             $tokenNamespace,
         );
-        $tokensCss = $this->cssGenerator->generateRootCss(
-            $settingsSchema,
-            $request->settings,
-            $tokenNamespace,
-        );
 
         $sharedDrops = $this->buildSharedDrops($request, $tokens['values'], $settingsSchema, $tokenNamespace);
+        $registers = $this->baseRegisters($request);
+        $tokensCss = $this->themeStyles->compile(
+            package: $package,
+            settingsSchema: $settingsSchema,
+            settingsOverrides: $request->settings,
+            env: $env,
+            sharedDrops: $sharedDrops,
+            registers: $registers,
+        );
+
+        $collector = new AssetCollector;
+        $this->collectThemeGlobalAssets($package, $request, $collector);
+
         $warnings = [];
         $renderedSections = [];
-        $sectionStyles = [];
 
         $sectionsMap = is_array($request->page['sections'] ?? null) ? $request->page['sections'] : [];
         $order = is_array($request->page['order'] ?? null) ? $request->page['order'] : [];
@@ -100,18 +118,14 @@ class WebLiquidRenderer implements Renderer
                 sectionId: $sectionId,
                 sectionData: $sectionData,
                 sharedDrops: $sharedDrops,
+                collector: $collector,
             );
 
             $renderedSections[$sectionId] = $rendered->html;
-
-            if ($rendered->css !== '') {
-                $sectionStyles[$rendered->type] = $rendered->css;
-            }
-
             array_push($warnings, ...$rendered->warnings);
         }
 
-        // Pre-render all defined regions so their CSS is collected into <style> before layout renders
+        // Pre-render all defined regions so their CSS/JS is collected before layout renders
         $renderedRegions = [];
 
         foreach ($this->collectAllRegions($package, $request) as $regionId => $regionData) {
@@ -139,15 +153,11 @@ class WebLiquidRenderer implements Renderer
                     sectionId: $secId,
                     sectionData: $secData,
                     sharedDrops: $sharedDrops,
+                    collector: $collector,
                 );
 
                 $regionHtmlParts[] = $rendered->html;
                 $renderedSections[$secId] = $rendered->html;
-
-                if ($rendered->css !== '') {
-                    $sectionStyles[$rendered->type] = $rendered->css;
-                }
-
                 array_push($warnings, ...$rendered->warnings);
             }
 
@@ -157,23 +167,35 @@ class WebLiquidRenderer implements Renderer
                 : $regionHtml;
         }
 
+        // Collect host / plugin contributed assets
+        $collector->addAssets($this->assetContributors->collectFor($request));
+
         $layoutName = is_string($request->page['layout'] ?? null) ? $request->page['layout'] : 'page';
         $layoutFile = "{$layoutName}.liquid";
         $layoutTemplate = $package->layouts[$layoutFile] ?? $package->layouts['page.liquid'] ?? '{% content_for_sections %}';
 
-        $nonceAttr = $request->cspNonce !== null ? ' nonce="'.e($request->cspNonce).'"' : '';
-        $combinedStyles = trim($this->platformBaseCss()."\n".implode("\n", $sectionStyles));
-        $themeStylesTag = $combinedStyles !== '' ? "<style{$nonceAttr}>\n{$combinedStyles}\n</style>" : '';
+        $tokensStyleId = (string) $this->configValue('pagekit-studio.theme_tokens_style_id', 'studio-theme-tokens');
+        $contentForHeader = $collector->renderHeader(
+            cspNonce: $request->cspNonce,
+            tokensCss: $tokensCss,
+            tokensStyleId: $tokensStyleId,
+        );
+        $contentForFooter = $collector->renderFooter($request->cspNonce);
 
         $layoutContext = $env->newRenderContext(
             staticData: array_merge($sharedDrops, [
-                'theme_tokens_css' => $tokensCss,
-                'theme_styles' => $themeStylesTag,
+                'content_for_header' => $contentForHeader,
+                'content_for_footer' => $contentForFooter,
                 'csp_nonce' => $request->cspNonce ?? '',
             ]),
         );
-        $layoutContext->setRegister('theme_digest', $request->themeDigest);
-        $layoutContext->setRegister('font_catalogue', (array) $this->configValue('pagekit-studio.fonts', []));
+
+        foreach ($registers as $regKey => $regVal) {
+            $layoutContext->setRegister($regKey, $regVal);
+        }
+
+        $layoutContext->setRegister('content_for_header', $contentForHeader);
+        $layoutContext->setRegister('content_for_footer', $contentForFooter);
 
         $renderedSectionsHtml = implode("\n", array_intersect_key($renderedSections, array_flip($order)));
 
@@ -212,20 +234,14 @@ class WebLiquidRenderer implements Renderer
     }
 
     /**
-     * Render the complete theme tokens CSS (`generateRootCss` + `snippets/theme-styles.liquid`
-     * when present) so live Studio updates preserve palette, typography, button, and badge tokens.
+     * Compile the canonical theme token stylesheet via `ThemeStyles` — the exact same
+     * compiler used by `content_for_header` during full-page rendering.
      */
-    public function renderThemeStylesCss(RenderRequest $request, ?ResourceLimits $resourceLimits = null): string
+    public function compileThemeStyles(RenderRequest $request, ?ResourceLimits $resourceLimits = null): string
     {
         $package = $this->loadPackage($request);
         $schema = $request->themeSettingsSchema !== [] ? $request->themeSettingsSchema : $package->settingsSchema;
         $tokenNamespace = $package->tokens();
-        $tokensCss = $this->cssGenerator->generateRootCss($schema, $request->settings, $tokenNamespace);
-
-        if (! isset($package->files['snippets/theme-styles.liquid'])) {
-            return $tokensCss;
-        }
-
         $env = $this->liquidFactory->make(
             themeFiles: $package->files,
             resourceLimits: $resourceLimits,
@@ -234,13 +250,14 @@ class WebLiquidRenderer implements Renderer
         $tokens = $this->tokenResolver->resolve($schema, $request->settings, $tokenNamespace);
         $sharedDrops = $this->buildSharedDrops($request, $tokens['values'], $schema, $tokenNamespace);
 
-        $ctx = $env->newRenderContext(staticData: $sharedDrops);
-        $ctx->setRegister('theme_digest', $request->themeDigest);
-        $ctx->setRegister('font_catalogue', (array) $this->configValue('pagekit-studio.fonts', []));
-
-        $derivedCss = trim($env->parseString("{% render 'theme-styles', theme: theme %}")->render($ctx));
-
-        return trim($tokensCss."\n".$derivedCss);
+        return $this->themeStyles->compile(
+            package: $package,
+            settingsSchema: $schema,
+            settingsOverrides: $request->settings,
+            env: $env,
+            sharedDrops: $sharedDrops,
+            registers: $this->baseRegisters($request),
+        );
     }
 
     public function renderSection(RenderRequest $request, string $sectionId, ?ResourceLimits $resourceLimits = null): RenderedSection
@@ -284,6 +301,7 @@ class WebLiquidRenderer implements Renderer
             sectionId: $sectionId,
             sectionData: $sectionData,
             sharedDrops: $this->buildSharedDrops($request, $tokens['values'], $settingsSchema, $tokenNamespace),
+            collector: new AssetCollector,
         );
     }
 
@@ -329,7 +347,9 @@ class WebLiquidRenderer implements Renderer
         string $sectionId,
         array $sectionData,
         array $sharedDrops,
+        ?AssetCollector $collector = null,
     ): RenderedSection {
+        $sectionCollector = new AssetCollector;
         $type = is_string($sectionData['type'] ?? null) ? $sectionData['type'] : '';
         $sectionPackage = $package->sections[$type] ?? null;
         $warnings = [];
@@ -408,8 +428,11 @@ class WebLiquidRenderer implements Renderer
         $renderBlockFn = function (BlockDrop $block, SectionDrop $section, ?array $extraScope = null) use (
             $env,
             $package,
+            $compiled,
             $sharedDrops,
             $request,
+            $sectionCollector,
+            $collector,
             &$renderBlockFn,
             &$renderStaticBlockFn,
         ): string {
@@ -420,14 +443,18 @@ class WebLiquidRenderer implements Renderer
                 return '';
             }
 
+            // Collect block-level style.css / script.js and schema assets ONLY when rendered (P6)
+            $this->collectBlockAssets($block->type, $package, $compiled, $request, $sectionCollector, $collector);
+
             $blockContext = $env->newRenderContext(
                 staticData: array_merge($sharedDrops, $extraScope ?? [], [
                     'section' => $section,
                     'block' => $block,
                 ]),
             );
-            $blockContext->setRegister('theme_digest', $request->themeDigest);
-            $blockContext->setRegister('font_catalogue', (array) $this->configValue('pagekit-studio.fonts', []));
+            foreach ($this->baseRegisters($request) as $regKey => $regVal) {
+                $blockContext->setRegister($regKey, $regVal);
+            }
             $blockContext->setRegister('render_block', $renderBlockFn);
             $blockContext->setRegister('render_static_block', $renderStaticBlockFn);
 
@@ -511,15 +538,21 @@ class WebLiquidRenderer implements Renderer
                 'section' => $sectionDrop,
             ]),
         );
-        $context->setRegister('theme_digest', $request->themeDigest);
-        $context->setRegister('font_catalogue', (array) $this->configValue('pagekit-studio.fonts', []));
+        foreach ($this->baseRegisters($request) as $regKey => $regVal) {
+            $context->setRegister($regKey, $regVal);
+        }
         $context->setRegister('render_platform_block', function (string $blockType, RenderContext $ctx) use ($sanitizedSettings, $request): string {
             return $this->platformBlocks->render($blockType, $sanitizedSettings, $request->context, $request->mode);
         });
         $context->setRegister('render_block', $renderBlockFn);
         $context->setRegister('render_static_block', $renderStaticBlockFn);
 
+        // Collect section-level style.css / script.js and schema assets ONLY when rendered (P6)
+        $this->collectSectionAssets($type, $sectionPackage, $schema, $package, $request, $sectionCollector, $collector);
+
         $html = $env->parseString($sectionPackage['web'])->render($context);
+        $stylesMap = $sectionCollector->toComponentStyleMap();
+        $scriptsList = $sectionCollector->toComponentScripts();
         $css = is_string($sectionPackage['style'] ?? null) ? $sectionPackage['style'] : '';
 
         return new RenderedSection(
@@ -528,6 +561,8 @@ class WebLiquidRenderer implements Renderer
             html: $html,
             css: $css,
             warnings: $warnings,
+            styles: $stylesMap,
+            scripts: $scriptsList,
         );
     }
 
@@ -872,49 +907,273 @@ class WebLiquidRenderer implements Renderer
     }
 
     /**
-     * Base CSS for platform-owned blocks, consuming --yp-* design tokens exclusively.
+     * @return array<string, mixed>
      */
-    private function platformBaseCss(): string
+    private function baseRegisters(RenderRequest $request): array
     {
-        return <<<'CSS'
-.yp-platform-block {
-  font-family: var(--yp-font-body, Inter, system-ui, sans-serif);
-  color: var(--yp-color-text, #0f172a);
-}
-.yp-platform-field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  margin-bottom: 1rem;
-}
-.yp-platform-field label {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--yp-color-text, #0f172a);
-}
-.yp-platform-field input {
-  padding: 0.625rem 0.75rem;
-  border: 1px solid var(--yp-color-border, #e2e8f0);
-  border-radius: var(--yp-radius-md, 8px);
-  background-color: var(--yp-color-bg, #ffffff);
-  color: var(--yp-color-text, #0f172a);
-}
-.yp-platform-cookie-consent {
-  position: fixed;
-  inset-inline: 1rem;
-  bottom: 1rem;
-  max-width: 42rem;
-  margin-inline: auto;
-  padding: 1rem 1.25rem;
-  background-color: var(--yp-color-surface, #f8fafc);
-  border: 1px solid var(--yp-color-border, #e2e8f0);
-  border-radius: var(--yp-radius-card, 12px);
-  box-shadow: var(--yp-shadow-md, 0 4px 16px rgba(15, 23, 42, 0.06));
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-CSS;
+        return [
+            'theme_id' => $request->themeId,
+            'theme_digest' => $request->themeDigest,
+            'font_catalogue' => (array) $this->configValue('pagekit-studio.fonts', []),
+        ];
+    }
+
+    private function collectThemeGlobalAssets(ThemePackage $package, RenderRequest $request, AssetCollector $collector): void
+    {
+        $manifest = $package->themeManifest();
+
+        foreach ($manifest->assetStyles as $entry) {
+            $delivery = $entry['delivery'] ?? $manifest->assetDelivery;
+            $style = $this->resolveDeclaredStyleAsset(
+                id: 'theme:style:'.$entry['src'],
+                src: $entry['src'],
+                delivery: $delivery,
+                media: $entry['media'] ?? null,
+                priority: AssetCollector::PRIORITY_GLOBAL,
+                package: $package,
+                request: $request,
+            );
+
+            if ($style !== null) {
+                $collector->addStyle($style);
+            }
+        }
+
+        foreach ($manifest->assetScripts as $entry) {
+            $delivery = $entry['delivery'] ?? $manifest->assetDelivery;
+            $script = $this->resolveDeclaredScriptAsset(
+                id: 'theme:script:'.$entry['src'],
+                src: $entry['src'],
+                delivery: $delivery,
+                defer: $entry['defer'] ?? true,
+                async: $entry['async'] ?? false,
+                module: $entry['module'] ?? false,
+                priority: AssetCollector::PRIORITY_GLOBAL,
+                package: $package,
+                request: $request,
+            );
+
+            if ($script !== null) {
+                $collector->addScript($script);
+            }
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $sectionPackage
+     * @param  array<string, mixed>  $schema
+     */
+    private function collectSectionAssets(
+        string $sectionType,
+        array $sectionPackage,
+        array $schema,
+        ThemePackage $package,
+        RenderRequest $request,
+        AssetCollector $sectionCollector,
+        ?AssetCollector $pageCollector,
+    ): void {
+        $style = is_string($sectionPackage['style'] ?? null) ? trim($sectionPackage['style']) : '';
+
+        if ($style !== '') {
+            $asset = StyleAsset::inline("section:{$sectionType}", $style, priority: AssetCollector::PRIORITY_COMPONENT);
+            $sectionCollector->addStyle($asset);
+            $pageCollector?->addStyle($asset);
+        }
+
+        $script = is_string($sectionPackage['script'] ?? null) ? trim($sectionPackage['script']) : '';
+
+        if ($script !== '') {
+            $asset = ScriptAsset::inline("section:{$sectionType}", $script, priority: AssetCollector::PRIORITY_COMPONENT);
+            $sectionCollector->addScript($asset);
+            $pageCollector?->addScript($asset);
+        }
+
+        $this->collectSchemaDeclaredAssets("section:{$sectionType}", $schema, $package, $request, $sectionCollector, $pageCollector);
+    }
+
+    private function collectBlockAssets(
+        string $blockType,
+        ThemePackage $package,
+        ?CompiledTheme $compiled,
+        RenderRequest $request,
+        AssetCollector $sectionCollector,
+        ?AssetCollector $pageCollector,
+    ): void {
+        $blockCss = $compiled?->blocks[$blockType]['style'] ?? $package->files["blocks/{$blockType}/style.css"] ?? null;
+
+        if (is_string($blockCss) && trim($blockCss) !== '') {
+            $asset = StyleAsset::inline("block:{$blockType}", trim($blockCss), priority: AssetCollector::PRIORITY_COMPONENT);
+            $sectionCollector->addStyle($asset);
+            $pageCollector?->addStyle($asset);
+        }
+
+        $blockJs = $compiled?->blocks[$blockType]['script'] ?? $package->files["blocks/{$blockType}/script.js"] ?? null;
+
+        if (is_string($blockJs) && trim($blockJs) !== '') {
+            $asset = ScriptAsset::inline("block:{$blockType}", trim($blockJs), priority: AssetCollector::PRIORITY_COMPONENT);
+            $sectionCollector->addScript($asset);
+            $pageCollector?->addScript($asset);
+        }
+
+        $blockSchema = is_array($compiled?->blocks[$blockType]['schema'] ?? null)
+            ? $compiled->blocks[$blockType]['schema']
+            : [];
+        $this->collectSchemaDeclaredAssets("block:{$blockType}", $blockSchema, $package, $request, $sectionCollector, $pageCollector);
+    }
+
+    /**
+     * Collect optional `assets: { styles: [...], scripts: [...] }` declared in a section or block `schema.json`.
+     *
+     * @param  array<string, mixed>  $schema
+     */
+    private function collectSchemaDeclaredAssets(
+        string $ownerPrefix,
+        array $schema,
+        ThemePackage $package,
+        RenderRequest $request,
+        AssetCollector $sectionCollector,
+        ?AssetCollector $pageCollector,
+    ): void {
+        $assets = is_array($schema['assets'] ?? null) ? $schema['assets'] : null;
+
+        if ($assets === null) {
+            return;
+        }
+
+        $defaultDelivery = $package->themeManifest()->assetDelivery;
+
+        if (is_array($assets['styles'] ?? null)) {
+            foreach ($assets['styles'] as $entry) {
+                $src = is_string($entry) ? $entry : (is_array($entry) && is_string($entry['src'] ?? null) ? $entry['src'] : '');
+
+                if (trim($src) === '') {
+                    continue;
+                }
+
+                $delivery = is_array($entry) && (($entry['delivery'] ?? null) === 'inline' || ($entry['delivery'] ?? null) === 'link')
+                    ? $entry['delivery']
+                    : $defaultDelivery;
+                $media = is_array($entry) && is_string($entry['media'] ?? null) ? $entry['media'] : null;
+
+                $asset = $this->resolveDeclaredStyleAsset(
+                    id: "{$ownerPrefix}:style:{$src}",
+                    src: $src,
+                    delivery: $delivery,
+                    media: $media,
+                    priority: AssetCollector::PRIORITY_COMPONENT,
+                    package: $package,
+                    request: $request,
+                );
+
+                if ($asset !== null) {
+                    $sectionCollector->addStyle($asset);
+                    $pageCollector?->addStyle($asset);
+                }
+            }
+        }
+
+        if (is_array($assets['scripts'] ?? null)) {
+            foreach ($assets['scripts'] as $entry) {
+                $src = is_string($entry) ? $entry : (is_array($entry) && is_string($entry['src'] ?? null) ? $entry['src'] : '');
+
+                if (trim($src) === '') {
+                    continue;
+                }
+
+                $delivery = is_array($entry) && (($entry['delivery'] ?? null) === 'inline' || ($entry['delivery'] ?? null) === 'link')
+                    ? $entry['delivery']
+                    : $defaultDelivery;
+
+                $asset = $this->resolveDeclaredScriptAsset(
+                    id: "{$ownerPrefix}:script:{$src}",
+                    src: $src,
+                    delivery: $delivery,
+                    defer: is_array($entry) && is_bool($entry['defer'] ?? null) ? $entry['defer'] : true,
+                    async: is_array($entry) && is_bool($entry['async'] ?? null) ? $entry['async'] : false,
+                    module: is_array($entry) && is_bool($entry['module'] ?? null) ? $entry['module'] : false,
+                    priority: AssetCollector::PRIORITY_COMPONENT,
+                    package: $package,
+                    request: $request,
+                );
+
+                if ($asset !== null) {
+                    $sectionCollector->addScript($asset);
+                    $pageCollector?->addScript($asset);
+                }
+            }
+        }
+    }
+
+    /**
+     * @param  'link'|'inline'  $delivery
+     */
+    private function resolveDeclaredStyleAsset(
+        string $id,
+        string $src,
+        string $delivery,
+        ?string $media,
+        int $priority,
+        ThemePackage $package,
+        RenderRequest $request,
+    ): ?StyleAsset {
+        $normalized = ltrim(str_replace('\\', '/', trim($src)), '/');
+
+        if ($normalized === '') {
+            return null;
+        }
+
+        if ($delivery === 'inline') {
+            $fileContents = $package->files[$normalized] ?? $package->files["assets/{$normalized}"] ?? null;
+
+            return is_string($fileContents) && trim($fileContents) !== ''
+                ? StyleAsset::inline($id, $fileContents, $media, $priority)
+                : null;
+        }
+
+        return StyleAsset::link($id, $this->buildThemeAssetUrl($normalized, $request), $media, $priority);
+    }
+
+    /**
+     * @param  'link'|'inline'  $delivery
+     */
+    private function resolveDeclaredScriptAsset(
+        string $id,
+        string $src,
+        string $delivery,
+        bool $defer,
+        bool $async,
+        bool $module,
+        int $priority,
+        ThemePackage $package,
+        RenderRequest $request,
+    ): ?ScriptAsset {
+        $normalized = ltrim(str_replace('\\', '/', trim($src)), '/');
+
+        if ($normalized === '') {
+            return null;
+        }
+
+        if ($delivery === 'inline') {
+            $fileContents = $package->files[$normalized] ?? $package->files["assets/{$normalized}"] ?? null;
+
+            return is_string($fileContents) && trim($fileContents) !== ''
+                ? ScriptAsset::inline($id, $fileContents, $module, $priority)
+                : null;
+        }
+
+        return ScriptAsset::link($id, $this->buildThemeAssetUrl($normalized, $request), $defer, $async, $module, $priority);
+    }
+
+    private function buildThemeAssetUrl(string $path, RenderRequest $request): string
+    {
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '/')) {
+            return $path;
+        }
+
+        $relative = str_starts_with($path, 'assets/') ? substr($path, strlen('assets/')) : $path;
+        $safeTheme = preg_replace('/[^a-zA-Z0-9_-]/', '', $request->themeId) ?: 'default';
+        $safeDigest = preg_replace('/[^a-zA-Z0-9_-]/', '', str_replace('sha256:', '', $request->themeDigest)) ?: 'default';
+
+        return "/_theme/{$safeTheme}/{$safeDigest}/assets/{$relative}";
     }
 }

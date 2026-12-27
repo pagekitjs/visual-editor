@@ -39,17 +39,17 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Host Font Catalogue, Theme Assets Path & Optional Platform Base CSS
+    | Host Font Catalogue, Theme Assets Path & Asset Contributors
     |--------------------------------------------------------------------------
     |
-    | Set `theme_assets_path` to an absolute directory containing the active
-    | theme's `assets/` files. When null, ThemeAssetController falls back to
-    | scanning `resource_path('themes')/*\/assets`.
+    | Set `theme_assets_path` to an absolute directory containing themes or a
+    | single theme's `assets/` files. When null, ThemeAssetController resolves
+    | assets via `ThemeStorage` or `resources/themes/{theme}/assets`.
     |
     */
     'fonts' => [],
     'theme_assets_path' => null,
-    'platform_css' => null,
+    'asset_contributors' => [],
 
     /*
     |--------------------------------------------------------------------------

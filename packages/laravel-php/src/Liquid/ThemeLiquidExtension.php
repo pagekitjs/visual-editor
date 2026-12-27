@@ -5,6 +5,8 @@ namespace PagekitStudio\Liquid;
 use Keepsuit\Liquid\Extensions\Extension;
 use PagekitStudio\Liquid\Filters\ThemeFilters;
 use PagekitStudio\Liquid\Tags\BlocksTag;
+use PagekitStudio\Liquid\Tags\ContentForFooterTag;
+use PagekitStudio\Liquid\Tags\ContentForHeaderTag;
 use PagekitStudio\Liquid\Tags\ContentForSectionsTag;
 use PagekitStudio\Liquid\Tags\ContentForTag;
 use PagekitStudio\Liquid\Tags\PlatformBlockTag;
@@ -17,7 +19,9 @@ class ThemeLiquidExtension extends Extension
     {
         return [
             BlocksTag::class,
+            ContentForHeaderTag::class,
             ContentForSectionsTag::class,
+            ContentForFooterTag::class,
             ContentForTag::class,
             RegionTag::class,
             PlatformBlockTag::class,

@@ -4,6 +4,9 @@ namespace PagekitStudio;
 
 use Closure;
 use Keepsuit\Liquid\Drop;
+use PagekitStudio\Assets\AssetContributorRegistry;
+use PagekitStudio\Assets\Assets;
+use PagekitStudio\Assets\Contracts\AssetContributor;
 use PagekitStudio\Blocks\BlockContext;
 use PagekitStudio\Blocks\BlockDefinition;
 use PagekitStudio\Blocks\BlockDefinitionBuilder;
@@ -21,6 +24,7 @@ final class StudioManager
         private readonly BlockRegistry $registry,
         private readonly ConfigBlockSource $configSource,
         private readonly DropRegistry $dropRegistry = new DropRegistry,
+        private readonly AssetContributorRegistry $assetContributors = new AssetContributorRegistry,
     ) {}
 
     /**
@@ -77,6 +81,27 @@ final class StudioManager
     public function drops(): DropRegistry
     {
         return $this->dropRegistry;
+    }
+
+    /**
+     * Register a host `AssetContributor` (or inline closure) to contribute styles, scripts, or head tags.
+     *
+     * @param  AssetContributor|Closure(RenderRequest): Assets  $contributor
+     */
+    public function contribute(AssetContributor|Closure $contributor): void
+    {
+        if ($contributor instanceof Closure) {
+            $this->assetContributors->define($contributor);
+
+            return;
+        }
+
+        $this->assetContributors->register($contributor);
+    }
+
+    public function assetContributors(): AssetContributorRegistry
+    {
+        return $this->assetContributors;
     }
 
     public function registry(): BlockRegistry

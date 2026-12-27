@@ -208,7 +208,7 @@ class ThemeCompilerAndRegistryTest extends TestCase
 
         $out = $env->parseString("{% blocks %}|{% render 'contrast', bg: section.settings.bg %}|{{ 'base.css' | asset_url }}")->render($ctx);
 
-        $this->assertSame('<h1 data-block="hero1.b1">Hi</h1>|fallback|/_theme/abc123/assets/base.css', $out);
+        $this->assertSame('<h1 data-block="hero1.b1">Hi</h1>|fallback|/_theme/t1/abc123/assets/base.css', $out);
     }
 
     /**

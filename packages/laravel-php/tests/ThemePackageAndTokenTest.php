@@ -277,7 +277,7 @@ class ThemePackageAndTokenTest extends TestCase
             ],
         ], JSON_THROW_ON_ERROR));
 
-        file_put_contents($alphaDir.'/layouts/page.liquid', '<style>{{ theme_tokens_css }}</style>{% content_for_sections %}');
+        file_put_contents($alphaDir.'/layouts/page.liquid', '{{ content_for_header }}{% content_for_sections %}{{ content_for_footer }}');
         file_put_contents($alphaDir.'/sections/hero/schema.json', json_encode([
             'type' => 'hero',
             'name' => 'Hero',
@@ -320,7 +320,7 @@ class ThemePackageAndTokenTest extends TestCase
             ],
         ], JSON_THROW_ON_ERROR));
 
-        file_put_contents($betaDir.'/layouts/page.liquid', '<style>{{ theme_tokens_css }}</style>{% content_for_sections %}');
+        file_put_contents($betaDir.'/layouts/page.liquid', '{{ content_for_header }}{% content_for_sections %}{{ content_for_footer }}');
         file_put_contents($betaDir.'/sections/hero/schema.json', json_encode([
             'type' => 'hero',
             'name' => 'Hero',

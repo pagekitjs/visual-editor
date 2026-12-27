@@ -76,6 +76,10 @@ final class GoldenRender
 
         if ($digest !== '') {
             $normalized = str_replace($digest, '__DIGEST__', $normalized);
+            $rawDigest = str_replace('sha256:', '', $digest);
+            if ($rawDigest !== '') {
+                $normalized = str_replace($rawDigest, '__DIGEST__', $normalized);
+            }
         }
 
         $normalized = preg_replace('/\bnonce="[^"]*"/', 'nonce="__NONCE__"', $normalized) ?? $normalized;

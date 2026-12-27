@@ -122,6 +122,7 @@ class ThemePackageLoader
                         'schema' => null,
                         'web' => null,
                         'style' => null,
+                        'script' => null,
                     ];
 
                     if ($fileName === 'schema.json') {
@@ -130,6 +131,8 @@ class ThemePackageLoader
                         $sections[$sectionType]['web'] = $contents;
                     } elseif ($fileName === 'style.css') {
                         $sections[$sectionType]['style'] = $contents;
+                    } elseif ($fileName === 'script.js') {
+                        $sections[$sectionType]['script'] = $contents;
                     }
                 }
 

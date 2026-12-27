@@ -9,12 +9,7 @@
     {% else %}
       <link rel="icon" type="image/svg+xml" href="{{ 'images/favicon.svg' | asset_url }}">
     {% endif %}
-    {{ 'base.css' | asset_url | stylesheet_tag }}
-    <style id="studio-theme-tokens">
-      {{ theme_tokens_css }}
-      {% render 'theme-styles', theme: theme %}
-    </style>
-    {{ theme_styles }}
+    {{ content_for_header }}
   </head>
   <body class="bn-body">
     {% region 'header' %}
@@ -22,12 +17,6 @@
       {% content_for_sections %}
     </main>
     {% region 'footer' %}
-    <script
-      {% if csp_nonce != blank %}
-        nonce="{{ csp_nonce }}"
-      {% endif %}
-      src="{{ 'theme.js' | asset_url }}"
-      defer
-    ></script>
+    {{ content_for_footer }}
   </body>
 </html>

@@ -30,7 +30,6 @@ final class ArchitectureTest extends TestCase
         'Facades/Studio.php',
         'Http/Controllers/StudioController.php',
         'Http/Controllers/ThemeAssetController.php',
-        'Liquid/Filters/ThemeFilters.php',
         'Liquid/PlatformBlockRegistry.php',
         'Liquid/ThemeLiquidEnvironmentFactory.php',
         'Liquid/WebLiquidRenderer.php',
@@ -126,6 +125,19 @@ final class ArchitectureTest extends TestCase
             $configContents,
             'Global css_var_prefix must not exist in config/pagekit-studio.php; token prefixes belong in each theme manifest.',
         );
+        $this->assertStringNotContainsString(
+            'platform_css',
+            $configContents,
+            'Global platform_css must not exist in config/pagekit-studio.php; use AssetContributor instead.',
+        );
+
+        foreach ($this->sourceFiles() as $relativePath => $contents) {
+            $this->assertStringNotContainsString(
+                '--yp-',
+                $contents,
+                "src/{$relativePath} must not contain hardcoded '--yp-' tokens.",
+            );
+        }
     }
 
     /**

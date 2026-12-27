@@ -9,7 +9,8 @@ class SectionEffectsResponseBuilder
 {
     /**
      * Assemble the `{ html, css, js }` morphdom effects payload expected by
-     * `@pagekitjs/visual-studio` (`createLiquidPreviewPlugin`).
+     * `@pagekitjs/visual-studio` (`createLiquidPreviewPlugin`), including
+     * per-section and per-block CSS/JS collected during render.
      *
      * @param  iterable<int, RenderedSectionPayload>  $sections
      * @param  array{
@@ -34,19 +35,42 @@ class SectionEffectsResponseBuilder
         foreach ($sections as $section) {
             $html[$section->sectionId] = $section->html;
 
-            if ($section->css !== '') {
+            if ($section->styles !== []) {
+                foreach ($section->styles as $assetId => $styleEntry) {
+                    $trimmed = trim($styleEntry);
+
+                    if ($trimmed === '') {
+                        continue;
+                    }
+
+                    $safeId = $stylePrefix.(preg_replace('/[^a-zA-Z0-9_-]/', '-', $assetId) ?? $assetId);
+
+                    if (str_starts_with($trimmed, '<link ') || str_starts_with($trimmed, '<style')) {
+                        $cssById[$safeId] = $trimmed;
+                    } else {
+                        $safeCss = (string) preg_replace('/<\s*\/\s*style\b[^>]*>/i', '', $trimmed);
+                        $cssById[$safeId] = "<style id=\"{$safeId}\">{$safeCss}</style>";
+                    }
+                }
+            } elseif ($section->css !== '') {
                 $safeType = preg_replace('/[^a-zA-Z0-9_-]/', '-', $section->type) ?? $section->type;
                 $styleId = $stylePrefix.$safeType;
-                $cssById[$styleId] = "<style id=\"{$styleId}\">{$section->css}</style>";
+                $safeCss = (string) preg_replace('/<\s*\/\s*style\b[^>]*>/i', '', $section->css);
+                $cssById[$styleId] = "<style id=\"{$styleId}\">{$safeCss}</style>";
             }
 
             foreach ($section->js as $script) {
-                $js[] = $script;
+                $trimmedJs = trim($script);
+
+                if ($trimmedJs !== '') {
+                    $js[] = $trimmedJs;
+                }
             }
         }
 
-        if ($themeTokensCss !== null && $themeTokensCss !== '') {
-            $cssById[$themeTokensStyleId] = "<style id=\"{$themeTokensStyleId}\">{$themeTokensCss}</style>";
+        if ($themeTokensCss !== null && trim($themeTokensCss) !== '') {
+            $safeTokens = (string) preg_replace('/<\s*\/\s*style\b[^>]*>/i', '', $themeTokensCss);
+            $cssById[$themeTokensStyleId] = "<style id=\"{$themeTokensStyleId}\">{$safeTokens}</style>";
         }
 
         return response()->json([

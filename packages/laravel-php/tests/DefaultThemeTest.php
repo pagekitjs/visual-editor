@@ -164,13 +164,13 @@ final class DefaultThemeTest extends TestCase
                 $this->assertStringContainsString('--theme-btn-primary-bg: var(--theme-palette-foreground);', $result->html);
                 $this->assertStringNotContainsString('src="/images/', $result->html);
                 $this->assertMatchesRegularExpression('/<style id="studio-theme-tokens">[\s\S]*?<\/style>/', $result->html);
-                preg_match('/<style id="studio-theme-tokens">([\s\S]*?)<\/style>/', $result->html, $m);
-                $this->assertStringNotContainsString('--yp-', $m[1] ?? '');
+                $this->assertStringNotContainsString('--yp-', $result->html);
+                $this->assertStringNotContainsString('.yp-platform-', $result->html);
             }
         }
 
-        // Verify live theme-settings CSS regeneration preserves full palette & derived tokens
-        $liveCss = $renderer->renderThemeStylesCss(new RenderRequest(
+        // Verify live theme-settings CSS regeneration preserves full palette & derived tokens via ThemeStyles
+        $liveCss = $renderer->compileThemeStyles(new RenderRequest(
             mode: RenderMode::Editor,
             themeId: 'default',
             themeVersion: '3.0.0',

@@ -4,6 +4,7 @@ namespace PagekitStudio\Liquid\Filters;
 
 use Keepsuit\Liquid\Filters\FiltersProvider;
 use PagekitStudio\Liquid\Drops\ColorDrop;
+use PagekitStudio\Liquid\Drops\ThemeDrop;
 use PagekitStudio\Support\Color\ColorMath;
 
 class ThemeFilters extends FiltersProvider
@@ -12,16 +13,31 @@ class ThemeFilters extends FiltersProvider
     {
         $sanitized = ltrim(str_replace('\\', '/', $path), '/');
 
+        if (str_starts_with($sanitized, 'assets/')) {
+            $sanitized = substr($sanitized, strlen('assets/'));
+        }
+
         if ($sanitized === '' || str_contains($sanitized, '..') || preg_match('/^[a-zA-Z0-9._\/-]+$/', $sanitized) !== 1) {
             return '';
         }
 
-        $digest = $this->context->getRegister('theme_digest');
-        $safeDigest = is_string($digest) && $digest !== ''
-            ? preg_replace('/[^a-zA-Z0-9_-]/', '', str_replace('sha256:', '', $digest))
-            : 'default';
+        $themeDrop = $this->context->get('theme');
+        $rawThemeId = $this->context->getRegister('theme_id');
 
-        return "/_theme/{$safeDigest}/assets/{$sanitized}";
+        if (! is_string($rawThemeId) || $rawThemeId === '') {
+            $rawThemeId = $themeDrop instanceof ThemeDrop ? $themeDrop->id : 'default';
+        }
+
+        $rawDigest = $this->context->getRegister('theme_digest');
+
+        if (! is_string($rawDigest) || $rawDigest === '') {
+            $rawDigest = $themeDrop instanceof ThemeDrop ? $themeDrop->digest : 'default';
+        }
+
+        $safeTheme = preg_replace('/[^a-zA-Z0-9_-]/', '', $rawThemeId) ?: 'default';
+        $safeDigest = preg_replace('/[^a-zA-Z0-9_-]/', '', str_replace('sha256:', '', $rawDigest)) ?: 'default';
+
+        return "/_theme/{$safeTheme}/{$safeDigest}/assets/{$sanitized}";
     }
 
     public function stylesheetTag(string $url): string
@@ -32,7 +48,7 @@ class ThemeFilters extends FiltersProvider
             return '';
         }
 
-        return '<link rel="stylesheet" href="'.e($trimmed).'">';
+        return '<link rel="stylesheet" href="'.htmlspecialchars($trimmed, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'">';
     }
 
     public function imageUrl(mixed $src, ?int $width = null, ?int $height = null): string
