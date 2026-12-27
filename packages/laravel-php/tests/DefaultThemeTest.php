@@ -10,7 +10,6 @@ use PagekitStudio\Data\RenderRequest;
 use PagekitStudio\Enums\RenderMode;
 use PagekitStudio\Liquid\ThemeLiquidEnvironmentFactory;
 use PagekitStudio\Liquid\WebLiquidRenderer;
-use PagekitStudio\Pages\InMemorySectionSchemaRepository;
 use PagekitStudio\Pages\PageValidator;
 use PagekitStudio\Pages\RichTextSanitizer;
 use PagekitStudio\Pages\UrlSettingValidator;
@@ -92,12 +91,10 @@ final class DefaultThemeTest extends TestCase
         $compiler = new ThemeCompiler(new SettingTypeRegistry);
         $compiled = $compiler->compile($package);
 
-        $schemaRepo = new InMemorySectionSchemaRepository;
         $sectionSchemas = [];
         foreach ($compiled->sections as $type => $data) {
             $sectionSchemas[$type] = array_merge($data['schema'], ['accepts' => $data['accepts']]);
         }
-        $schemaRepo->register(null, $sectionSchemas);
 
         $allPublicBlocks = array_values(array_filter(
             array_keys($compiled->blocks),
@@ -115,7 +112,7 @@ final class DefaultThemeTest extends TestCase
 
         $urlValidator = new UrlSettingValidator;
         $sanitizer = new RichTextSanitizer($urlValidator);
-        $validator = new PageValidator($schemaRepo, $sanitizer, $urlValidator);
+        $validator = new PageValidator($sanitizer, $urlValidator);
 
         $tokenResolver = new ThemeTokenResolver;
         $storage = new LocalDirectoryThemeStorage(dirname($this->themeDirectory()));
@@ -141,7 +138,7 @@ final class DefaultThemeTest extends TestCase
             $this->assertArrayHasKey($templateKey, $package->templates);
             $page = $package->templates[$templateKey];
 
-            $issues = $validator->strict()->validate($page, null, $sectionSchemas, $blockSchemas);
+            $issues = $validator->strict()->validate($page, $sectionSchemas, $blockSchemas);
             $this->assertSame([], $issues, "Template '{$templateKey}' failed PageValidator.");
 
             foreach ([RenderMode::Editor, RenderMode::Live] as $mode) {

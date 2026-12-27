@@ -9,7 +9,7 @@ use PagekitStudio\Blocks\Contracts\BlockSource;
 
 /**
  * Collects blocks registered programmatically via `Studio::block(...)`
- * or declaratively via `config('pagekit-studio.blocks')`.
+ * or declaratively via the package's `blocks` configuration list.
  */
 final class ConfigBlockSource implements BlockSource
 {

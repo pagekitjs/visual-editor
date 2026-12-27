@@ -1,9 +1,10 @@
 <?php
 
-namespace PagekitStudio;
+namespace PagekitStudio\Laravel;
 
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
@@ -12,13 +13,20 @@ use PagekitStudio\Assets\Contracts\AssetContributor;
 use PagekitStudio\Blocks\BlockRegistry;
 use PagekitStudio\Blocks\Sources\ConfigBlockSource;
 use PagekitStudio\Blocks\Sources\ThemeStorageBlockSource;
-use PagekitStudio\Console\InstallStudioCommand;
 use PagekitStudio\Contracts\MenuResolver;
+use PagekitStudio\Contracts\PageStore;
+use PagekitStudio\Contracts\RenderContextProvider;
 use PagekitStudio\Contracts\Renderer;
-use PagekitStudio\Contracts\SectionSchemaRepository;
 use PagekitStudio\Contracts\TenantContext;
-use PagekitStudio\Http\Controllers\StudioController;
-use PagekitStudio\Http\Controllers\ThemeAssetController;
+use PagekitStudio\Contracts\ThemeResolver;
+use PagekitStudio\Contracts\ThemeSettingsStore;
+use PagekitStudio\Laravel\Cache\LaravelCacheStore;
+use PagekitStudio\Laravel\Console\InstallStudioCommand;
+use PagekitStudio\Laravel\Http\Controllers\StudioController;
+use PagekitStudio\Laravel\Http\Controllers\ThemeAssetController;
+use PagekitStudio\Laravel\Http\PreviewFrameResponseBuilder;
+use PagekitStudio\Laravel\Http\SectionEffectsResponseBuilder;
+use PagekitStudio\Laravel\Storage\FilesystemThemeStorage;
 use PagekitStudio\Liquid\Contracts\DropProvider;
 use PagekitStudio\Liquid\Drops\DropCatalog;
 use PagekitStudio\Liquid\Drops\DropRegistry;
@@ -26,20 +34,23 @@ use PagekitStudio\Liquid\HostBlockRegistry;
 use PagekitStudio\Liquid\LiquidExtensionRegistry;
 use PagekitStudio\Liquid\ThemeLiquidEnvironmentFactory;
 use PagekitStudio\Liquid\WebLiquidRenderer;
-use PagekitStudio\Pages\InMemorySectionSchemaRepository;
 use PagekitStudio\Pages\PageValidator;
 use PagekitStudio\Pages\PatchEngine;
 use PagekitStudio\Pages\RichTextSanitizer;
 use PagekitStudio\Pages\UrlSettingValidator;
 use PagekitStudio\Rendering\FontCatalog;
-use PagekitStudio\Services\PreviewFrameResponseBuilder;
-use PagekitStudio\Services\SectionEffectsResponseBuilder;
+use PagekitStudio\Services\EditorBootstrap;
+use PagekitStudio\Services\PageService;
+use PagekitStudio\Services\PreviewService;
 use PagekitStudio\Settings\SettingTypeRegistry;
 use PagekitStudio\Storage\Contracts\ThemeStorage;
-use PagekitStudio\Storage\Drivers\FilesystemThemeStorage;
+use PagekitStudio\StudioManager;
+use PagekitStudio\Support\NullRenderContextProvider;
 use PagekitStudio\Support\SingleTenantContext;
+use PagekitStudio\Support\StudioOptions;
 use PagekitStudio\Themes\Compiler\FragmentExpander;
 use PagekitStudio\Themes\Compiler\ThemeCompiler;
+use PagekitStudio\Themes\StaticThemeResolver;
 use PagekitStudio\Themes\ThemeLinter;
 use PagekitStudio\Themes\ThemePackageLoader;
 use PagekitStudio\Themes\ThemeStyles;
@@ -50,7 +61,19 @@ class StudioServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->mergeConfigFrom(__DIR__.'/../config/pagekit-studio.php', 'pagekit-studio');
+        $this->mergeConfigFrom(__DIR__.'/../../config/pagekit-studio.php', 'pagekit-studio');
+
+        // Map raw Laravel config ONCE into an immutable StudioOptions value object
+        $this->app->singleton(StudioOptions::class, function (): StudioOptions {
+            /** @var array<string, mixed> $raw */
+            $raw = (array) config('pagekit-studio', []);
+
+            return StudioOptions::fromArray(
+                raw: $raw,
+                appName: (string) config('app.name', 'Site'),
+                defaultThemesRoot: resource_path('themes'),
+            );
+        });
 
         $this->app->singleton(PreviewFrameResponseBuilder::class);
         $this->app->singleton(SectionEffectsResponseBuilder::class);
@@ -59,26 +82,27 @@ class StudioServiceProvider extends ServiceProvider
         $this->app->singleton(FragmentExpander::class);
         $this->app->singleton(ThemeCompiler::class);
 
-        // Opt-in multi-tenancy: default to single-tenant context unless host binds its own
         if (! $this->app->bound(TenantContext::class)) {
             $this->app->singleton(TenantContext::class, SingleTenantContext::class);
         }
 
-        // Domain-agnostic Page Engine
-        if (! $this->app->bound(SectionSchemaRepository::class)) {
-            $this->app->singleton(SectionSchemaRepository::class, InMemorySectionSchemaRepository::class);
+        if (! $this->app->bound(RenderContextProvider::class)) {
+            $this->app->singleton(RenderContextProvider::class, NullRenderContextProvider::class);
         }
+
+        // Pure-PHP Page Engine
         $this->app->singleton(UrlSettingValidator::class);
         $this->app->singleton(RichTextSanitizer::class);
         $this->app->singleton(PageValidator::class);
         $this->app->singleton(PatchEngine::class);
 
-        // Domain-agnostic Theme & Liquid Engine
-        $this->app->singleton(ThemePackageLoader::class);
+        // Pure-PHP Theme & Liquid Engine
+        $this->app->singleton(ThemePackageLoader::class, fn (): ThemePackageLoader => new ThemePackageLoader(base_path()));
         $this->app->singleton(ThemeTokenResolver::class);
         $this->app->singleton(ThemeTokenCssGenerator::class);
         $this->app->singleton(ThemeStyles::class);
         $this->app->singleton(ThemeLinter::class);
+
         $this->app->singleton(AssetContributorRegistry::class, function (): AssetContributorRegistry {
             $registry = new AssetContributorRegistry;
 
@@ -95,10 +119,11 @@ class StudioServiceProvider extends ServiceProvider
 
             return $registry;
         });
+
         $this->app->singleton(DropRegistry::class, function (): DropRegistry {
             $registry = new DropRegistry;
 
-            /** @var array<int, class-string<DropProvider>|DropProvider> $providers */
+            /** @var array<int, mixed> $providers */
             $providers = (array) config('pagekit-studio.drop_providers', []);
 
             foreach ($providers as $provider) {
@@ -111,14 +136,21 @@ class StudioServiceProvider extends ServiceProvider
 
             return $registry;
         });
+
         $this->app->singleton(DropCatalog::class);
-        $this->app->singleton(ThemeLiquidEnvironmentFactory::class);
+        $this->app->singleton(ThemeLiquidEnvironmentFactory::class, function (): ThemeLiquidEnvironmentFactory {
+            return new ThemeLiquidEnvironmentFactory($this->app->make(StudioOptions::class)->liquidLimits);
+        });
         $this->app->singleton(HostBlockRegistry::class);
         $this->app->singleton(LiquidExtensionRegistry::class);
-        $this->app->singleton(FontCatalog::class, static fn (): FontCatalog => FontCatalog::fromArray(
-            (array) config('pagekit-studio.fonts', []),
-        ));
+
+        if (! $this->app->bound(FontCatalog::class)) {
+            $this->app->singleton(FontCatalog::class, static fn (): FontCatalog => FontCatalog::empty());
+        }
+
         $this->app->singleton(WebLiquidRenderer::class, function (): WebLiquidRenderer {
+            $options = $this->app->make(StudioOptions::class);
+
             return new WebLiquidRenderer(
                 packageLoader: $this->app->make(ThemePackageLoader::class),
                 tokenResolver: $this->app->make(ThemeTokenResolver::class),
@@ -137,10 +169,11 @@ class StudioServiceProvider extends ServiceProvider
                 settingTypes: $this->app->make(SettingTypeRegistry::class),
                 fontCatalog: $this->app->make(FontCatalog::class),
                 themeStyles: $this->app->make(ThemeStyles::class),
-                tokensStyleId: (string) config('pagekit-studio.theme_tokens_style_id', 'studio-theme-tokens'),
-                defaultTitle: (string) (config('pagekit-studio.default_title') ?? config('app.name', 'Site')),
+                tokensStyleId: $options->themeTokensStyleId,
+                defaultTitle: $options->defaultTitle,
             );
         });
+
         if (! $this->app->bound(Renderer::class)) {
             $this->app->singleton(Renderer::class, WebLiquidRenderer::class);
         }
@@ -170,27 +203,36 @@ class StudioServiceProvider extends ServiceProvider
             $this->app->singleton(ThemeStorage::class, FilesystemThemeStorage::class);
         }
 
+        if (! $this->app->bound(ThemeResolver::class)) {
+            $this->app->singleton(ThemeResolver::class, StaticThemeResolver::class);
+        }
+
         $this->app->singleton(ThemeStorageBlockSource::class, function (): ThemeStorageBlockSource {
-            return new ThemeStorageBlockSource($this->app->make(ThemeStorage::class));
+            return new ThemeStorageBlockSource(
+                storage: $this->app->make(ThemeStorage::class),
+                packageLoader: $this->app->make(ThemePackageLoader::class),
+                compiler: $this->app->make(ThemeCompiler::class),
+            );
         });
 
         $this->app->singleton(BlockRegistry::class, function (): BlockRegistry {
             $cacheStore = config('pagekit-studio.manifest_cache.store');
             $cacheEnabled = (bool) config('pagekit-studio.manifest_cache.enabled', true);
-
-            /** @var CacheRepository|null $cache */
             $cache = null;
 
             if ($cacheEnabled && $this->app->bound('cache')) {
-                $cache = is_string($cacheStore) && $cacheStore !== ''
+                /** @var CacheRepository $repo */
+                $repo = is_string($cacheStore) && $cacheStore !== ''
                     ? $this->app->make('cache')->store($cacheStore)
                     : $this->app->make('cache')->store();
+                $cache = new LaravelCacheStore($repo);
             }
 
             $registry = new BlockRegistry(
                 cache: $cache,
                 strictCollisions: (bool) config('app.debug', false),
                 cacheTtlSeconds: (int) config('pagekit-studio.manifest_cache.ttl', 3600),
+                onWarning: static fn (string $message) => Log::warning($message),
             );
 
             $registry->register($this->app->make(ConfigBlockSource::class));
@@ -202,7 +244,16 @@ class StudioServiceProvider extends ServiceProvider
             return $registry;
         });
 
+        // Package-owned orchestration services
+        $this->app->singleton(PageService::class);
+        $this->app->singleton(PreviewService::class);
+        $this->app->singleton(EditorBootstrap::class);
+
         $this->app->singleton(StudioManager::class, function (): StudioManager {
+            $editorBootstrap = ($this->app->bound(PageStore::class) && $this->app->bound(ThemeSettingsStore::class))
+                ? $this->app->make(EditorBootstrap::class)
+                : null;
+
             return new StudioManager(
                 registry: $this->app->make(BlockRegistry::class),
                 configSource: $this->app->make(ConfigBlockSource::class),
@@ -211,6 +262,8 @@ class StudioServiceProvider extends ServiceProvider
                 hostBlocks: $this->app->make(HostBlockRegistry::class),
                 liquidExtensions: $this->app->make(LiquidExtensionRegistry::class),
                 settingTypes: $this->app->make(SettingTypeRegistry::class),
+                editorBootstrap: $editorBootstrap,
+                tenantContext: $this->app->make(TenantContext::class),
             );
         });
 
@@ -221,18 +274,18 @@ class StudioServiceProvider extends ServiceProvider
     {
         if ($this->app->runningInConsole()) {
             $this->publishes([
-                __DIR__.'/../config/pagekit-studio.php' => config_path('pagekit-studio.php'),
+                __DIR__.'/../../config/pagekit-studio.php' => config_path('pagekit-studio.php'),
             ], 'pagekit-studio-config');
 
-            $previewBundle = __DIR__.'/../resources/dist/preview-runtime.iife.js';
+            $previewBundle = __DIR__.'/../../resources/dist/preview-runtime.iife.js';
 
             if (is_file($previewBundle)) {
                 $this->publishes([
-                    $previewBundle => public_path((string) config('pagekit-studio.preview_script_path', 'vendor/pagekit-studio/preview-client.js')),
+                    $previewBundle => public_path($this->app->make(StudioOptions::class)->previewScriptPath),
                 ], 'pagekit-studio-assets');
             }
 
-            $defaultTheme = __DIR__.'/../resources/themes/default';
+            $defaultTheme = __DIR__.'/../../resources/themes/default';
 
             if (is_dir($defaultTheme)) {
                 $this->publishes([
@@ -257,10 +310,6 @@ class StudioServiceProvider extends ServiceProvider
             ->name('studio.theme-asset.stable');
     }
 
-    /**
-     * Register the `Route::studio()` macro during `register()` so it is always
-     * available before the host application loads `routes/web.php`.
-     */
     private function registerRouteMacro(): void
     {
         if (Router::hasMacro('studio')) {
@@ -272,7 +321,7 @@ class StudioServiceProvider extends ServiceProvider
             array $middleware = ['web', 'auth'],
             string $namePrefix = 'studio.',
         ): void {
-            $throttle = (string) config('pagekit-studio.throttle', '120,1');
+            $throttle = app(StudioOptions::class)->throttle;
 
             Route::prefix($prefix)
                 ->middleware($middleware)

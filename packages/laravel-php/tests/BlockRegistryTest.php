@@ -10,6 +10,7 @@ use PagekitStudio\Blocks\BlockDefinition;
 use PagekitStudio\Blocks\BlockRegistry;
 use PagekitStudio\Blocks\Contracts\BlockSource;
 use PagekitStudio\Blocks\Sources\ConfigBlockSource;
+use PagekitStudio\Laravel\Cache\LaravelCacheStore;
 use PagekitStudio\Testing\TenantIsolationTest;
 use RuntimeException;
 
@@ -19,7 +20,7 @@ class BlockRegistryTest extends TestCase
 
     public function test_merges_sources_isolates_tenant_cache_keys_and_supports_host_meta(): void
     {
-        $cache = new CacheRepository(new ArrayStore);
+        $cache = new LaravelCacheStore(new CacheRepository(new ArrayStore));
         $registry = new BlockRegistry(cache: $cache, strictCollisions: true);
 
         $registry->register(new ConfigBlockSource([

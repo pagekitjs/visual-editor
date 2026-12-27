@@ -2,9 +2,9 @@
 
 namespace PagekitStudio\Blocks;
 
-use Illuminate\Contracts\Cache\Repository as CacheRepository;
-use Illuminate\Support\Facades\Log;
+use Closure;
 use PagekitStudio\Blocks\Contracts\BlockSource;
+use PagekitStudio\Contracts\CacheStore;
 use PagekitStudio\Support\TenantCacheKey;
 use RuntimeException;
 
@@ -16,10 +16,14 @@ final class BlockRegistry
     /** @var array<string, BlockManifest> */
     private array $memoized = [];
 
+    /**
+     * @param  (Closure(string): void)|null  $onWarning
+     */
     public function __construct(
-        private readonly ?CacheRepository $cache = null,
+        private readonly ?CacheStore $cache = null,
         private readonly bool $strictCollisions = false,
         private readonly int $cacheTtlSeconds = 3600,
+        private readonly ?Closure $onWarning = null,
     ) {}
 
     public function register(BlockSource $source): void
@@ -117,7 +121,9 @@ final class BlockRegistry
                         throw new RuntimeException($message);
                     }
 
-                    Log::warning($message);
+                    if ($this->onWarning !== null) {
+                        ($this->onWarning)($message);
+                    }
                     $issues[] = new ManifestIssue(
                         blockType: $definition->type,
                         code: 'protected_platform_override',

@@ -36,10 +36,10 @@
     "extra": {
         "laravel": {
             "providers": [
-                "PagekitStudio\\StudioServiceProvider"
+                "PagekitStudio\\Laravel\\StudioServiceProvider"
             ],
             "aliases": {
-                "Studio": "PagekitStudio\\Facades\\Studio"
+                "Studio": "PagekitStudio\\Laravel\\Facades\\Studio"
             }
         }
     },

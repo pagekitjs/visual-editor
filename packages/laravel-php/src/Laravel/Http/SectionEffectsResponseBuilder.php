@@ -1,12 +1,17 @@
 <?php
 
-namespace PagekitStudio\Services;
+namespace PagekitStudio\Laravel\Http;
 
 use Illuminate\Http\JsonResponse;
 use PagekitStudio\Data\RenderedSectionPayload;
+use PagekitStudio\Support\StudioOptions;
 
 class SectionEffectsResponseBuilder
 {
+    public function __construct(
+        private readonly StudioOptions $options = new StudioOptions,
+    ) {}
+
     /**
      * Assemble the `{ html, css, js }` morphdom effects payload expected by
      * `@pagekitjs/visual-studio` (`createLiquidPreviewPlugin`), including
@@ -16,17 +21,15 @@ class SectionEffectsResponseBuilder
      * @param  array{
      *     stylePrefix?: string,
      *     themeTokensStyleId?: string,
-     * }  $options
+     * }  $overrides
      */
     public function build(
         iterable $sections,
         ?string $themeTokensCss = null,
-        array $options = [],
+        array $overrides = [],
     ): JsonResponse {
-        $stylePrefix = $options['stylePrefix']
-            ?? (string) config('pagekit-studio.style_prefix', 'studio-style-');
-        $themeTokensStyleId = $options['themeTokensStyleId']
-            ?? (string) config('pagekit-studio.theme_tokens_style_id', 'studio-theme-tokens');
+        $stylePrefix = $overrides['stylePrefix'] ?? $this->options->stylePrefix;
+        $themeTokensStyleId = $overrides['themeTokensStyleId'] ?? $this->options->themeTokensStyleId;
 
         $html = [];
         $cssById = [];

@@ -3,9 +3,9 @@
 namespace PagekitStudio\Tests;
 
 use Orchestra\Testbench\TestCase;
+use PagekitStudio\Laravel\StudioServiceProvider;
 use PagekitStudio\Storage\Contracts\ThemeStorage;
 use PagekitStudio\Storage\Drivers\LocalDirectoryThemeStorage;
-use PagekitStudio\StudioServiceProvider;
 
 final class ThemeAssetControllerTest extends TestCase
 {

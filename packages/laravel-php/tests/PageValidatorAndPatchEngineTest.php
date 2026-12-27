@@ -2,7 +2,6 @@
 
 namespace PagekitStudio\Tests;
 
-use PagekitStudio\Pages\InMemorySectionSchemaRepository;
 use PagekitStudio\Pages\PageSchema;
 use PagekitStudio\Pages\PageValidator;
 use PagekitStudio\Pages\PatchEngine;
@@ -29,7 +28,6 @@ class PageValidatorAndPatchEngineTest extends TestCase
 
         $urlValidator = new UrlSettingValidator;
         $this->sanitizer = new RichTextSanitizer($urlValidator);
-        $repo = new InMemorySectionSchemaRepository;
 
         $this->sampleThemeSchemas = [
             'hero' => [
@@ -66,8 +64,7 @@ class PageValidatorAndPatchEngineTest extends TestCase
             ],
         ];
 
-        $repo->register('tv_1', $this->sampleThemeSchemas);
-        $this->validator = new PageValidator($repo, $this->sanitizer, $urlValidator);
+        $this->validator = new PageValidator($this->sanitizer, $urlValidator);
         $this->patchEngine = new PatchEngine;
     }
 
@@ -111,7 +108,7 @@ class PageValidatorAndPatchEngineTest extends TestCase
             'order' => ['hero1'],
         ];
 
-        $issues = $this->validator->strict()->validate($page, 'tv_1');
+        $issues = $this->validator->strict()->validate($page, $this->sampleThemeSchemas);
 
         $this->assertSame([], $issues);
     }
@@ -142,7 +139,7 @@ class PageValidatorAndPatchEngineTest extends TestCase
             'order' => ['hero1', 'hero2'],
         ];
 
-        $issues = $this->validator->strict()->validate($page, 'tv_1');
+        $issues = $this->validator->strict()->validate($page, $this->sampleThemeSchemas);
         $byPathAndRule = array_map(
             static fn ($issue): string => "{$issue->path}:{$issue->rule}",
             $issues,
@@ -186,7 +183,7 @@ class PageValidatorAndPatchEngineTest extends TestCase
             'order' => ['hero1', 'hero2'],
         ];
 
-        $draftResult = $this->validator->forDraft()->check($draftPage, 'tv_1');
+        $draftResult = $this->validator->forDraft()->check($draftPage, $this->sampleThemeSchemas);
 
         $this->assertTrue($draftResult->passes(), 'Draft saves must not be blocked by authoring/schema rules.');
         $this->assertNotEmpty($draftResult->warnings());
@@ -215,7 +212,7 @@ class PageValidatorAndPatchEngineTest extends TestCase
             'order' => ['hero1'],
         ];
 
-        $unsafeResult = $this->validator->forDraft()->check($unsafePage, 'tv_1');
+        $unsafeResult = $this->validator->forDraft()->check($unsafePage, $this->sampleThemeSchemas);
         $this->assertTrue($unsafeResult->fails());
 
         $errorRules = array_map(static fn ($e): string => $e->rule, $unsafeResult->errors());
@@ -265,7 +262,7 @@ class PageValidatorAndPatchEngineTest extends TestCase
             'order' => ['c1'],
         ];
 
-        $this->assertSame([], $this->validator->strict()->validate($page, null, $sectionSchemas));
+        $this->assertSame([], $this->validator->strict()->validate($page, $sectionSchemas));
     }
 
     public function test_enforces_order_integrity_and_max_sections(): void

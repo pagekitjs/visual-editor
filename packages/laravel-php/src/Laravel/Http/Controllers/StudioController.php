@@ -1,18 +1,18 @@
 <?php
 
-namespace PagekitStudio\Http\Controllers;
+namespace PagekitStudio\Laravel\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use PagekitStudio\Blocks\BlockRegistry;
-use PagekitStudio\Contracts\PageRepository;
-use PagekitStudio\Contracts\SectionRenderer;
 use PagekitStudio\Contracts\TenantContext;
-use PagekitStudio\Contracts\ThemeSettingsRepository;
-use PagekitStudio\Services\PreviewFrameResponseBuilder;
-use PagekitStudio\Services\SectionEffectsResponseBuilder;
+use PagekitStudio\Contracts\ThemeSettingsStore;
+use PagekitStudio\Laravel\Http\PreviewFrameResponseBuilder;
+use PagekitStudio\Laravel\Http\SectionEffectsResponseBuilder;
+use PagekitStudio\Services\PageService;
+use PagekitStudio\Services\PreviewService;
 
 class StudioController extends Controller
 {
@@ -24,7 +24,7 @@ class StudioController extends Controller
     public function manifest(
         Request $request,
         TenantContext $tenant,
-        PageRepository $pages,
+        PageService $pages,
         BlockRegistry $registry,
         string $pageId,
     ): JsonResponse|Response {
@@ -47,11 +47,11 @@ class StudioController extends Controller
 
     public function previewFrame(
         TenantContext $tenant,
-        SectionRenderer $renderer,
+        PreviewService $preview,
         string $pageId,
     ): Response {
         $nonce = $this->previewBuilder->generateNonce();
-        $html = $renderer->renderPreviewPage($tenant, $pageId, $nonce);
+        $html = $preview->renderPreviewPage($tenant, $pageId, $nonce);
 
         return $this->previewBuilder->build($html, $nonce);
     }
@@ -59,7 +59,7 @@ class StudioController extends Controller
     public function renderSections(
         Request $request,
         TenantContext $tenant,
-        SectionRenderer $renderer,
+        PreviewService $preview,
         string $pageId,
     ): JsonResponse {
         $validated = $request->validate([
@@ -82,12 +82,12 @@ class StudioController extends Controller
                 'regions' => $validated['regions'],
             ]);
         }
-        $mode = is_string($validated['mode'] ?? null) ? $validated['mode'] : 'editor';
 
+        $mode = is_string($validated['mode'] ?? null) ? $validated['mode'] : 'editor';
         $rendered = [];
 
         foreach (array_values(array_unique($sectionIds)) as $sectionId) {
-            $payload = $renderer->renderSection(
+            $rendered[] = $preview->renderSection(
                 tenant: $tenant,
                 pageId: $pageId,
                 sectionId: $sectionId,
@@ -95,14 +95,10 @@ class StudioController extends Controller
                 settingsOverride: $settingsOverride,
                 mode: $mode,
             );
-
-            if ($payload !== null) {
-                $rendered[] = $payload;
-            }
         }
 
         $themeTokensCss = $settingsOverride !== null
-            ? $renderer->renderThemeTokensCss($tenant, $pageId, $settingsOverride)
+            ? $preview->renderThemeTokensCss($tenant, $pageId, $settingsOverride)
             : null;
 
         return $this->effectsBuilder->build($rendered, $themeTokensCss);
@@ -110,18 +106,18 @@ class StudioController extends Controller
 
     public function state(
         TenantContext $tenant,
-        PageRepository $pages,
+        PageService $pages,
         string $pageId,
     ): JsonResponse {
         return response()->json([
-            'data' => $pages->getState($tenant, $pageId),
+            'data' => $pages->state($tenant, $pageId),
         ]);
     }
 
     public function applyOps(
         Request $request,
         TenantContext $tenant,
-        PageRepository $pages,
+        PageService $pages,
         string $pageId,
     ): JsonResponse {
         $validated = $request->validate([
@@ -141,7 +137,7 @@ class StudioController extends Controller
 
     public function publish(
         TenantContext $tenant,
-        PageRepository $pages,
+        PageService $pages,
         string $pageId,
     ): JsonResponse {
         return response()->json($pages->publish($tenant, $pageId));
@@ -150,14 +146,14 @@ class StudioController extends Controller
     public function updateThemeSettings(
         Request $request,
         TenantContext $tenant,
-        ThemeSettingsRepository $themeSettings,
+        ThemeSettingsStore $themeSettings,
     ): JsonResponse {
         $validated = $request->validate([
             'settings' => ['required', 'array'],
         ]);
 
-        return response()->json(
-            $themeSettings->updateSettings($tenant, $validated['settings']),
-        );
+        return response()->json([
+            'settings' => $themeSettings->put($tenant, $validated['settings']),
+        ]);
     }
 }

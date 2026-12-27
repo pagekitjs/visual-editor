@@ -19,6 +19,7 @@ readonly class ThemePackage
      * @param  array<int, array<string, mixed>>  $migrations
      * @param  array<string, string>  $files
      * @param  array<string, array<string, mixed>>  $regions
+     * @param  array<string, array{size: int, mtime: int}>  $assetIndex
      */
     public function __construct(
         public string $filesPath,
@@ -32,6 +33,7 @@ readonly class ThemePackage
         public array $migrations,
         public array $files,
         public array $regions = [],
+        public array $assetIndex = [],
     ) {}
 
     public function name(): string

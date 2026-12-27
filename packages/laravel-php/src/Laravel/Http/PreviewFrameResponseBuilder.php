@@ -1,11 +1,16 @@
 <?php
 
-namespace PagekitStudio\Services;
+namespace PagekitStudio\Laravel\Http;
 
 use Illuminate\Http\Response;
+use PagekitStudio\Support\StudioOptions;
 
 class PreviewFrameResponseBuilder
 {
+    public function __construct(
+        private readonly StudioOptions $options = new StudioOptions,
+    ) {}
+
     /**
      * Generate a cryptographically secure CSP nonce for a preview frame response.
      */
@@ -25,20 +30,16 @@ class PreviewFrameResponseBuilder
      *     frameAncestors?: string,
      *     extraScriptSrc?: string,
      *     extraStyleSrc?: string,
-     * }  $options
+     * }  $overrides
      */
-    public function build(string $renderedHtml, string $nonce, array $options = []): Response
+    public function build(string $renderedHtml, string $nonce, array $overrides = []): Response
     {
-        $scriptPath = $options['scriptPath']
-            ?? (string) config('pagekit-studio.preview_script_path', 'vendor/pagekit-studio/preview-client.js');
-        $hashPrefix = $options['hashPrefix']
-            ?? (string) config('pagekit-studio.hash_prefix', 'studio');
-        $eventPrefix = $options['eventPrefix']
-            ?? (string) config('pagekit-studio.event_prefix', 'studio');
-        $frameAncestors = $options['frameAncestors']
-            ?? (string) config('pagekit-studio.csp.frame_ancestors', "'self'");
-        $extraScriptSrc = trim((string) ($options['extraScriptSrc'] ?? config('pagekit-studio.csp.extra_script_src', '')));
-        $extraStyleSrc = trim((string) ($options['extraStyleSrc'] ?? config('pagekit-studio.csp.extra_style_src', '')));
+        $scriptPath = $overrides['scriptPath'] ?? $this->options->previewScriptPath;
+        $hashPrefix = $overrides['hashPrefix'] ?? $this->options->hashPrefix;
+        $eventPrefix = $overrides['eventPrefix'] ?? $this->options->eventPrefix;
+        $frameAncestors = $overrides['frameAncestors'] ?? $this->options->cspFrameAncestors;
+        $extraScriptSrc = trim($overrides['extraScriptSrc'] ?? $this->options->cspExtraScriptSrc);
+        $extraStyleSrc = trim($overrides['extraStyleSrc'] ?? $this->options->cspExtraStyleSrc);
 
         $previewScriptTag = sprintf(
             '<script nonce="%s" src="%s" data-hash-prefix="%s" data-event-prefix="%s"></script>',

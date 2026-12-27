@@ -30,16 +30,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Default Page Title & Chrome Sections
+    | Default Theme, API Base URL, Page Title & Chrome Sections
     |--------------------------------------------------------------------------
     */
+    'default_theme' => 'default',
+    'default_theme_path' => null,
+    'api_base_url' => '/studio',
     'default_title' => null,
     'chrome_sections' => ['header', 'footer'],
     'page_schema_id' => 'https://pagekit-studio.dev/spec/page.schema.json',
 
     /*
     |--------------------------------------------------------------------------
-    | Host Font Catalogue, Theme Assets Path & Asset Contributors
+    | Theme Assets Path & Asset Contributors
     |--------------------------------------------------------------------------
     |
     | Set `theme_assets_path` to an absolute directory containing themes or a
@@ -47,7 +50,6 @@ return [
     | assets via `ThemeStorage` or `resources/themes/{theme}/assets`.
     |
     */
-    'fonts' => [],
     'theme_assets_path' => null,
     'asset_contributors' => [],
 
@@ -86,12 +88,6 @@ return [
     |--------------------------------------------------------------------------
     | Custom Liquid Drop Providers (optional)
     |--------------------------------------------------------------------------
-    |
-    | Register host-application `DropProvider` classes to expose domain-specific
-    | Liquid drops (e.g. `document`, `workspace`, `product`, `member`, `post`).
-    | Each class is resolved from the Laravel container, automatically whitelisted
-    | in Liquid's TemplatePolicy, injected into renders, and exported in DropCatalog.
-    |
     */
     'drop_providers' => [],
 
@@ -99,10 +95,6 @@ return [
     |--------------------------------------------------------------------------
     | Liquid Sandbox Resource Limits
     |--------------------------------------------------------------------------
-    |
-    | Tune the default `0x15f/liquid` resource limits applied when rendering
-    | Liquid templates. Any omitted key falls back to the factory defaults.
-    |
     */
     'liquid' => [
         'limits' => [

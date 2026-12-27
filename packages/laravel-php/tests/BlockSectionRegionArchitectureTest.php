@@ -13,7 +13,6 @@ use PagekitStudio\Liquid\Drops\DropRegistry;
 use PagekitStudio\Liquid\DynamicSourceResolver;
 use PagekitStudio\Liquid\ThemeLiquidEnvironmentFactory;
 use PagekitStudio\Liquid\WebLiquidRenderer;
-use PagekitStudio\Pages\InMemorySectionSchemaRepository;
 use PagekitStudio\Pages\PageSchema;
 use PagekitStudio\Pages\PageValidator;
 use PagekitStudio\Pages\PatchEngine;
@@ -65,7 +64,6 @@ final class BlockSectionRegionArchitectureTest extends TestCase
     public function test_page_validator_and_patch_engine_support_nested_blocks_depth_cap_and_static_protection(): void
     {
         $validator = new PageValidator(
-            new InMemorySectionSchemaRepository,
             new RichTextSanitizer(new UrlSettingValidator),
             new UrlSettingValidator,
         );

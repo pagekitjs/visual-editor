@@ -88,6 +88,17 @@ class ThemeLinter
         $manifest = $package->themeManifest();
         $tokens = $manifest->tokens;
 
+        foreach ($package->assetIndex as $path => $meta) {
+            if ($meta['size'] > self::MAX_FILE_BYTES) {
+                $issues[] = new ThemeLintIssue(
+                    severity: 'error',
+                    file: $path,
+                    rule: 'file_size_limit',
+                    message: 'File exceeds maximum allowed size of '.self::MAX_FILE_BYTES.' bytes.',
+                );
+            }
+        }
+
         foreach ($package->files as $path => $contents) {
             if (strlen($contents) > self::MAX_FILE_BYTES) {
                 $issues[] = new ThemeLintIssue(

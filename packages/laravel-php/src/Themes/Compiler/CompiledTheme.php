@@ -52,6 +52,29 @@ final readonly class CompiledTheme
     }
 
     /**
+     * Export slim section schemas for frontend fallback payloads: keeps each section's
+     * own settings and presets while replacing embedded child block definitions with
+     * `{type}` stubs (eliminating ~16x duplication of shared block schemas).
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function slimSectionSchemas(): array
+    {
+        $out = [];
+
+        foreach ($this->sections as $type => $data) {
+            $schema = $data['schema'];
+            $schema['blocks'] = array_map(
+                static fn (string $blockType): array => ['type' => $blockType],
+                $data['accepts'],
+            );
+            $out[$type] = $schema;
+        }
+
+        return $out;
+    }
+
+    /**
      * Export compiled shared block schemas keyed by global block type.
      *
      * @return array<string, array<string, mixed>>

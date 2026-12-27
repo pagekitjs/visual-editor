@@ -6,14 +6,14 @@ use InvalidArgumentException;
 use Orchestra\Testbench\TestCase;
 use PagekitStudio\Data\RenderRequest;
 use PagekitStudio\Enums\RenderMode;
-use PagekitStudio\Facades\Studio;
+use PagekitStudio\Laravel\Facades\Studio;
+use PagekitStudio\Laravel\StudioServiceProvider;
 use PagekitStudio\Liquid\Contracts\DropProvider;
 use PagekitStudio\Liquid\Drops\DropCatalog;
 use PagekitStudio\Liquid\Drops\DropRegistry;
 use PagekitStudio\Liquid\Drops\StudioDrop;
 use PagekitStudio\Liquid\ThemeLiquidEnvironmentFactory;
 use PagekitStudio\Liquid\WebLiquidRenderer;
-use PagekitStudio\StudioServiceProvider;
 
 class DropRegistryAndInstallCommandTest extends TestCase
 {

@@ -49,6 +49,13 @@ class ThemeLiquidEnvironmentFactory
     ];
 
     /**
+     * @param  array<string, int>  $defaultLimits
+     */
+    public function __construct(
+        private readonly array $defaultLimits = [],
+    ) {}
+
+    /**
      * Build a sandboxed `0x15f/liquid` environment scoped to an authorized theme
      * package snapshot with `TemplatePolicy`, cumulative/time `ResourceLimits`,
      * and custom Pagekit Studio + host-registered Liquid extensions.
@@ -90,14 +97,12 @@ class ThemeLiquidEnvironmentFactory
     }
 
     /**
-     * Resolve `ResourceLimits` from `config('pagekit-studio.liquid.limits')`,
-     * falling back to the class `DEFAULT_*` constants when config is unavailable.
+     * Resolve `ResourceLimits` from injected `$defaultLimits`,
+     * falling back to the class `DEFAULT_*` constants.
      */
     private function resolveDefaultResourceLimits(): ResourceLimits
     {
-        $configured = (function_exists('app') && app()->bound('config') && is_array(config('pagekit-studio.liquid.limits')))
-            ? config('pagekit-studio.liquid.limits')
-            : [];
+        $configured = $this->defaultLimits;
 
         $intLimit = static fn (string $key, int $default): int => isset($configured[$key]) && is_numeric($configured[$key])
             ? max(1, (int) $configured[$key])

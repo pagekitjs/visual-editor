@@ -1,16 +1,12 @@
 <?php
 
-namespace PagekitStudio\Console;
+namespace PagekitStudio\Laravel\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
 
 /**
- * Interactive-free Artisan installer for `pagekitjs/studio-php`.
- *
- * Publishes package configuration, the self-hosted preview runtime script, and
- * copies the bundled starter theme stub into the host application's `resources/themes/`
- * directory (without overwriting an existing customized theme unless `--force` is passed).
+ * Non-interactive Artisan installer for `pagekitjs/studio-php`.
  */
 class InstallStudioCommand extends Command
 {
@@ -47,7 +43,7 @@ class InstallStudioCommand extends Command
                 return self::FAILURE;
             }
 
-            $source = dirname(__DIR__, 2).DIRECTORY_SEPARATOR.'resources'.DIRECTORY_SEPARATOR.'themes'.DIRECTORY_SEPARATOR.$theme;
+            $source = dirname(__DIR__, 3).DIRECTORY_SEPARATOR.'resources'.DIRECTORY_SEPARATOR.'themes'.DIRECTORY_SEPARATOR.$theme;
 
             if (! $files->isDirectory($source)) {
                 $this->components->error("Starter theme stub [{$theme}] was not found in package resources.");
@@ -78,9 +74,9 @@ class InstallStudioCommand extends Command
         $this->newLine();
         $this->components->info('Pagekit Studio installed successfully.');
         $this->line('Next steps:');
-        $this->line('  1. Bind host contracts (PageRepository, SectionRenderer, SectionSchemaRepository, ThemeSettingsRepository, and optionally TenantContext).');
-        $this->line('  2. Register any custom Liquid DropProviders in config/pagekit-studio.php or via Studio::drop().');
-        $this->line('  3. Mount Route::studio() in your routes file.');
+        $this->line('  1. Bind host persistence ports (PageStore, ThemeSettingsStore, and optionally ThemeResolver / RenderContextProvider / TenantContext).');
+        $this->line('  2. Register optional extensions via Studio::drop(), Studio::contribute(), Studio::hostBlock(), Studio::liquidExtension(), or Studio::settingType().');
+        $this->line('  3. Mount Route::studio() in your routes file and open the editor with Studio::editor($pageId).');
 
         return self::SUCCESS;
     }

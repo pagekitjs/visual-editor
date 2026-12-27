@@ -45,9 +45,9 @@ final readonly class StudioBootstrap
             'pickers' => $this->pickers,
             'endpoints' => $this->endpoints,
             'config' => array_merge([
-                'hashPrefix' => config('pagekit-studio.hash_prefix', 'studio'),
-                'eventPrefix' => config('pagekit-studio.event_prefix', 'studio'),
-                'themeTokensStyleId' => config('pagekit-studio.theme_tokens_style_id', 'studio-theme-tokens'),
+                'hashPrefix' => 'studio',
+                'eventPrefix' => 'studio',
+                'themeTokensStyleId' => 'studio-theme-tokens',
             ], $this->config),
         ];
     }

@@ -16,14 +16,18 @@ use PagekitStudio\Blocks\Contracts\BlockSource;
 use PagekitStudio\Blocks\Contracts\DefinesBlock;
 use PagekitStudio\Blocks\Sources\ConfigBlockSource;
 use PagekitStudio\Contracts\HostBlock;
+use PagekitStudio\Contracts\TenantContext;
 use PagekitStudio\Data\RenderRequest;
+use PagekitStudio\Data\StudioBootstrap;
 use PagekitStudio\Liquid\Contracts\DropProvider;
 use PagekitStudio\Liquid\Contracts\LiquidExtension;
 use PagekitStudio\Liquid\Drops\DropRegistry;
 use PagekitStudio\Liquid\HostBlockRegistry;
 use PagekitStudio\Liquid\LiquidExtensionRegistry;
+use PagekitStudio\Services\EditorBootstrap;
 use PagekitStudio\Settings\SettingType;
 use PagekitStudio\Settings\SettingTypeRegistry;
+use RuntimeException;
 
 final class StudioManager
 {
@@ -35,6 +39,8 @@ final class StudioManager
         private readonly HostBlockRegistry $hostBlocks = new HostBlockRegistry,
         private readonly LiquidExtensionRegistry $liquidExtensions = new LiquidExtensionRegistry,
         private readonly SettingTypeRegistry $settingTypes = new SettingTypeRegistry,
+        private readonly ?EditorBootstrap $editorBootstrap = null,
+        private readonly ?TenantContext $tenantContext = null,
     ) {}
 
     /**
@@ -166,5 +172,30 @@ final class StudioManager
     public function manifest(BlockContext $context): BlockManifest
     {
         return $this->registry->resolve($context);
+    }
+
+    /**
+     * Build the `StudioBootstrap` payload for opening the visual editor on `$pageId`.
+     *
+     * @param  array{
+     *     endpoints?: array<string, string|null>,
+     *     themePresets?: array<int, array<string, mixed>>,
+     *     pickers?: array<string, array<int, array<string, mixed>>>,
+     *     config?: array<string, mixed>,
+     * }  $overrides
+     */
+    public function editor(string $pageId, ?TenantContext $tenant = null, array $overrides = []): StudioBootstrap
+    {
+        if ($this->editorBootstrap === null) {
+            throw new RuntimeException('EditorBootstrap is not configured. Bind PageStore and ThemeSettingsStore in your application container.');
+        }
+
+        $resolvedTenant = $tenant ?? $this->tenantContext;
+
+        if ($resolvedTenant === null) {
+            throw new RuntimeException('TenantContext is required to build an EditorBootstrap.');
+        }
+
+        return $this->editorBootstrap->forPage($resolvedTenant, $pageId, $overrides);
     }
 }

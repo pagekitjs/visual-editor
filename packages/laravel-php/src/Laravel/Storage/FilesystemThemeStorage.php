@@ -1,11 +1,12 @@
 <?php
 
-namespace PagekitStudio\Storage\Drivers;
+namespace PagekitStudio\Laravel\Storage;
 
 use Illuminate\Contracts\Filesystem\Filesystem;
 use InvalidArgumentException;
 use PagekitStudio\Storage\Contracts\WritableThemeStorage;
 use PagekitStudio\Storage\Data\ThemeDescriptor;
+use PagekitStudio\Themes\ThemePackageLoader;
 
 /**
  * Tenant-aware, versioned theme & schema storage backed by any Laravel `Filesystem` disk
@@ -112,7 +113,6 @@ final class FilesystemThemeStorage implements WritableThemeStorage
         $sectionsDir = $location['base'].'/sections';
         $schemas = [];
 
-        // Fast path: precompiled sections.json bundle
         $bundled = $this->readJson($location['base'].'/sections.json');
 
         if (is_array($bundled)) {
@@ -191,6 +191,11 @@ final class FilesystemThemeStorage implements WritableThemeStorage
             }
 
             $relative = substr($normalized, strlen($prefix));
+
+            if (! ThemePackageLoader::isTextFile($relative)) {
+                continue;
+            }
+
             $contents = $this->disk->get($fullPath);
 
             if (is_string($contents)) {
@@ -307,7 +312,9 @@ final class FilesystemThemeStorage implements WritableThemeStorage
 
         foreach ($files as $relativePath => $contents) {
             $safeRelative = $this->assertSafeRelativePath($relativePath);
-            $normalized = str_replace("\r\n", "\n", $contents);
+            $normalized = ThemePackageLoader::isTextFile($safeRelative)
+                ? str_replace("\r\n", "\n", $contents)
+                : $contents;
             $this->disk->put("{$base}/{$safeRelative}", $normalized);
             hash_update($digestContext, $safeRelative."\0".$normalized."\0");
         }

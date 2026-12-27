@@ -4,6 +4,8 @@ namespace PagekitStudio\Pages;
 
 final class PageSchema
 {
+    public const DEFAULT_SCHEMA_ID = 'https://pagekit-studio.dev/spec/page.schema.json';
+
     public const VERSION = '2.0';
 
     public const MAX_SECTIONS = 25;
@@ -71,17 +73,15 @@ final class PageSchema
      * @param  array<string, array<string, mixed>>|null  $sectionSchemas
      * @return array<string, mixed>
      */
-    public static function toJsonSchema(?array $sectionSchemas = null): array
-    {
+    public static function toJsonSchema(
+        ?array $sectionSchemas = null,
+        string $schemaId = self::DEFAULT_SCHEMA_ID,
+    ): array {
         $sectionTypeProperty = ['type' => 'string', 'minLength' => 1, 'maxLength' => 64];
 
         if ($sectionSchemas !== null && $sectionSchemas !== []) {
             $sectionTypeProperty['enum'] = array_keys($sectionSchemas);
         }
-
-        $schemaId = (function_exists('app') && app()->bound('config') && is_string(config('pagekit-studio.page_schema_id')))
-            ? (string) config('pagekit-studio.page_schema_id')
-            : 'https://pagekit-studio.dev/spec/page.schema.json';
 
         $schema = [
             '$schema' => 'https://json-schema.org/draft/2020-12/schema',

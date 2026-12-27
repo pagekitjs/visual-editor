@@ -2,7 +2,6 @@
 
 namespace PagekitStudio\Pages;
 
-use Illuminate\Support\Str;
 use PagekitStudio\Data\PatchOutcome;
 use PagekitStudio\Exceptions\PagePatchException;
 
@@ -575,7 +574,7 @@ class PatchEngine
      */
     private function generateUniqueId(string $prefix, array $existingKeys): string
     {
-        $slug = Str::slug($prefix, '_');
+        $slug = trim((string) preg_replace('/[^a-z0-9]+/', '_', strtolower($prefix)), '_');
         $base = $slug !== '' ? substr($slug, 0, 24) : 'node';
         $counter = 1;
 

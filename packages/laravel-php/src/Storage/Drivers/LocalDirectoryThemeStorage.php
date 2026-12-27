@@ -6,6 +6,7 @@ use FilesystemIterator;
 use InvalidArgumentException;
 use PagekitStudio\Storage\Contracts\ThemeStorage;
 use PagekitStudio\Storage\Data\ThemeDescriptor;
+use PagekitStudio\Themes\ThemePackageLoader;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
@@ -157,7 +158,13 @@ final class LocalDirectoryThemeStorage implements ThemeStorage
 
         $contents = file_get_contents($fullPath);
 
-        return is_string($contents) ? str_replace("\r\n", "\n", $contents) : null;
+        if (! is_string($contents)) {
+            return null;
+        }
+
+        return ThemePackageLoader::isTextFile($safeRelative)
+            ? str_replace("\r\n", "\n", $contents)
+            : $contents;
     }
 
     public function listFiles(string|int|null $tenantId, string $themeId, string $version): array
@@ -187,6 +194,11 @@ final class LocalDirectoryThemeStorage implements ThemeStorage
 
             $fullPath = $file->getPathname();
             $relative = ltrim(str_replace('\\', '/', substr($fullPath, strlen($realDir))), '/');
+
+            if (! ThemePackageLoader::isTextFile($relative)) {
+                continue;
+            }
+
             $contents = file_get_contents($fullPath);
 
             if ($contents !== false) {
@@ -201,16 +213,43 @@ final class LocalDirectoryThemeStorage implements ThemeStorage
 
     public function fingerprint(string|int|null $tenantId, string $themeId, string $version): string
     {
-        $files = $this->listFiles($tenantId, $themeId, $version);
+        $dir = $this->resolveMatchingDirectory($tenantId, $themeId, $version);
 
-        if ($files === []) {
+        if ($dir === null) {
             return "missing:{$themeId}:{$version}";
         }
 
+        $realDir = realpath($dir);
+
+        if ($realDir === false) {
+            return "missing:{$themeId}:{$version}";
+        }
+
+        $entries = [];
+        $prefixLen = strlen($realDir);
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($realDir, FilesystemIterator::SKIP_DOTS),
+        );
+
+        /** @var SplFileInfo $file */
+        foreach ($iterator as $file) {
+            if (! $file->isFile()) {
+                continue;
+            }
+
+            $relative = ltrim(str_replace('\\', '/', substr($file->getPathname(), $prefixLen)), '/');
+            $entries[$relative] = $file->getSize().':'.$file->getMTime();
+        }
+
+        if ($entries === []) {
+            return "missing:{$themeId}:{$version}";
+        }
+
+        ksort($entries);
         $ctx = hash_init('sha256');
 
-        foreach ($files as $relativePath => $contents) {
-            hash_update($ctx, $relativePath."\0".$contents."\0");
+        foreach ($entries as $relativePath => $stat) {
+            hash_update($ctx, $relativePath."\0".$stat."\0");
         }
 
         return 'local:sha256:'.hash_final($ctx);

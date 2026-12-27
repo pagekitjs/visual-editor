@@ -2,7 +2,6 @@
 
 namespace PagekitStudio\Pages;
 
-use PagekitStudio\Contracts\SectionSchemaRepository;
 use PagekitStudio\Data\ValidationIssue;
 use PagekitStudio\Data\ValidationResult;
 use PagekitStudio\Enums\ValidationMode;
@@ -25,7 +24,6 @@ class PageValidator
     ];
 
     public function __construct(
-        private readonly SectionSchemaRepository $schemaRepository,
         private readonly RichTextSanitizer $richTextSanitizer,
         private readonly UrlSettingValidator $urlValidator,
         private readonly SettingTypeRegistry $settingTypes = new SettingTypeRegistry,
@@ -39,7 +37,6 @@ class PageValidator
     public function forDraft(): self
     {
         return new self(
-            $this->schemaRepository,
             $this->richTextSanitizer,
             $this->urlValidator,
             $this->settingTypes,
@@ -54,7 +51,6 @@ class PageValidator
     public function strict(): self
     {
         return new self(
-            $this->schemaRepository,
             $this->richTextSanitizer,
             $this->urlValidator,
             $this->settingTypes,
@@ -75,14 +71,13 @@ class PageValidator
      * separating blocking `errors` from non-blocking `warnings`.
      *
      * @param  array<string, mixed>  $page
-     * @param  array<string, array<string, mixed>>|null  $explicitSectionSchemas
-     * @param  array<string, array<string, mixed>>|null  $explicitBlockSchemas
+     * @param  array<string, array<string, mixed>>|null  $sectionSchemas
+     * @param  array<string, array<string, mixed>>|null  $blockSchemas
      */
     public function check(
         array $page,
-        ?string $themeVersion = null,
-        ?array $explicitSectionSchemas = null,
-        ?array $explicitBlockSchemas = null,
+        ?array $sectionSchemas = null,
+        ?array $blockSchemas = null,
         ?ValidationMode $mode = null,
     ): ValidationResult {
         $activeMode = $mode ?? $this->mode;
@@ -116,8 +111,9 @@ class PageValidator
 
         $this->validateOrderIntegrity($sections, $order, '/sections', '/order', $errors);
 
-        $sectionSchemas = $explicitSectionSchemas ?? $this->schemaRepository->forThemeVersion($themeVersion);
-        $hasThemeSchemas = $sectionSchemas !== [];
+        $resolvedSectionSchemas = $sectionSchemas ?? [];
+        $resolvedBlockSchemas = $blockSchemas ?? [];
+        $hasThemeSchemas = $resolvedSectionSchemas !== [];
         $sectionTypeCounts = [];
 
         foreach ($sections as $sectionId => $section) {
@@ -175,7 +171,7 @@ class PageValidator
                 $settings = [];
             }
 
-            $schema = $sectionSchemas[$type] ?? null;
+            $schema = $resolvedSectionSchemas[$type] ?? null;
 
             if ($hasThemeSchemas && $schema === null) {
                 $this->recordAuthoringIssue(
@@ -183,7 +179,7 @@ class PageValidator
                         path: "{$sectionPath}/type",
                         rule: 'unknown_section_type',
                         message: "Section type '{$type}' is not defined in the pinned theme version.",
-                        allowedValues: array_keys($sectionSchemas),
+                        allowedValues: array_keys($resolvedSectionSchemas),
                         suggestion: 'Choose a section type from the active theme catalog.',
                     ),
                     $activeMode,
@@ -193,7 +189,7 @@ class PageValidator
 
                 // Even unknown sections are always scanned for XSS / unsafe markup & URLs
                 $this->validateUntypedSettingsSafety($settings, "{$sectionPath}/settings", $errors);
-                $this->validateBlocks($section, $sectionPath, null, $explicitBlockSchemas ?? [], 1, $activeMode, $errors, $warnings);
+                $this->validateBlocks($section, $sectionPath, null, $resolvedBlockSchemas, 1, $activeMode, $errors, $warnings);
 
                 continue;
             }
@@ -225,7 +221,7 @@ class PageValidator
                 $this->validateUntypedSettingsSafety($settings, "{$sectionPath}/settings", $errors);
             }
 
-            $this->validateBlocks($section, $sectionPath, $schema, $explicitBlockSchemas ?? [], 1, $activeMode, $errors, $warnings);
+            $this->validateBlocks($section, $sectionPath, $schema, $resolvedBlockSchemas, 1, $activeMode, $errors, $warnings);
         }
 
         return new ValidationResult(errors: $errors, warnings: $warnings);
@@ -235,37 +231,35 @@ class PageValidator
      * Validate a Page Schema v2.0 payload and return blocking issues for the active mode.
      *
      * @param  array<string, mixed>  $page
-     * @param  array<string, array<string, mixed>>|null  $explicitSectionSchemas
-     * @param  array<string, array<string, mixed>>|null  $explicitBlockSchemas
+     * @param  array<string, array<string, mixed>>|null  $sectionSchemas
+     * @param  array<string, array<string, mixed>>|null  $blockSchemas
      * @return list<ValidationIssue>
      */
     public function validate(
         array $page,
-        ?string $themeVersion = null,
-        ?array $explicitSectionSchemas = null,
-        ?array $explicitBlockSchemas = null,
+        ?array $sectionSchemas = null,
+        ?array $blockSchemas = null,
         ?ValidationMode $mode = null,
     ): array {
-        return $this->check($page, $themeVersion, $explicitSectionSchemas, $explicitBlockSchemas, $mode)->errors;
+        return $this->check($page, $sectionSchemas, $blockSchemas, $mode)->errors;
     }
 
     /**
      * Validate a page and throw PageValidationException on any blocking failure.
      *
      * @param  array<string, mixed>  $page
-     * @param  array<string, array<string, mixed>>|null  $explicitSectionSchemas
-     * @param  array<string, array<string, mixed>>|null  $explicitBlockSchemas
+     * @param  array<string, array<string, mixed>>|null  $sectionSchemas
+     * @param  array<string, array<string, mixed>>|null  $blockSchemas
      *
      * @throws PageValidationException
      */
     public function validateOrFail(
         array $page,
-        ?string $themeVersion = null,
-        ?array $explicitSectionSchemas = null,
-        ?array $explicitBlockSchemas = null,
+        ?array $sectionSchemas = null,
+        ?array $blockSchemas = null,
         ?ValidationMode $mode = null,
     ): void {
-        $result = $this->check($page, $themeVersion, $explicitSectionSchemas, $explicitBlockSchemas, $mode);
+        $result = $this->check($page, $sectionSchemas, $blockSchemas, $mode);
 
         if ($result->fails()) {
             throw new PageValidationException($result->errors);

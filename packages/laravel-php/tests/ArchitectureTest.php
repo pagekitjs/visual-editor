@@ -22,24 +22,12 @@ final class ArchitectureTest extends TestCase
      *
      * @var array<int, string>
      */
-    private const P1_ALLOW_LIST = [
-        'Blocks/BlockRegistry.php',
-        'Blocks/Sources/ConfigBlockSource.php',
-        'Console/InstallStudioCommand.php',
-        'Data/StudioBootstrap.php',
-        'Facades/Studio.php',
-        'Http/Controllers/StudioController.php',
-        'Http/Controllers/ThemeAssetController.php',
-        'Liquid/ThemeLiquidEnvironmentFactory.php',
-        'Pages/PageSchema.php',
-        'Pages/PatchEngine.php',
-        'Pages/RichTextSanitizer.php',
-        'Services/PreviewFrameResponseBuilder.php',
-        'Services/SectionEffectsResponseBuilder.php',
-        'Storage/Drivers/FilesystemThemeStorage.php',
-        'StudioServiceProvider.php',
-        'Themes/ThemePackageLoader.php',
-    ];
+    /**
+     * P1 allow-list: must remain empty (100% framework-free core outside src/Laravel/).
+     *
+     * @var array<int, string>
+     */
+    private const P1_ALLOW_LIST = [];
 
     /**
      * P2 allow-list: must remain empty (zero hardcoded monolith conventions in src/).
@@ -119,6 +107,11 @@ final class ArchitectureTest extends TestCase
             'platform_css',
             $configContents,
             'Global platform_css must not exist in config/pagekit-studio.php; use AssetContributor instead.',
+        );
+        $this->assertStringNotContainsString(
+            "'fonts'",
+            $configContents,
+            'Global fonts array must not exist in config/pagekit-studio.php; bind FontCatalog instead.',
         );
 
         foreach ($this->sourceFiles() as $relativePath => $contents) {

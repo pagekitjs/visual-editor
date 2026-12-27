@@ -1,12 +1,13 @@
 <?php
 
-namespace PagekitStudio\Http\Controllers;
+namespace PagekitStudio\Laravel\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use PagekitStudio\Contracts\TenantContext;
 use PagekitStudio\Storage\Contracts\ThemeStorage;
+use PagekitStudio\Support\StudioOptions;
 
 /**
  * Serves theme-scoped static assets with strict path containment and MIME allow-listing.
@@ -47,9 +48,10 @@ class ThemeAssetController extends Controller
         'php', 'phtml', 'phar', 'html', 'htm', 'xhtml', 'xml', 'exe', 'sh', 'bat', 'cmd', 'env',
     ];
 
-    /**
-     * Serve immutable content-addressed theme assets (`/_theme/{theme}/{digest}/assets/{path}`).
-     */
+    public function __construct(
+        private readonly StudioOptions $options = new StudioOptions,
+    ) {}
+
     public function showVersioned(
         Request $request,
         ThemeStorage $storage,
@@ -61,9 +63,6 @@ class ThemeAssetController extends Controller
         return $this->serveAsset($request, $storage, $tenant, $theme, $path, immutable: true);
     }
 
-    /**
-     * Serve stable theme-scoped assets (`/_theme/{theme}/assets/{path}`) with ETag validation.
-     */
     public function showStable(
         Request $request,
         ThemeStorage $storage,
@@ -122,16 +121,12 @@ class ThemeAssetController extends Controller
         return response($contents, 200, $headers);
     }
 
-    /**
-     * Resolve asset bytes strictly for the requested `$theme` ID — never scanning across other themes.
-     */
     private function readAssetContents(
         ThemeStorage $storage,
         TenantContext $tenant,
         string $theme,
         string $sanitized,
     ): ?string {
-        // 1. Resolve via ThemeStorage (supports local directory, disk, S3, R2, composite)
         $descriptor = $storage->getTheme($tenant->id(), $theme);
 
         if ($descriptor !== null) {
@@ -142,10 +137,9 @@ class ThemeAssetController extends Controller
             }
         }
 
-        // 2. Configured explicit path (either a themes root containing `{theme}/assets` or a single theme's assets dir)
-        $configured = config('pagekit-studio.theme_assets_path');
+        $configured = $this->options->themeAssetsPath;
 
-        if (is_string($configured) && $configured !== '') {
+        if ($configured !== null && $configured !== '') {
             $themeScoped = $this->containedFile($configured.DIRECTORY_SEPARATOR.$theme.DIRECTORY_SEPARATOR.'assets', $sanitized);
 
             if ($themeScoped !== null) {
@@ -165,7 +159,6 @@ class ThemeAssetController extends Controller
             return null;
         }
 
-        // 3. Default Laravel convention: `resources/themes/{theme}/assets/{path}` (strictly scoped by `{theme}`)
         $themeAssetsDir = resource_path("themes/{$theme}/assets");
         $match = $this->containedFile($themeAssetsDir, $sanitized);
 
@@ -183,25 +176,21 @@ class ThemeAssetController extends Controller
      */
     private function allowedMimeTypes(): array
     {
-        $configured = config('pagekit-studio.asset_mime_types');
-
-        if (is_array($configured) && $configured !== []) {
-            $merged = self::DEFAULT_MIME_TYPES;
-
-            foreach ($configured as $ext => $mime) {
-                if (is_string($ext) && is_string($mime)) {
-                    $cleanExt = strtolower(ltrim($ext, '.'));
-
-                    if (! in_array($cleanExt, self::BLOCKED_EXTENSIONS, true)) {
-                        $merged[$cleanExt] = $mime;
-                    }
-                }
-            }
-
-            return $merged;
+        if ($this->options->assetMimeTypes === []) {
+            return self::DEFAULT_MIME_TYPES;
         }
 
-        return self::DEFAULT_MIME_TYPES;
+        $merged = self::DEFAULT_MIME_TYPES;
+
+        foreach ($this->options->assetMimeTypes as $ext => $mime) {
+            $cleanExt = strtolower(ltrim($ext, '.'));
+
+            if (! in_array($cleanExt, self::BLOCKED_EXTENSIONS, true)) {
+                $merged[$cleanExt] = $mime;
+            }
+        }
+
+        return $merged;
     }
 
     private function containedFile(string $baseDir, string $relativePath): ?string
