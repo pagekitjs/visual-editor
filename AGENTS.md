@@ -1,6 +1,6 @@
 # AGENTS.md — Pagekit Studio
 
-Canonical rules, architectural boundaries, and verification requirements for AI coding agents working in **pagekit-studio**.
+Canonical rules, architectural boundaries, and verification requirements for AI coding agents working in **pagekit-studio**. All human and AI contributions must also adhere to [CONTRIBUTING.md](./CONTRIBUTING.md) (Conventional Commits, Changesets for user-facing `@pagekitjs/visual-studio` changes, and PR verification gates).
 
 ---
 

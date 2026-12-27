@@ -34,7 +34,8 @@ pagekit-studio/
 - Built `preview-runtime.iife.js` from `packages/vue` is synced into all three backend packages via `bun run sync:preview`.
 - **Publishing:** npm, Cargo, and Go work directly from this monorepo (tag Go releases as `packages/laravel-go/vX.Y.Z`). For Packagist/Composer, enable `.github/workflows/split-laravel.yml` to mirror `packages/laravel-php/` to a read-only repo.
 
-## Docs & Agents
+## Docs & Contributing
 
-- Architecture: [`docs/architecture.md`](docs/architecture.md)
+- Documentation: [`docs/`](docs/) (Architecture: [`docs/shared/architecture.md`](docs/shared/architecture.md))
+- Contributing guide (enforced for all PRs): [`CONTRIBUTING.md`](CONTRIBUTING.md)
 - Agentic workflow & strict rules: [`AGENTS.md`](AGENTS.md)
