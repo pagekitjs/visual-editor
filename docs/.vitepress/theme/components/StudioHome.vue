@@ -56,11 +56,12 @@ const cards: FrameworkCard[] = [
     </div>
 
     <h1 class="pk-home-title">
-      Visual Theme &amp; Document Studio for the Laravel Ecosystem
+      Block-based Visual Theme Editor for the Laravel Ecosystem
     </h1>
 
     <p class="pk-home-subtitle">
-      A contract-first visual page and theme editor powered by a shared JSON Schema specification, a reusable Vue 3 studio shell, and native backend packages for Laravel PHP, Laravel Go, and Laravel Rust.
+      A contract-first visual page and theme editor powered by a shared JSON Schema specification, a reusable Vue 3
+      studio shell, and native backend packages for Laravel PHP, Laravel Go, and Laravel Rust.
     </p>
 
     <div class="pk-home-actions">
@@ -69,12 +70,7 @@ const cards: FrameworkCard[] = [
     </div>
 
     <div class="pk-framework-grid">
-      <a
-        v-for="card in cards"
-        :key="card.href"
-        class="pk-framework-card"
-        :href="card.href"
-      >
+      <a v-for="card in cards" :key="card.href" class="pk-framework-card" :href="card.href">
         <div class="pk-card-header">
           <span class="pk-card-title">{{ card.title }}</span>
           <span class="pk-card-tag" :class="{ 'is-stable': card.stable }">

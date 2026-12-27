@@ -7,8 +7,8 @@ import CustomLayout from './Layout.vue';
 export default {
   extends: DefaultTheme,
   Layout: CustomLayout,
-  enhanceApp({ app }: { app: any }) {
-    app.component('Tab', Tab);
-    app.component('Tabs', Tabs);
-  },
+  // enhanceApp({ app }: { app: any }) {
+  //   app.component('Tab', Tab);
+  //   app.component('Tabs', Tabs);
+  // },
 };
