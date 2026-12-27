@@ -1,0 +1,35 @@
+{
+    "type": "contact_info_item",
+    "name": "Contact Info Item",
+    "description": "Top-bordered contact detail row for email, phone, address, or business hours.",
+    "category": "Data",
+    "settings": [
+        {
+            "id": "label",
+            "type": "text",
+            "label": "Label",
+            "group": "Content",
+            "required": true,
+            "default": "Message Us"
+        },
+        {
+            "id": "value",
+            "type": "textarea",
+            "label": "Value (one line per entry)",
+            "group": "Content",
+            "required": true,
+            "default": "contact@bricknetbuilds.com"
+        },
+        {
+            "id": "variant",
+            "type": "select",
+            "label": "Layout",
+            "group": "Appearance",
+            "default": "stacked",
+            "options": [
+                { "label": "Stacked", "value": "stacked" },
+                { "label": "Split Row", "value": "split-row" }
+            ]
+        }
+    ]
+}

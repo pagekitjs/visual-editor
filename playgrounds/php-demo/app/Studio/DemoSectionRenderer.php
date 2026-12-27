@@ -83,14 +83,15 @@ final class DemoSectionRenderer implements SectionRenderer
         string $pageId,
         array $settingsOverride,
     ): string {
-        $themeDir = resource_path('themes/default');
-        $package = $this->packageLoader->loadFromDirectory($themeDir);
-        $saved = $this->savedSettings($tenant);
-
-        return $this->tokenCssGenerator->generateRootCss(
-            $package->settingsSchema,
-            array_merge($saved, $settingsOverride),
+        $document = StudioDocument::query()->findOrFail($pageId);
+        $request = $this->buildRenderRequest(
+            tenant: $tenant,
+            document: $document,
+            mode: RenderMode::Editor,
+            settingsOverride: $settingsOverride,
         );
+
+        return $this->liquidRenderer->renderThemeStylesCss($request);
     }
 
     /**

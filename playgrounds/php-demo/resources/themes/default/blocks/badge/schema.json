@@ -1,80 +1,41 @@
 {
     "type": "badge",
     "name": "Badge",
+    "description": "Bricknet pill label with solid, outline, or hero dot indicator styles.",
     "category": "Content",
     "settings": [
         {
             "id": "text",
             "type": "text",
-            "label": "Text",
+            "label": "Label text",
             "group": "Content",
             "required": true,
             "inline": true,
-            "default": "New Release",
-            "max_length": 60
-        },
-        {
-            "id": "link_url",
-            "type": "url",
-            "label": "Link (optional)",
-            "group": "Content",
-            "default": ""
+            "default": "About Us",
+            "max_length": 80
         },
         {
             "id": "variant",
             "type": "select",
-            "variant": "segment",
             "label": "Style",
             "group": "Appearance",
-            "default": "subtle",
+            "default": "solid-orange",
             "options": [
-                { "label": "Subtle", "value": "subtle" },
-                { "label": "Solid", "value": "solid" },
-                { "label": "Outline", "value": "outline" }
+                { "label": "Solid Soft Orange", "value": "solid-orange" },
+                { "label": "Solid Light Orange (Dark BG)", "value": "solid-dark-orange" },
+                { "label": "Outline White", "value": "outline-white" },
+                { "label": "Outline Dark", "value": "outline-dark" },
+                { "label": "Outline Orange", "value": "outline-orange" },
+                { "label": "Hero Pill Light (with dot)", "value": "hero-dot-light" },
+                { "label": "Hero Pill Dark (with dot)", "value": "hero-dot-dark" }
             ]
         },
         {
-            "id": "size",
-            "type": "select",
-            "variant": "segment",
-            "label": "Size",
+            "id": "show_dot",
+            "type": "checkbox",
+            "label": "Show leading indicator dot",
             "group": "Appearance",
-            "default": "md",
-            "options": [
-                { "label": "SM", "value": "sm" },
-                { "label": "MD", "value": "md" }
-            ]
-        },
-        {
-            "id": "background_color",
-            "type": "palette_color",
-            "label": "Background color",
-            "group": "Appearance"
-        },
-        {
-            "id": "text_color",
-            "type": "palette_color",
-            "label": "Text color",
-            "group": "Appearance"
-        },
-        {
-            "id": "border_radius",
-            "type": "range",
-            "label": "Corner radius",
-            "group": "Appearance",
-            "min": 0,
-            "max": 99,
-            "step": 2,
-            "unit": "px",
-            "default": 99
-        },
-        {
-            "id": "alignment",
-            "type": "text_alignment",
-            "variant": "text",
-            "label": "Alignment",
-            "group": "Layout",
-            "default": "center"
+            "default": false
         },
         { "$include": "fragments/block-spacing" }
     ]

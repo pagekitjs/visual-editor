@@ -14,14 +14,14 @@
   {%- render 'contrast', settings: s, theme: theme -%}
 {%- endcapture -%}
 <{{ shell_tag }}
-  id="yp-{{ section.id }}"
-  class="yp-section yp-section--{{ s.section_width | default: 'page' }}{% if extra_class != blank %} {{ extra_class }}{% endif %}"
+  id="pk-{{ section.id }}"
+  class="pk-section pk-section--{{ s.section_width | default: 'page' }}{% if extra_class != blank %} {{ extra_class }}{% endif %}"
   {{ section.editor_attributes }}
   style="{{ shell_style | strip_newlines }}"
 >
   {%- render 'background-media', settings: s -%}
   <div
-    class="yp-section__content{% if s.layout_vertical_on_mobile %} yp-mobile-column{% endif %}"
+    class="pk-section__content{% if s.layout_vertical_on_mobile %} pk-mobile-column{% endif %}"
     style="{% render 'layout-style', settings: s %}"
   >
     {%- if section.editor_attributes != blank -%}<!-- BEGIN children: {{ section.id }} -->{%- endif -%}

@@ -1,8 +1,0 @@
-<article class="yp-card" style="{% if block.settings.highlighted %}border-color: var(--yp-palette-color1, #4f46e5); border-width: 2px;{% endif %}" {{ block.editor_attributes }}>
-  <h3 class="yp-type-h4">{{ block.settings.title | escape }}</h3>
-  <div class="yp-type-h2" style="margin-block: 0.75rem;">{{ block.settings.price_label | escape }}</div>
-  {%- if block.settings.description != blank -%}
-    <p class="yp-type-p" style="margin-bottom: 1.25rem; opacity: 0.85;">{{ block.settings.description | escape }}</p>
-  {%- endif -%}
-  <a class="yp-btn" href="{{ block.settings.cta_url | default: '#' }}">{{ block.settings.cta_label | escape }}</a>
-</article>

@@ -1,9 +1,26 @@
-<a class="yp-logo" href="/" style="text-decoration:none; font-weight:700; font-size:1.125rem;" {{ block.editor_attributes }}>
-  {%- if block.settings.use_inverse and theme.settings.logo_inverse != blank -%}
-    <img src="{{ theme.settings.logo_inverse }}" alt="{{ workspace.name | escape }}">
-  {%- elsif theme.settings.logo != blank -%}
-    <img src="{{ theme.settings.logo }}" alt="{{ workspace.name | escape }}">
-  {%- else -%}
-    <span>{{ workspace.name | escape }}</span>
-  {%- endif -%}
+{%- assign alt_text = block.settings.alt | default: workspace.name | default: 'Bricknet' -%}
+{%- assign logo_color = theme.settings.logo | default: '' -%}
+{%- if logo_color == blank -%}{%- assign logo_color = 'images/logo-color.svg' | asset_url -%}{%- endif -%}
+{%- assign logo_white = theme.settings.logo_inverse | default: '' -%}
+{%- if logo_white == blank -%}{%- assign logo_white = 'images/logo-white.svg' | asset_url -%}{%- endif -%}
+{%- assign logo_footer = theme.settings.logo_footer | default: '' -%}
+{%- if logo_footer == blank -%}{%- assign logo_footer = 'images/logo-multi-color.svg' | asset_url -%}{%- endif -%}
+<a
+  href="{{ block.settings.url | default: '/' }}"
+  class="bn-logo"
+  aria-label="{{ alt_text }}"
+  {{ block.editor_attributes }}
+  style="{% render 'spacing-style', spacing: block.settings.spacing %}"
+>
+  {%- case block.settings.variant -%}
+    {%- when 'color' -%}
+      <img src="{{ logo_color }}" alt="{{ alt_text }}" width="164" height="32">
+    {%- when 'white' -%}
+      <img src="{{ logo_white }}" alt="{{ alt_text }}" width="164" height="32">
+    {%- when 'footer' -%}
+      <img src="{{ logo_footer }}" alt="{{ alt_text }}" width="208" height="40">
+    {%- else -%}
+      <img src="{{ logo_white }}" alt="{{ alt_text }}" class="bn-logo__white" width="164" height="32">
+      <img src="{{ logo_color }}" alt="{{ alt_text }}" class="bn-logo__color" width="164" height="32">
+  {%- endcase -%}
 </a>

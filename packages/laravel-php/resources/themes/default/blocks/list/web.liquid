@@ -1,20 +1,21 @@
-{%- assign lines = block.settings.items | newline_to_br | split: '<br />' -%}
-{%- assign list_tag = 'ul' -%}
-{%- if block.settings.list_style == 'numbered' -%}{%- assign list_tag = 'ol' -%}{%- endif -%}
-<{{ list_tag }}
-  class="yp-type-{{ block.settings.typography_preset | default: 'p' }}"
-  style="list-style: {% if block.settings.list_style == 'numbered' %}decimal{% elsif block.settings.list_style == 'bullet' %}disc{% else %}none{% endif %}; padding-left: {% if block.settings.list_style == 'check' %}0{% else %}1.25rem{% endif %}; margin: 0; display: grid; gap: {{ block.settings.gap | default: 10 }}px; {% render 'typography-style', settings: block.settings %}{% render 'spacing-style', spacing: block.settings.spacing %}"
+{%- assign lines = block.settings.items | split: '
+' -%}
+<ul
+  class="bn-pricing-tier__features"
   {{ block.editor_attributes }}
+  style="{% render 'spacing-style', spacing: block.settings.spacing %}"
 >
   {%- for line in lines -%}
     {%- assign trimmed = line | strip -%}
     {%- if trimmed != blank -%}
-      <li style="{% if block.settings.list_style == 'check' %}display: flex; align-items: flex-start; gap: 10px;{% endif %}">
-        {%- if block.settings.list_style == 'check' -%}
-          <span aria-hidden="true" style="color: {{ block.settings.icon_color | default: 'var(--yp-color-color1, #10b981)' }}; font-weight: 700;">✓</span>
+      <li class="bn-pricing-tier__feature">
+        {%- if block.settings.style == 'dot' -%}
+          <span class="bn-dot-sep" aria-hidden="true"></span>
+        {%- else -%}
+          {% render 'icon-svg', name: 'check-circle', size: 18 %}
         {%- endif -%}
-        <span>{{ trimmed | escape }}</span>
+        <span>{{ trimmed }}</span>
       </li>
     {%- endif -%}
   {%- endfor -%}
-</{{ list_tag }}>
+</ul>

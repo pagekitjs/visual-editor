@@ -1,0 +1,24 @@
+{%- assign img_val = block.settings.image | default: '/_theme/default/assets/images/picture-blog-01-2x.webp' -%}
+{%- capture img_src -%}{% render 'asset-src', src: img_val %}{%- endcapture -%}{%- assign img_src = img_src | strip -%}
+<article
+  class="bn-blog-card bn-blog-card--{{ block.settings.variant | default: 'featured' }}"
+  {{ block.editor_attributes }}
+  style="{% render 'spacing-style', spacing: block.settings.spacing %}"
+>
+  {%- if block.settings.variant != 'compact' and img_val != blank -%}
+    <a href="{{ block.settings.url | default: '#' }}" class="bn-blog-card__media">
+      <img src="{{ img_src }}" alt="{{ block.settings.title }}" loading="lazy" decoding="async">
+    </a>
+  {%- endif -%}
+  <div class="bn-blog-card__top">
+    {%- if block.settings.category != blank -%}<span class="bn-label bn-label--outline-dark">{{ block.settings.category }}</span>{%- endif -%}
+    {%- if block.settings.date != blank -%}<time class="bn-muted">{{ block.settings.date }}</time>{%- endif -%}
+  </div>
+  <h3 class="bn-blog-card__title">
+    <a href="{{ block.settings.url | default: '#' }}">{{ block.settings.title }}</a>
+  </h3>
+  <div class="bn-blog-card__author-row">
+    {%- if block.settings.author != blank -%}<strong>{{ block.settings.author }}</strong>{%- endif -%}
+    {%- if block.settings.read_time != blank -%}<span class="bn-dot-sep" aria-hidden="true"></span><span class="bn-muted">{{ block.settings.read_time }}</span>{%- endif -%}
+  </div>
+</article>

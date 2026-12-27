@@ -1,7 +1,7 @@
 <div
-  class="yp-block-group"
-  style="display: flex; flex-direction: {{ block.settings.direction | default: 'column' }}; align-items: {{ block.settings.align | default: 'stretch' }}; gap: {{ block.settings.gap | default: 16 }}px; {% render 'spacing-style', spacing: block.settings.spacing %}"
+  class="pk-group{% if block.settings.vertical_on_mobile %} pk-mobile-column{% endif %}"
   {{ block.editor_attributes }}
+  style="--group-direction:{{ block.settings.direction | default: 'column' }};--group-align:{{ block.settings.align | default: 'stretch' }};--group-justify:{{ block.settings.justify | default: 'flex-start' }};--group-gap:{{ block.settings.gap | default: 24 }}px;--group-wrap:{% if block.settings.wrap %}wrap{% else %}nowrap{% endif %};{% render 'block-appearance-style', settings: block.settings %}{% render 'spacing-style', spacing: block.settings.spacing %}"
 >
-  {% content_for 'blocks' %}
+  {%- content_for 'blocks' -%}
 </div>

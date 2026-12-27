@@ -1,4 +1,29 @@
 {%- capture children -%}
-  {%- blocks -%}
+  {%- if section.settings.layout == 'split' -%}
+    {%- assign img_val = section.settings.split_image | default: '/_theme/default/assets/images/picture-minihero-2x.webp' -%}
+    {%- assign img_src = img_val -%}
+    {%- unless img_val contains '://' or img_val contains '/' -%}
+      {%- assign img_src = 'images/' | append: img_val | asset_url -%}
+    {%- endunless -%}
+    <div class="bn-cta-split">
+      <div class="bn-cta-split__body">
+        {%- if section.settings.heading != blank -%}<h2 class="pk-type-h2">{{ section.settings.heading }}</h2>{%- endif -%}
+        {%- if section.settings.subtitle != blank -%}<p style="margin:0;">{{ section.settings.subtitle }}</p>{%- endif -%}
+        <div style="display:flex;flex-wrap:wrap;gap:16px;">{%- blocks -%}</div>
+      </div>
+      <div class="bn-cta-split__media">
+        <img src="{{ img_src }}" alt="{{ section.settings.heading }}" loading="lazy" decoding="async">
+      </div>
+    </div>
+  {%- else -%}
+    <div class="bn-cta-banner__head">
+      {%- if section.settings.heading != blank -%}<h2 class="pk-type-h1">{{ section.settings.heading }}</h2>{%- endif -%}
+      {%- if section.settings.subtitle != blank -%}<p style="margin:0;max-width:760px;">{{ section.settings.subtitle }}</p>{%- endif -%}
+    </div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:24px;">
+      {%- blocks -%}
+    </div>
+  {%- endif -%}
 {%- endcapture -%}
-{% render 'section-shell', section: section, theme: theme, children: children %}
+{%- capture cta_cls -%}{% if section.settings.layout == 'split' %}bn-cta-banner--split{% endif %}{%- endcapture -%}
+{% render 'section-shell', section: section, theme: theme, children: children, extra_class: cta_cls %}

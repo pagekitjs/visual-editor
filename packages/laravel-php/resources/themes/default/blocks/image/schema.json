@@ -1,20 +1,22 @@
 {
     "type": "image",
     "name": "Image",
+    "description": "Responsive image block with Bricknet aspect ratio presets and optional caption.",
     "category": "Media",
     "settings": [
         {
             "id": "image",
             "type": "image",
             "label": "Image",
-            "group": "Content"
+            "group": "Content",
+            "default": "/_theme/default/assets/images/picture-story-2x.webp"
         },
         {
             "id": "alt",
             "type": "text",
             "label": "Alt text",
             "group": "Content",
-            "default": "",
+            "default": "Architectural construction photography",
             "max_length": 160
         },
         {
@@ -22,7 +24,6 @@
             "type": "text",
             "label": "Caption (optional)",
             "group": "Content",
-            "inline": true,
             "default": ""
         },
         {
@@ -41,9 +42,12 @@
             "options": [
                 { "label": "Original", "value": "auto" },
                 { "label": "16:9", "value": "16 / 9" },
-                { "label": "4:3", "value": "4 / 3" },
+                { "label": "15:8 (Featured Slide)", "value": "15 / 8" },
+                { "label": "64:25 (Wide Banner)", "value": "64 / 25" },
+                { "label": "62:40 (Portfolio)", "value": "62 / 40" },
+                { "label": "492:240 (Highlight)", "value": "492 / 240" },
                 { "label": "1:1 (Square)", "value": "1 / 1" },
-                { "label": "3:4 (Portrait)", "value": "3 / 4" }
+                { "label": "40:48 (Portrait)", "value": "40 / 48" }
             ]
         },
         {
@@ -58,66 +62,7 @@
                 { "label": "Contain", "value": "contain" }
             ]
         },
-        {
-            "id": "max_width",
-            "type": "range",
-            "label": "Max width",
-            "group": "Layout",
-            "min": 120,
-            "max": 1200,
-            "step": 20,
-            "unit": "px",
-            "default": 720
-        },
-        {
-            "id": "alignment",
-            "type": "text_alignment",
-            "variant": "text",
-            "label": "Alignment",
-            "group": "Layout",
-            "default": "center"
-        },
-        {
-            "id": "border_radius",
-            "type": "range",
-            "label": "Corner radius",
-            "group": "Appearance",
-            "min": 0,
-            "max": 48,
-            "step": 2,
-            "unit": "px",
-            "default": 12
-        },
-        {
-            "id": "border_width",
-            "type": "range",
-            "label": "Border width",
-            "group": "Appearance",
-            "min": 0,
-            "max": 8,
-            "step": 1,
-            "unit": "px",
-            "default": 0
-        },
-        {
-            "id": "border_color",
-            "type": "palette_color",
-            "label": "Border color",
-            "group": "Appearance"
-        },
-        {
-            "id": "shadow",
-            "type": "select",
-            "label": "Shadow",
-            "group": "Appearance",
-            "default": "none",
-            "options": [
-                { "label": "None", "value": "none" },
-                { "label": "Small", "value": "sm" },
-                { "label": "Medium", "value": "md" },
-                { "label": "Large", "value": "lg" }
-            ]
-        },
+        { "$include": "fragments/block-appearance" },
         { "$include": "fragments/block-spacing" }
     ]
 }

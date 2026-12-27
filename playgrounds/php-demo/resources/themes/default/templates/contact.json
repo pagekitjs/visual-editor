@@ -1,0 +1,107 @@
+{
+    "schema_version": "2.0",
+    "layout": "page",
+    "sections": {
+        "hero": {
+            "type": "hero",
+            "settings": {
+                "hero_style": "light",
+                "section_background_image": "",
+                "section_overlay_opacity": 0,
+                "section_background_color": { "palette": "background" },
+                "layout_align_x": "center",
+                "layout_gap": 28
+            },
+            "blocks": {
+                "c_badge": { "type": "badge", "settings": { "text": "Our Contact", "variant": "hero-dot-dark" } },
+                "c_title": { "type": "heading", "settings": { "text": "Let's Talk About Your Project", "heading_tag": "h1", "typography_preset": "h1", "alignment": "center", "max_width": 1120 } },
+                "c_sub": { "type": "text", "settings": { "content": "<p>Whether you're planning, building, or renovating, we're here to help. Reach out today and let's build something exceptional together.</p>", "alignment": "center", "max_width": 750 } }
+            },
+            "block_order": ["c_badge", "c_title", "c_sub"]
+        },
+        "contact_split": {
+            "type": "columns",
+            "settings": {
+                "ratio": "1-1",
+                "column_gap": 80,
+                "section_background_color": { "palette": "foreground" }
+            },
+            "blocks": {
+                "details_col": {
+                    "type": "group",
+                    "settings": { "direction": "column", "align": "flex-start", "gap": 32 },
+                    "blocks": {
+                        "cd_badge": { "type": "badge", "settings": { "text": "Contact Details", "variant": "solid-dark-orange" } },
+                        "cd_head": { "type": "heading", "settings": { "text": "Let's Work Together", "heading_tag": "h2", "typography_preset": "h2" } },
+                        "cd_sub": { "type": "text", "settings": { "content": "<p>Whether you have a question, need more details about our services, or want to discuss a potential collaboration, we're here to help.</p>" } },
+                        "cd_top_row": {
+                            "type": "grid",
+                            "settings": { "columns": 2, "column_gap": 32, "row_gap": 24 },
+                            "blocks": {
+                                "ci_email": { "type": "contact_info_item", "settings": { "label": "Message Us", "value": "contact@bricknetbuilds.com", "variant": "stacked" } },
+                                "ci_phone": { "type": "contact_info_item", "settings": { "label": "Call Us", "value": "(555) 483-2190", "variant": "stacked" } }
+                            },
+                            "block_order": ["ci_email", "ci_phone"]
+                        },
+                        "ci_loc": { "type": "contact_info_item", "settings": { "label": "Location", "value": "82 Westfield Industrial Blvd, San Diego, CA 92101", "variant": "split-row" } },
+                        "ci_hours": { "type": "contact_info_item", "settings": { "label": "Business Hours", "value": "Monday - Friday, 8:00 AM - 6:00 PM\nSaturday: 9:00 AM - 2:00 PM\nSunday: Closed", "variant": "split-row" } }
+                    },
+                    "block_order": ["cd_badge", "cd_head", "cd_sub", "cd_top_row", "ci_loc", "ci_hours"]
+                },
+                "form_col": {
+                    "type": "contact_form",
+                    "settings": { "heading": "Send Us Message!", "submit_label": "Send Message" }
+                }
+            },
+            "block_order": ["details_col", "form_col"]
+        },
+        "map": {
+            "type": "map_section",
+            "settings": { "badge": "Our Location", "heading": "Find Us on the Map" },
+            "blocks": {
+                "m1": {
+                    "type": "map_embed",
+                    "settings": {
+                        "embed_url": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3224.779676193483!2d-79.78655032410002!3d36.074477672462876!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x88531f788d8b10f5%3A0xb752ae29e59d143b!2sPeter%20Draws!5e0!3m2!1sen!2sid!4v1757708841340!5m2!1sen!2sid",
+                        "title": "Bricknet Office Location",
+                        "height": 620
+                    }
+                }
+            },
+            "block_order": ["m1"]
+        },
+        "faq": {
+            "type": "faq",
+            "settings": {
+                "badge": "FAQs",
+                "heading": "Need Help Before You Build?",
+                "subtitle": "Find quick answers to the most common inquiries from new and returning clients"
+            },
+            "blocks": {
+                "q1": { "type": "faq_item", "settings": { "number": "01", "question": "What areas do you serve?", "answer": "<p>We primarily serve clients across California, and we are open to select projects in neighboring states based on scope and timeline.</p>" } },
+                "q2": { "type": "faq_item", "settings": { "number": "02", "question": "How early should I contact you for a new project?", "answer": "<p>We recommend reaching out 2 to 4 months ahead of your target start date so we can align on design, permitting, and scheduling.</p>" } },
+                "q3": { "type": "faq_item", "settings": { "number": "03", "question": "Do you offer free consultations?", "answer": "<p>Yes, we offer a complimentary initial consultation to discuss your project goals, timeline, and estimated budget.</p>" } },
+                "q4": { "type": "faq_item", "settings": { "number": "04", "question": "Can you help with permits and documentation?", "answer": "<p>Absolutely. Our project management team handles architectural submissions, zoning compliance, and municipal permits end-to-end.</p>" } },
+                "q5": { "type": "faq_item", "settings": { "number": "05", "question": "Do you work with custom designs or only in-house plans?", "answer": "<p>We collaborate seamlessly with your independent architects and designers, or provide full in-house design-build planning.</p>" } }
+            },
+            "block_order": ["q1", "q2", "q3", "q4", "q5"]
+        },
+        "cta_split": {
+            "type": "cta_banner",
+            "settings": {
+                "layout": "split",
+                "heading": "Find the Right Service for Your Build",
+                "subtitle": "Explore our construction services for new homes, residences, expansions, and renovations.",
+                "split_image": "/_theme/default/assets/images/picture-minihero-2x.webp",
+                "section_width": "full",
+                "section_background_color": { "palette": "surface" },
+                "spacing": { "margin": { "top": 0, "right": 0, "bottom": 0, "left": 0 }, "padding": { "top": 0, "right": 0, "bottom": 0, "left": 0 }, "unit": "px" }
+            },
+            "blocks": {
+                "cs_btn": { "type": "button", "settings": { "label": "View All Projects", "url": "/projects", "variant": "solid-dark" } }
+            },
+            "block_order": ["cs_btn"]
+        }
+    },
+    "order": ["hero", "contact_split", "map", "faq", "cta_split"]
+}

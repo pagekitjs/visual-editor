@@ -17,7 +17,7 @@ final class DemoThemeSettingsRepository implements ThemeSettingsRepository
             ['tenant_id' => (string) $tenant->id()],
             [
                 'theme_id' => 'default',
-                'theme_version' => '2.0.0',
+                'theme_version' => '3.0.0',
                 'settings' => [],
             ],
         );

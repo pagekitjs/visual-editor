@@ -1,7 +1,18 @@
-<div style="display:flex; gap:1rem; flex-wrap:wrap;" {{ block.editor_attributes }}>
-  {%- if theme.settings.social_twitter != blank -%}<a href="{{ theme.settings.social_twitter }}" target="_blank" rel="noopener noreferrer">X</a>{%- endif -%}
-  {%- if theme.settings.social_instagram != blank -%}<a href="{{ theme.settings.social_instagram }}" target="_blank" rel="noopener noreferrer">Instagram</a>{%- endif -%}
-  {%- if theme.settings.social_youtube != blank -%}<a href="{{ theme.settings.social_youtube }}" target="_blank" rel="noopener noreferrer">YouTube</a>{%- endif -%}
-  {%- if theme.settings.social_linkedin != blank -%}<a href="{{ theme.settings.social_linkedin }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>{%- endif -%}
-  {%- if theme.settings.social_website != blank -%}<a href="{{ theme.settings.social_website }}" target="_blank" rel="noopener noreferrer">Website</a>{%- endif -%}
-</div>
+{%- assign ts = theme.settings -%}
+<nav
+  class="bn-menu bn-menu--{{ block.settings.layout | default: 'footer-column' }}"
+  aria-label="{{ block.settings.heading | default: 'Social media' }}"
+  {{ block.editor_attributes }}
+  style="{% render 'spacing-style', spacing: block.settings.spacing %}"
+>
+  {%- if block.settings.heading != blank -%}
+    <h3 class="bn-menu__heading">{{ block.settings.heading }}</h3>
+  {%- endif -%}
+  <ul class="bn-menu__list">
+    <li class="bn-menu__item"><a href="{{ ts.social_twitter | default: 'https://x.com' }}" target="_blank" rel="noopener noreferrer" class="bn-menu__link">Twitter/X</a></li>
+    <li class="bn-menu__item"><a href="{{ ts.social_instagram | default: 'https://instagram.com' }}" target="_blank" rel="noopener noreferrer" class="bn-menu__link">Instagram</a></li>
+    <li class="bn-menu__item"><a href="{{ ts.social_facebook | default: 'https://facebook.com' }}" target="_blank" rel="noopener noreferrer" class="bn-menu__link">Facebook</a></li>
+    <li class="bn-menu__item"><a href="{{ ts.social_pinterest | default: 'https://pinterest.com' }}" target="_blank" rel="noopener noreferrer" class="bn-menu__link">Pinterest</a></li>
+    <li class="bn-menu__item"><a href="{{ ts.social_linkedin | default: 'https://linkedin.com' }}" target="_blank" rel="noopener noreferrer" class="bn-menu__link">LinkedIn</a></li>
+  </ul>
+</nav>

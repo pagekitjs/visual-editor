@@ -1,56 +1,149 @@
 {
     "type": "hero",
     "name": "Hero",
-    "description": "Composable opening hero section built from shared blocks.",
-    "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M7 9h10M9 13h6\"/></svg>",
-    "channels": ["web"],
+    "description": "Composable Bricknet hero supporting full-bleed dark media, clean light header, or project-detail hero layouts.",
     "category": "Sections",
     "ai": {
-        "purpose": "Composable opening hero section built from shared blocks (badge, heading, text, buttons, image, spacer)",
-        "use_when": "First section of a landing, sales, or launch page",
-        "copy_hints": {
-            "heading": "6 to 12 words, one concrete promise (set heading_tag to h1)",
-            "text": "1 to 2 sentences clarifying who this is for and what they get"
-        }
+        "purpose": "Opening hero banner built from shared blocks (badge, heading, text, button, image, meta_item)",
+        "use_when": "First section of any landing, about, projects, contact, or detail page"
     },
     "settings": [
-        { "$include": "fragments/section-appearance" },
-        { "$include": "fragments/section-layout" }
-    ],
-    "blocks": [{ "type": "@theme" }],
-    "presets": [
         {
-            "name": "Hero",
-            "settings": {
+            "id": "hero_style",
+            "type": "select",
+            "label": "Hero spacing",
+            "group": "Appearance",
+            "default": "media",
+            "options": [
+                {
+                    "label": "Over Dark Media",
+                    "value": "media"
+                },
+                {
+                    "label": "Clean Light",
+                    "value": "light"
+                }
+            ]
+        },
+        {
+            "$include": "fragments/section-appearance",
+            "defaults": {
                 "section_width": "page",
+                "section_background_image": "/_theme/default/assets/images/hero-01-2x.webp",
+                "section_overlay_opacity": 40,
+                "section_text_over_media": "light",
+                "spacing": {
+                    "margin": {
+                        "top": 0,
+                        "right": 0,
+                        "bottom": 0,
+                        "left": 0
+                    },
+                    "padding": {
+                        "top": 140,
+                        "right": 20,
+                        "bottom": 96,
+                        "left": 20
+                    },
+                    "unit": "px"
+                }
+            }
+        },
+        {
+            "$include": "fragments/section-layout",
+            "defaults": {
                 "layout_direction": "column",
                 "layout_align_x": "center",
-                "layout_gap": 20
+                "layout_align_y": "center",
+                "layout_gap": 32
+            }
+        }
+    ],
+    "blocks": [
+        {
+            "type": "@theme"
+        }
+    ],
+    "presets": [
+        {
+            "name": "Bricknet Media Hero",
+            "settings": {
+                "hero_style": "media",
+                "section_background_image": "/_theme/default/assets/images/hero-01-2x.webp",
+                "section_overlay_opacity": 40,
+                "layout_align_x": "center"
             },
             "blocks": [
-                { "type": "badge", "settings": { "text": "New Release" } },
+                {
+                    "type": "badge",
+                    "settings": {
+                        "text": "Your Best-Construction Partner",
+                        "variant": "hero-dot-light"
+                    }
+                },
                 {
                     "type": "heading",
                     "settings": {
-                        "text": "Launch your next offer in a weekend",
+                        "text": "Building Your Vision from the Ground Up",
                         "heading_tag": "h1",
                         "typography_preset": "h1",
-                        "alignment": "center"
+                        "alignment": "center",
+                        "max_width": 1120
                     }
                 },
                 {
                     "type": "text",
                     "settings": {
-                        "content": "<p>Everything you need to package your expertise, build an audience, and start selling today.</p>",
-                        "alignment": "center"
+                        "content": "<p>We offer reliable construction services with a focus on unmatched quality, ensuring projects are completed on time and within budget.</p>",
+                        "alignment": "center",
+                        "max_width": 750
                     }
                 },
                 {
                     "type": "button",
                     "settings": {
-                        "label": "Get Started",
-                        "url": "#pricing",
-                        "style": "primary"
+                        "label": "Get a Free Quote",
+                        "url": "/contact",
+                        "variant": "solid-white"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Clean Light Hero",
+            "settings": {
+                "hero_style": "light",
+                "section_background_image": "",
+                "section_overlay_opacity": 0,
+                "section_background_color": {
+                    "palette": "background"
+                },
+                "layout_align_x": "center"
+            },
+            "blocks": [
+                {
+                    "type": "badge",
+                    "settings": {
+                        "text": "Our Contact",
+                        "variant": "hero-dot-dark"
+                    }
+                },
+                {
+                    "type": "heading",
+                    "settings": {
+                        "text": "Let's Talk About Your Project",
+                        "heading_tag": "h1",
+                        "typography_preset": "h1",
+                        "alignment": "center",
+                        "max_width": 1120
+                    }
+                },
+                {
+                    "type": "text",
+                    "settings": {
+                        "content": "<p>Whether you're planning, building, or renovating, we're here to help.</p>",
+                        "alignment": "center",
+                        "max_width": 750
                     }
                 }
             ]

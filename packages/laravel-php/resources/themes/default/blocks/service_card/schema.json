@@ -1,0 +1,40 @@
+{
+    "type": "service_card",
+    "name": "Service Card",
+    "description": "Numbered Bricknet service card with index, title, summary, and bottom photography.",
+    "category": "Cards",
+    "settings": [
+        {
+            "id": "number",
+            "type": "text",
+            "label": "Index number",
+            "group": "Content",
+            "default": "01"
+        },
+        {
+            "id": "title",
+            "type": "text",
+            "label": "Service title",
+            "group": "Content",
+            "required": true,
+            "inline": true,
+            "default": "General Contracting"
+        },
+        {
+            "id": "description",
+            "type": "textarea",
+            "label": "Description",
+            "group": "Content",
+            "required": true,
+            "default": "End-to-end management for seamless project execution, ensuring timely delivery and high-quality."
+        },
+        {
+            "id": "image",
+            "type": "image",
+            "label": "Image",
+            "group": "Media",
+            "default": "/_theme/default/assets/images/picture-01-2x.webp"
+        },
+        { "$include": "fragments/block-spacing" }
+    ]
+}

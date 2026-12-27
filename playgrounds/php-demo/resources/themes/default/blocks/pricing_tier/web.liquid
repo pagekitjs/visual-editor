@@ -1,0 +1,30 @@
+{%- assign feat_lines = block.settings.features | split: '
+' -%}
+<article
+  class="bn-pricing-tier{% if block.settings.highlighted %} bn-pricing-tier--highlighted{% endif %}"
+  {{ block.editor_attributes }}
+  style="{% render 'spacing-style', spacing: block.settings.spacing %}"
+>
+  <h3 class="bn-pricing-tier__title">{{ block.settings.title }}</h3>
+  <div>
+    <p class="bn-pricing-tier__prefix">{{ block.settings.price_prefix }}</p>
+    <div class="bn-pricing-tier__price">{{ block.settings.price }}</div>
+  </div>
+  <a href="{{ block.settings.cta_url | default: '#' }}" class="bn-pricing-tier__cta">{{ block.settings.cta_label }}</a>
+  <div>
+    {%- if block.settings.features_heading != blank -%}
+      <h4 class="bn-pricing-tier__features-title">{{ block.settings.features_heading }}</h4>
+    {%- endif -%}
+    <ul class="bn-pricing-tier__features">
+      {%- for line in feat_lines -%}
+        {%- assign clean = line | strip -%}
+        {%- if clean != blank -%}
+          <li class="bn-pricing-tier__feature">
+            {% render 'icon-svg', name: 'check-circle', size: 18 %}
+            <span>{{ clean }}</span>
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+  </div>
+</article>

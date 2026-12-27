@@ -1,59 +1,47 @@
 {
     "type": "quote",
-    "name": "Quote",
+    "name": "Quote / Testimonial",
+    "description": "Bricknet testimonial or editorial pull-quote card with author attribution.",
     "category": "Content",
     "settings": [
         {
-            "id": "quote",
-            "type": "richtext",
-            "label": "Quote",
+            "id": "headline",
+            "type": "text",
+            "label": "Highlight quote (optional)",
+            "group": "Content",
+            "inline": true,
+            "default": "\"Bricknet exceeded all expectations. Our home turned out better than we dreamed!\""
+        },
+        {
+            "id": "body",
+            "type": "textarea",
+            "label": "Quote body",
             "group": "Content",
             "required": true,
-            "inline": true,
-            "multiline": true,
-            "default": "<p>This transformed how we launch and sell online.</p>"
+            "default": "Their team was professional, skilled, and attentive, providing excellent support throughout. Highly recommended for building your forever home."
         },
         {
             "id": "author",
             "type": "text",
-            "label": "Author",
+            "label": "Author name",
             "group": "Content",
-            "inline": true,
-            "default": "Alex Morgan"
+            "required": true,
+            "default": "Emily Santos"
         },
         {
-            "id": "author_role",
+            "id": "role",
             "type": "text",
-            "label": "Role / Company",
+            "label": "Author role",
             "group": "Content",
-            "inline": true,
-            "default": "Creator & Founder"
+            "default": "Residential Client"
         },
         {
-            "id": "avatar",
-            "type": "image",
-            "label": "Author avatar",
-            "group": "Content"
+            "id": "show_icon",
+            "type": "checkbox",
+            "label": "Show quotation mark icon",
+            "group": "Appearance",
+            "default": true
         },
-        {
-            "id": "alignment",
-            "type": "text_alignment",
-            "variant": "text",
-            "label": "Alignment",
-            "group": "Layout",
-            "default": "left"
-        },
-        {
-            "id": "accent_color",
-            "type": "palette_color",
-            "label": "Accent bar color",
-            "group": "Appearance"
-        },
-        {
-            "$include": "fragments/typography",
-            "defaults": { "typography_preset": "p" }
-        },
-        { "$include": "fragments/block-appearance" },
         { "$include": "fragments/block-spacing" }
     ]
 }

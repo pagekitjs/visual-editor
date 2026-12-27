@@ -1,0 +1,97 @@
+{
+    "type": "card_grid",
+    "name": "Card Grid",
+    "description": "Reusable Bricknet section header paired with a 1-4 column grid for Services, Pricing, Team, Featured Projects, or Related Projects.",
+    "category": "Sections",
+    "ai": {
+        "purpose": "Section header plus responsive card grid accepting service_card, pricing_tier, team_member, project_card, value_card, or any @theme block",
+        "use_when": "Displaying services, pricing packages, team members, featured projects, or related projects"
+    },
+    "settings": [
+        {
+            "id": "badge",
+            "type": "text",
+            "label": "Badge (optional)",
+            "group": "Content",
+            "default": "Our Services"
+        },
+        {
+            "id": "heading",
+            "type": "text",
+            "label": "Heading",
+            "group": "Content",
+            "default": "We Build Everything You Need"
+        },
+        {
+            "id": "subtitle",
+            "type": "textarea",
+            "label": "Subtitle (optional)",
+            "group": "Content",
+            "default": "We provide tailored construction solutions, designed to meet your needs and executed with precision and expertise."
+        },
+        {
+            "id": "header_align",
+            "type": "select",
+            "variant": "segment",
+            "label": "Header alignment",
+            "group": "Layout",
+            "default": "center",
+            "options": [
+                { "label": "Left", "value": "left" },
+                { "label": "Center", "value": "center" }
+            ]
+        },
+        {
+            "id": "columns",
+            "type": "range",
+            "label": "Desktop columns",
+            "group": "Layout",
+            "min": 1,
+            "max": 4,
+            "step": 1,
+            "default": 3
+        },
+        {
+            "id": "gap",
+            "type": "range",
+            "label": "Grid gap",
+            "group": "Layout",
+            "min": 16,
+            "max": 80,
+            "step": 4,
+            "unit": "px",
+            "default": 40
+        },
+        { "$include": "fragments/section-appearance" }
+    ],
+    "blocks": [{ "type": "@theme" }],
+    "presets": [
+        {
+            "name": "Services Grid",
+            "settings": { "badge": "Our Services", "heading": "We Build Everything You Need", "columns": 3 },
+            "blocks": [
+                { "type": "service_card", "settings": { "number": "01", "title": "General Contracting", "image": "/_theme/default/assets/images/picture-01-2x.webp" } },
+                { "type": "service_card", "settings": { "number": "02", "title": "Residential Construction", "image": "/_theme/default/assets/images/picture-02-2x.webp" } },
+                { "type": "service_card", "settings": { "number": "03", "title": "Commercial Construction", "image": "/_theme/default/assets/images/picture-03-2x.webp" } }
+            ]
+        },
+        {
+            "name": "Pricing Packages",
+            "settings": { "badge": "Pricing", "heading": "Transparent Pricing for Every Project", "subtitle": "Choose a plan that fits your budget and scope", "columns": 3 },
+            "blocks": [
+                { "type": "pricing_tier", "settings": { "title": "Starter Package", "price_prefix": "Start from", "price": "$1000/mo" } },
+                { "type": "pricing_tier", "settings": { "title": "Standard Package", "price_prefix": "Start from", "price": "$2000/mo" } },
+                { "type": "pricing_tier", "settings": { "title": "Premium Package", "price_prefix": "", "price": "Custom Pricing" } }
+            ]
+        },
+        {
+            "name": "Team Grid",
+            "settings": { "badge": "Our Team", "heading": "Meet the Team", "subtitle": "Professionals united by purpose, experience, and a commitment to building better", "columns": 3 },
+            "blocks": [
+                { "type": "team_member", "settings": { "name": "Lucas Breen", "role": "Founder & CEO", "photo": "/_theme/default/assets/images/picture-team-00-2x.webp" } },
+                { "type": "team_member", "settings": { "name": "Amanda Reyes", "role": "Lead Architect", "photo": "/_theme/default/assets/images/picture-team-01-2x.webp" } },
+                { "type": "team_member", "settings": { "name": "Jordan Kim", "role": "Project Director", "photo": "/_theme/default/assets/images/picture-team-02-2x.webp" } }
+            ]
+        }
+    ]
+}

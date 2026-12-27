@@ -1,36 +1,40 @@
 {
-  "id": "header",
-  "name": "Header",
-  "sections": {
-    "main_header": {
-      "type": "header",
-      "settings": {
-        "sticky": true,
-        "section_width": "page"
-      },
-      "blocks": {
-        "logo_1": {
-          "type": "logo",
-          "settings": {}
-        },
-        "nav_1": {
-          "type": "menu",
-          "settings": {
-            "menu": "main-menu",
-            "layout": "inline"
-          }
-        },
-        "cta_1": {
-          "type": "button",
-          "settings": {
-            "label": "Get Started",
-            "url": "#pricing",
-            "style": "primary"
-          }
+    "id": "header",
+    "name": "Header",
+    "sections": {
+        "main_header": {
+            "type": "header",
+            "settings": {
+                "sticky": true,
+                "surface_style": "transparent",
+                "mobile_cta_label": "Let's Talk!",
+                "mobile_cta_url": "/contact"
+            },
+            "blocks": {
+                "logo_1": {
+                    "type": "logo",
+                    "settings": { "variant": "adaptive", "url": "/", "alt": "Bricknet" }
+                },
+                "nav_1": {
+                    "type": "menu",
+                    "settings": {
+                        "menu": "main-menu",
+                        "layout": "pill-glass",
+                        "fallback_links": "Home|/\nAbout|/about\nProjects|/projects\nContact Us|/contact"
+                    }
+                },
+                "cta_1": {
+                    "type": "button",
+                    "settings": {
+                        "label": "Let's Talk!",
+                        "url": "/contact",
+                        "variant": "header-cta",
+                        "show_arrow": false
+                    }
+                }
+            },
+            "block_order": ["logo_1", "nav_1", "cta_1"]
         }
-      },
-      "block_order": ["logo_1", "nav_1", "cta_1"]
-    }
-  },
-  "order": ["main_header"]
+    },
+    "order": ["main_header"]
 }

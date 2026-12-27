@@ -1,0 +1,34 @@
+{
+    "type": "map_section",
+    "name": "Location Map",
+    "description": "Centered outline badge and large heading paired with a full-width map_embed block.",
+    "category": "Sections",
+    "ai": {
+        "purpose": "Interactive office location map section",
+        "use_when": "Contact or studio location page"
+    },
+    "settings": [
+        {
+            "id": "badge",
+            "type": "text",
+            "label": "Badge",
+            "group": "Content",
+            "default": "Our Location"
+        },
+        {
+            "id": "heading",
+            "type": "text",
+            "label": "Heading",
+            "group": "Content",
+            "default": "Find Us on the Map"
+        },
+        { "$include": "fragments/section-appearance" }
+    ],
+    "blocks": [{ "type": "map_embed" }, { "type": "@theme" }],
+    "presets": [
+        {
+            "name": "Find Us on the Map",
+            "blocks": [{ "type": "map_embed" }]
+        }
+    ]
+}

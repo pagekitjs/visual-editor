@@ -1,14 +1,12 @@
 {%- capture children -%}
-  <div class="yp-container" style="display:flex; flex-direction:column; gap:2rem;">
-    <div style="display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:2rem;">
-      {%- blocks -%}
-    </div>
-    {%- if section.settings.copyright != blank -%}
-      {%- assign current_year = 'now' | date: '%Y' -%}
-      <p class="yp-type-p" style="font-size:0.875rem; opacity:0.7;">
-        {{ section.settings.copyright | replace: '{{ year }}', current_year | escape }}
-      </p>
+  <div class="bn-footer__top">
+    {%- blocks -%}
+  </div>
+  <div class="bn-footer__bottom">
+    <p style="margin:0;">{{ section.settings.copyright }}</p>
+    {%- if section.settings.legal_label != blank -%}
+      <a href="{{ section.settings.legal_url | default: '#' }}">{{ section.settings.legal_label }}</a>
     {%- endif -%}
   </div>
 {%- endcapture -%}
-{% render 'section-shell', section: section, theme: theme, children: children, tag: 'footer' %}
+{% render 'section-shell', section: section, theme: theme, children: children, tag: 'footer', extra_class: 'bn-footer' %}

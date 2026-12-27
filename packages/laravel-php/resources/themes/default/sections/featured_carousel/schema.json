@@ -1,0 +1,99 @@
+{
+    "type": "featured_carousel",
+    "name": "Showcase Carousel",
+    "description": "Zero-dependency interactive slider supporting Bricknet Featured Projects (numbered bars), Testimonials (2-up + arrows), and Recent Works.",
+    "category": "Sections",
+    "ai": {
+        "purpose": "Interactive carousel for featured projects, client testimonials, or recent work showcases",
+        "use_when": "Presenting multiple project case studies or client testimonials in a slider"
+    },
+    "settings": [
+        {
+            "id": "badge",
+            "type": "text",
+            "label": "Badge (optional)",
+            "group": "Content",
+            "default": ""
+        },
+        {
+            "id": "heading",
+            "type": "text",
+            "label": "Heading",
+            "group": "Content",
+            "default": "Featured Projects"
+        },
+        {
+            "id": "subtitle",
+            "type": "textarea",
+            "label": "Subtitle (optional)",
+            "group": "Content",
+            "default": "A closer look at our craftsmanship, showcasing quality in every project."
+        },
+        {
+            "id": "mode",
+            "type": "select",
+            "label": "Slider mode",
+            "group": "Behavior",
+            "default": "fade",
+            "options": [
+                { "label": "Single Fade", "value": "fade" },
+                { "label": "Multi-Slide (2-Up)", "value": "slides" }
+            ]
+        },
+        {
+            "id": "pagination_style",
+            "type": "select",
+            "label": "Pagination style",
+            "group": "Appearance",
+            "default": "bars",
+            "options": [
+                { "label": "Numbered Bars (01/02)", "value": "bars" },
+                { "label": "Pill Dots", "value": "dots" },
+                { "label": "None", "value": "none" }
+            ]
+        },
+        {
+            "id": "show_arrows",
+            "type": "checkbox",
+            "label": "Show Prev / Next arrows in header",
+            "group": "Behavior",
+            "default": false
+        },
+        {
+            "id": "autoplay_ms",
+            "type": "range",
+            "label": "Autoplay interval (0 = off)",
+            "group": "Behavior",
+            "min": 0,
+            "max": 8000,
+            "step": 500,
+            "unit": "ms",
+            "default": 0
+        },
+        {
+            "$include": "fragments/section-appearance",
+            "defaults": {
+                "section_background_color": { "palette": "foreground" }
+            }
+        }
+    ],
+    "blocks": [{ "type": "project_card" }, { "type": "quote" }, { "type": "@theme" }],
+    "presets": [
+        {
+            "name": "Featured Projects Carousel",
+            "settings": { "heading": "Featured Projects", "mode": "fade", "pagination_style": "bars", "show_arrows": false, "section_background_color": { "palette": "foreground" } },
+            "blocks": [
+                { "type": "project_card", "settings": { "variant": "featured-slide", "title": "Skyline Residence", "category": "Residential Construction", "year": "2025", "client": "Harrison Family", "image": "/_theme/default/assets/images/gallery-01-2x.webp" } },
+                { "type": "project_card", "settings": { "variant": "featured-slide", "title": "Quantum Business Park", "category": "Commercial Construction", "year": "2025", "client": "Innovate Corp.", "image": "/_theme/default/assets/images/hero-03-2x.webp" } }
+            ]
+        },
+        {
+            "name": "Client Testimonials Carousel",
+            "settings": { "badge": "Testimonials", "heading": "What Our Clients Say", "subtitle": "Hear from those who've built with us and see how we brought their visions to life.", "mode": "slides", "pagination_style": "dots", "show_arrows": true, "section_background_color": { "palette": "background" } },
+            "blocks": [
+                { "type": "quote", "settings": { "author": "Emily Santos", "role": "Residential Client" } },
+                { "type": "quote", "settings": { "headline": "\"From consultation to handover, their team was responsive, professional, and reliable.\"", "body": "Bricknet expertly managed our office complex construction, meeting deadlines and maintaining high craftsmanship.", "author": "Mark Li", "role": "Commercial Developer" } }
+            ]
+        }
+    ]
+}

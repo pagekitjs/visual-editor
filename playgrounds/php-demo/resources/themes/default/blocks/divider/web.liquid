@@ -1,3 +1,5 @@
-<div style="width: 100%; {% render 'spacing-style', spacing: block.settings.spacing %}" {{ block.editor_attributes }}>
-  <hr style="border: 0; border-top: {{ block.settings.thickness | default: 1 }}px {{ block.settings.style | default: 'solid' }} {{ block.settings.color | default: 'var(--yp-color-border, #e5e7eb)' }}; width: {{ block.settings.width | default: 100 }}%; margin-inline: {% if block.settings.alignment == 'center' %}auto{% elsif block.settings.alignment == 'right' %}auto 0{% else %}0{% endif %};">
-</div>
+<hr
+  class="pk-divider"
+  {{ block.editor_attributes }}
+  style="border-top-width:{{ block.settings.thickness | default: 1 }}px;border-top-color:{% render 'color-value', color: block.settings.color %};{% render 'spacing-style', spacing: block.settings.spacing %}"
+>

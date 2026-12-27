@@ -1,1 +1,5 @@
-<div style="height: {{ block.settings.height | default: 24 }}px; width: 100%;" aria-hidden="true" {{ block.editor_attributes }}></div>
+<div
+  aria-hidden="true"
+  {{ block.editor_attributes }}
+  style="height:{{ block.settings.height | default: 32 }}px;width:100%;"
+></div>

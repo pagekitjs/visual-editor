@@ -1,67 +1,55 @@
 {
     "type": "header",
     "name": "Header",
-    "description": "Top site navigation bar with logo, navigation menu, and optional CTA button.",
-    "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><line x1=\"3\" y1=\"9\" x2=\"21\" y2=\"9\"/></svg>",
-    "category": "Header",
-    "enabled_on": { "regions": ["header"] },
-    "channels": ["web"],
-    "limit": 1,
-    "max_blocks": 8,
+    "description": "Bricknet sticky transparent or solid-white site header with mobile navigation drawer.",
+    "category": "Chrome",
     "ai": {
-        "purpose": "Top site navigation bar with logo, real navigation menu, and optional CTA button",
-        "use_when": "Included automatically by the page layout"
+        "purpose": "Top site navigation bar with logo, glassmorphic pill menu, CTA button, and mobile drawer",
+        "use_when": "Header region of every web page"
     },
     "settings": [
         {
             "id": "sticky",
             "type": "checkbox",
-            "label": "Sticky header",
+            "label": "Stick on scroll",
+            "group": "Behavior",
             "default": true
         },
         {
-            "id": "transparent",
-            "type": "checkbox",
-            "label": "Transparent over hero",
-            "default": false
-        },
-        {
-            "id": "section_width",
+            "id": "surface_style",
             "type": "select",
-            "variant": "segment",
-            "label": "Width",
-            "default": "page",
-            "options": ["page", "wide", "full"]
+            "label": "Header style",
+            "group": "Appearance",
+            "default": "transparent",
+            "options": [
+                { "label": "Transparent over hero", "value": "transparent" },
+                { "label": "Solid white", "value": "white" }
+            ]
         },
         {
-            "id": "section_background_color",
-            "type": "palette_color",
-            "label": "Background color",
-            "default": { "palette": "background" }
+            "id": "mobile_cta_label",
+            "type": "text",
+            "label": "Mobile drawer CTA label",
+            "group": "Mobile",
+            "default": "Let's Talk!"
+        },
+        {
+            "id": "mobile_cta_url",
+            "type": "url",
+            "label": "Mobile drawer CTA URL",
+            "group": "Mobile",
+            "default": "/contact"
         }
     ],
-    "blocks": [
-        { "type": "logo", "limit": 1 },
-        { "type": "menu", "limit": 2 },
-        { "type": "button", "limit": 2 }
-    ],
+    "blocks": [{ "type": "@theme" }],
     "presets": [
         {
-            "name": "Default Header",
+            "name": "Bricknet Header",
+            "settings": { "sticky": true, "surface_style": "transparent" },
             "blocks": [
-                { "type": "logo" },
-                {
-                    "type": "menu",
-                    "settings": { "menu": "main-menu", "layout": "inline" }
-                },
-                {
-                    "type": "button",
-                    "settings": {
-                        "label": "Get Started",
-                        "url": "#pricing",
-                        "style": "primary"
-                    }
-                }
+                { "type": "logo", "settings": { "variant": "adaptive" } },
+                { "type": "menu", "settings": { "menu": "main-menu", "layout": "pill-glass" } },
+                { "type": "button", "settings": { "label": "Let's Talk!", "url": "/contact", "variant": "header-cta", "show_arrow": false } }
             ]
         }
     ]

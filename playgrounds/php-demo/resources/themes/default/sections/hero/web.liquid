@@ -1,4 +1,3 @@
-{%- capture children -%}
-  {%- blocks -%}
-{%- endcapture -%}
-{% render 'section-shell', section: section, theme: theme, children: children %}
+{%- capture hero_cls -%}bn-hero{% if section.settings.hero_style == 'light' %} bn-hero--light{% endif %}{%- endcapture -%}
+{%- capture children -%}{%- blocks -%}{%- endcapture -%}
+{% render 'section-shell', section: section, theme: theme, children: children, extra_class: hero_cls %}

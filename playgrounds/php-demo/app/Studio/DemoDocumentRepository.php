@@ -21,6 +21,7 @@ final class DemoDocumentRepository implements PageRepository
     public function __construct(
         private readonly PatchEngine $patchEngine,
         private readonly PageValidator $validator,
+        private readonly DemoSectionSchemaRepository $schemaRepository,
     ) {}
 
     public function resolveBlockContext(TenantContext $tenant, string $pageId): BlockContext
@@ -89,7 +90,12 @@ final class DemoDocumentRepository implements PageRepository
                 ];
             }
 
-            $issues = $this->validator->validate($outcome->content, '2.0.0');
+            $issues = $this->validator->validate(
+                $outcome->content,
+                '3.0.0',
+                $this->schemaRepository->forThemeVersion('3.0.0'),
+                $this->schemaRepository->blockSchemas(),
+            );
 
             if ($issues !== []) {
                 return [

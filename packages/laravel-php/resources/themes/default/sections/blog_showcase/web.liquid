@@ -1,0 +1,11 @@
+{%- capture children -%}
+  <header class="bn-section-head bn-section-head--center">
+    {%- if section.settings.badge != blank -%}<span class="bn-label bn-label--solid-orange">{{ section.settings.badge }}</span>{%- endif -%}
+    {%- if section.settings.heading != blank -%}<h2 class="pk-type-h2">{{ section.settings.heading }}</h2>{%- endif -%}
+    {%- if section.settings.subtitle != blank -%}<p class="bn-muted" style="margin:0;">{{ section.settings.subtitle }}</p>{%- endif -%}
+  </header>
+  <div class="bn-blog-showcase__grid">
+    {%- blocks -%}
+  </div>
+{%- endcapture -%}
+{% render 'section-shell', section: section, theme: theme, children: children %}

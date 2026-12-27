@@ -26,7 +26,7 @@ it('renders the studio inertia editor page with bootstrap payload', function ():
 });
 
 it('serves block manifest, preview frame with custom drops, section renders, ops, and theme settings', function (): void {
-    $document = StudioDocument::query()->findOrFail('doc-sales');
+    $document = StudioDocument::query()->findOrFail('doc-home');
 
     // 1. Block manifest
     $manifest = $this->getJson("/studio/api/{$document->id}/manifest");
@@ -38,16 +38,16 @@ it('serves block manifest, preview frame with custom drops, section renders, ops
     $preview = $this->get("/studio/api/{$document->id}/preview-frame");
     $preview->assertOk();
     $preview->assertHeader('Content-Security-Policy');
-    $preview->assertSee('<title>Course Sales Page</title>', false);
+    $preview->assertSee('<title>Home</title>', false);
     $preview->assertSee('vendor/pagekit-studio/preview-client.js', false);
 
     // 3. Partial section render
     $render = $this->postJson("/studio/api/{$document->id}/render-sections", [
-        'section_ids' => ['hero1'],
+        'section_ids' => ['hero'],
         'mode' => 'editor',
     ]);
     $render->assertOk();
-    $render->assertJsonStructure(['html' => ['hero1'], 'css', 'js']);
+    $render->assertJsonStructure(['html' => ['hero'], 'css', 'js']);
 
     // 4. Patch ops with optimistic concurrency
     $ops = $this->postJson("/studio/api/{$document->id}/ops", [
@@ -55,7 +55,7 @@ it('serves block manifest, preview frame with custom drops, section renders, ops
         'ops' => [
             [
                 'op' => 'set',
-                'path' => '/sections/hero1/blocks/b2/settings/text',
+                'path' => '/sections/hero/blocks/h_title/settings/text',
                 'value' => 'Updated Hero Headline',
             ],
         ],
@@ -69,7 +69,7 @@ it('serves block manifest, preview frame with custom drops, section renders, ops
         'ops' => [
             [
                 'op' => 'set',
-                'path' => '/sections/hero1/blocks/b2/settings/text',
+                'path' => '/sections/hero/blocks/h_title/settings/text',
                 'value' => 'Stale Write',
             ],
         ],
@@ -86,7 +86,8 @@ it('serves block manifest, preview frame with custom drops, section renders, ops
     $settings->assertJsonPath('settings.logo_height', 40);
 
     // 6. Live public preview renders published content
-    $public = $this->get('/pages/sales');
+    $public = $this->get('/pages/home');
     $public->assertOk();
-    $public->assertSee('<title>Course Sales Page</title>', false);
+    $public->assertSee('<title>Home</title>', false);
+    $public->assertSee('Building Your Vision from the Ground Up', false);
 });

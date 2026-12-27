@@ -1,0 +1,38 @@
+{
+    "type": "stat_item",
+    "name": "Stat Metric",
+    "description": "KPI metric displaying a large figure and label in Bricknet top-border or side-divider style.",
+    "category": "Data",
+    "settings": [
+        {
+            "id": "value",
+            "type": "text",
+            "label": "Metric value",
+            "group": "Content",
+            "required": true,
+            "inline": true,
+            "default": "10+"
+        },
+        {
+            "id": "label",
+            "type": "text",
+            "label": "Metric label",
+            "group": "Content",
+            "required": true,
+            "inline": true,
+            "default": "Years of Experience"
+        },
+        {
+            "id": "variant",
+            "type": "select",
+            "label": "Layout variant",
+            "group": "Appearance",
+            "default": "top-border",
+            "options": [
+                { "label": "Top Border (Stacked)", "value": "top-border" },
+                { "label": "Side Divider (Inline)", "value": "side-divider" }
+            ]
+        },
+        { "$include": "fragments/block-spacing" }
+    ]
+}

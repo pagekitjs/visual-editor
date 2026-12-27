@@ -1,0 +1,94 @@
+{
+    "type": "project_card",
+    "name": "Project Card",
+    "description": "Versatile Bricknet project showcase card supporting featured slide, recent slide, dark grid, and filterable portfolio layouts.",
+    "category": "Cards",
+    "settings": [
+        {
+            "id": "variant",
+            "type": "select",
+            "label": "Card variant",
+            "group": "Appearance",
+            "default": "portfolio-card",
+            "options": [
+                { "label": "Portfolio / Related Card", "value": "portfolio-card" },
+                { "label": "Featured Split Slide (Dark)", "value": "featured-slide" },
+                { "label": "Recent Work Wide Slide", "value": "recent-slide" },
+                { "label": "Dark Featured Grid Card", "value": "dark-grid" }
+            ]
+        },
+        {
+            "id": "title",
+            "type": "text",
+            "label": "Project title",
+            "group": "Content",
+            "required": true,
+            "inline": true,
+            "default": "Skyline Residence"
+        },
+        {
+            "id": "category",
+            "type": "text",
+            "label": "Category label",
+            "group": "Content",
+            "default": "Residential Construction"
+        },
+        {
+            "id": "category_slug",
+            "type": "text",
+            "label": "Filter slug (for portfolio filter)",
+            "group": "Content",
+            "default": "residential-construction"
+        },
+        {
+            "id": "client",
+            "type": "text",
+            "label": "Client name",
+            "group": "Content",
+            "default": "Harrison Family"
+        },
+        {
+            "id": "location",
+            "type": "text",
+            "label": "Location",
+            "group": "Content",
+            "default": "San Diego, CA"
+        },
+        {
+            "id": "year",
+            "type": "text",
+            "label": "Year / Date",
+            "group": "Content",
+            "default": "2025"
+        },
+        {
+            "id": "description",
+            "type": "textarea",
+            "label": "Summary / overlay caption",
+            "group": "Content",
+            "default": "A modern hillside home designed for luxury living, incorporating eco-efficient features and panoramic views."
+        },
+        {
+            "id": "image",
+            "type": "image",
+            "label": "Cover image",
+            "group": "Media",
+            "default": "/_theme/default/assets/images/gallery-01-2x.webp"
+        },
+        {
+            "id": "cta_label",
+            "type": "text",
+            "label": "Link label",
+            "group": "Content",
+            "default": "See Details"
+        },
+        {
+            "id": "url",
+            "type": "url",
+            "label": "Project URL",
+            "group": "Content",
+            "default": "/project-details"
+        },
+        { "$include": "fragments/block-spacing" }
+    ]
+}

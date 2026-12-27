@@ -1,65 +1,27 @@
 {
     "type": "social_links",
-    "name": "Social links",
+    "name": "Social Links",
+    "description": "Social media links column or inline row driven by Theme Settings.",
     "category": "Navigation",
     "settings": [
         {
-            "id": "show_labels",
-            "type": "checkbox",
-            "label": "Show network labels",
+            "id": "heading",
+            "type": "text",
+            "label": "Heading (optional)",
             "group": "Content",
-            "default": false
+            "default": "Social Media"
         },
         {
-            "id": "size",
+            "id": "layout",
             "type": "select",
             "variant": "segment",
-            "label": "Size",
+            "label": "Layout",
             "group": "Appearance",
-            "default": "md",
+            "default": "footer-column",
             "options": [
-                { "label": "SM", "value": "sm" },
-                { "label": "MD", "value": "md" },
-                { "label": "LG", "value": "lg" }
+                { "label": "Column", "value": "footer-column" },
+                { "label": "Inline", "value": "inline" }
             ]
-        },
-        {
-            "id": "style",
-            "type": "select",
-            "variant": "segment",
-            "label": "Style",
-            "group": "Appearance",
-            "default": "icon",
-            "options": [
-                { "label": "Icon", "value": "icon" },
-                { "label": "Pill", "value": "pill" },
-                { "label": "Circle", "value": "circle" }
-            ]
-        },
-        {
-            "id": "alignment",
-            "type": "text_alignment",
-            "variant": "text",
-            "label": "Alignment",
-            "group": "Layout",
-            "default": "left"
-        },
-        {
-            "id": "gap",
-            "type": "range",
-            "label": "Gap",
-            "group": "Layout",
-            "min": 4,
-            "max": 32,
-            "step": 2,
-            "unit": "px",
-            "default": 12
-        },
-        {
-            "id": "color",
-            "type": "palette_color",
-            "label": "Color",
-            "group": "Appearance"
         },
         { "$include": "fragments/block-spacing" }
     ]

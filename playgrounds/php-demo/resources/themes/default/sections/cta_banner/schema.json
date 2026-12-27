@@ -1,42 +1,71 @@
 {
     "type": "cta_banner",
     "name": "CTA Banner",
-    "channels": ["web"],
+    "description": "Bricknet closing CTA supporting Centered Slate Banner (1 or 2 buttons) and Split Light-Orange 50/50 Media CTA.",
     "category": "Sections",
     "ai": {
-        "purpose": "High-contrast call-to-action banner with automatic WCAG contrast text",
-        "use_when": "Closing conversion section on landing or sales pages"
+        "purpose": "High-impact call-to-action banner in centered slate or split light-orange media style",
+        "use_when": "Closing section above the footer to drive inquiries or project browsing"
     },
     "settings": [
         {
-            "$include": "fragments/section-appearance",
-            "defaults": { "section_background_color": { "palette": "color1" } }
+            "id": "layout",
+            "type": "select",
+            "label": "Banner layout",
+            "group": "Layout",
+            "default": "centered",
+            "options": [
+                { "label": "Centered Banner", "value": "centered" },
+                { "label": "Split with Image", "value": "split" }
+            ]
         },
-        { "$include": "fragments/section-layout" }
+        {
+            "id": "heading",
+            "type": "text",
+            "label": "Heading",
+            "group": "Content",
+            "default": "Ready to Build Something Remarkable?"
+        },
+        {
+            "id": "subtitle",
+            "type": "textarea",
+            "label": "Subtitle (optional)",
+            "group": "Content",
+            "default": ""
+        },
+        {
+            "id": "split_image",
+            "type": "image",
+            "label": "Right-side image (Split layout)",
+            "group": "Media",
+            "default": "/_theme/default/assets/images/picture-minihero-2x.webp"
+        },
+        {
+            "$include": "fragments/section-appearance",
+            "defaults": {
+                "section_background_color": { "palette": "color2" }
+            }
+        }
     ],
-    "blocks": [{ "type": "@theme" }],
+    "blocks": [{ "type": "button" }, { "type": "@theme" }],
     "presets": [
         {
-            "name": "CTA Banner",
-            "settings": { "section_background_color": { "palette": "color1" } },
-            "blocks": [
-                {
-                    "type": "heading",
-                    "settings": {
-                        "text": "Ready to get started?",
-                        "heading_tag": "h2",
-                        "typography_preset": "h2"
-                    }
-                },
-                {
-                    "type": "button",
-                    "settings": {
-                        "label": "Join today",
-                        "url": "#pricing",
-                        "style": "primary"
-                    }
-                }
-            ]
+            "name": "Centered Slate CTA",
+            "settings": { "layout": "centered", "heading": "Ready to Build Something Remarkable?", "section_background_color": { "palette": "color2" } },
+            "blocks": [{ "type": "button", "settings": { "label": "View More Project", "url": "/projects", "variant": "solid-white" } }]
+        },
+        {
+            "name": "Split Light-Orange CTA",
+            "settings": {
+                "layout": "split",
+                "heading": "Find the Right Service for Your Build",
+                "subtitle": "Explore our construction services for new homes, residences, expansions, and renovations.",
+                "split_image": "/_theme/default/assets/images/picture-minihero-2x.webp",
+                "section_width": "full",
+                "section_background_color": { "palette": "surface" },
+                "spacing": { "margin": { "top": 0, "right": 0, "bottom": 0, "left": 0 }, "padding": { "top": 0, "right": 0, "bottom": 0, "left": 0 }, "unit": "px" }
+            },
+            "blocks": [{ "type": "button", "settings": { "label": "View All Projects", "url": "/projects", "variant": "solid-dark" } }]
         }
     ]
 }

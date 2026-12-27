@@ -1,0 +1,41 @@
+{
+    "type": "partner_logo",
+    "name": "Partner Logo",
+    "description": "Client or partner brand logo item for logo strips and trust bars.",
+    "category": "Media",
+    "settings": [
+        {
+            "id": "image",
+            "type": "image",
+            "label": "Logo image",
+            "group": "Content",
+            "default": "/_theme/default/assets/images/logo-01-2x.webp"
+        },
+        {
+            "id": "alt",
+            "type": "text",
+            "label": "Partner name",
+            "group": "Content",
+            "required": true,
+            "default": "Partner"
+        },
+        {
+            "id": "url",
+            "type": "url",
+            "label": "Link (optional)",
+            "group": "Content",
+            "default": ""
+        },
+        {
+            "id": "height",
+            "type": "range",
+            "label": "Logo height",
+            "group": "Layout",
+            "min": 20,
+            "max": 80,
+            "step": 2,
+            "unit": "px",
+            "default": 36
+        }
+    ]
+}

@@ -17,5 +17,5 @@ letter-spacing: {{ settings.letter_spacing }};
 text-transform: {{ settings.text_transform }};
 {%- endif -%}
 {%- if settings.text_color != blank -%}
-color: {{ settings.text_color }};
+color: {% render 'color-value', color: settings.text_color %};
 {%- endif -%}

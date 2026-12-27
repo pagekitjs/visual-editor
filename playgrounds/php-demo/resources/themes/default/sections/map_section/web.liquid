@@ -1,0 +1,8 @@
+{%- capture children -%}
+  <header class="bn-section-head bn-section-head--center">
+    {%- if section.settings.badge != blank -%}<span class="bn-label bn-label--outline-orange">{{ section.settings.badge }}</span>{%- endif -%}
+    {%- if section.settings.heading != blank -%}<h2 class="pk-type-h2">{{ section.settings.heading }}</h2>{%- endif -%}
+  </header>
+  {%- blocks -%}
+{%- endcapture -%}
+{% render 'section-shell', section: section, theme: theme, children: children %}

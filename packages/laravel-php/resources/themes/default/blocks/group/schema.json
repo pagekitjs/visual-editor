@@ -1,10 +1,9 @@
 {
     "type": "group",
     "name": "Group",
-    "description": "Flexible container block that groups and arranges child blocks.",
+    "description": "Flexible container block that stacks or arranges any child blocks in rows or columns.",
     "category": "Layout",
-    "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" stroke-dasharray=\"4 2\"/><rect x=\"7\" y=\"7\" width=\"10\" height=\"4\" rx=\"1\"/><rect x=\"7\" y=\"13\" width=\"10\" height=\"4\" rx=\"1\"/></svg>",
-    "max_blocks": 20,
+    "max_blocks": 24,
     "blocks": [{ "type": "@theme" }],
     "settings": [
         {
@@ -23,7 +22,7 @@
             "id": "align",
             "type": "select",
             "variant": "segment",
-            "label": "Alignment",
+            "label": "Cross-axis align",
             "group": "Layout",
             "default": "stretch",
             "options": [
@@ -34,28 +33,44 @@
             ]
         },
         {
+            "id": "justify",
+            "type": "select",
+            "label": "Main-axis justify",
+            "group": "Layout",
+            "default": "flex-start",
+            "options": [
+                { "label": "Start", "value": "flex-start" },
+                { "label": "Center", "value": "center" },
+                { "label": "End", "value": "flex-end" },
+                { "label": "Space Between", "value": "space-between" }
+            ]
+        },
+        {
             "id": "gap",
             "type": "range",
             "label": "Gap",
             "group": "Layout",
             "min": 0,
-            "max": 64,
+            "max": 80,
             "step": 4,
             "unit": "px",
-            "default": 16
+            "default": 24
         },
+        {
+            "id": "wrap",
+            "type": "checkbox",
+            "label": "Wrap items",
+            "group": "Layout",
+            "default": false
+        },
+        {
+            "id": "vertical_on_mobile",
+            "type": "checkbox",
+            "label": "Stack vertically on mobile",
+            "group": "Layout",
+            "default": true
+        },
+        { "$include": "fragments/block-appearance" },
         { "$include": "fragments/block-spacing" }
-    ],
-    "presets": [
-        {
-            "name": "Row Group",
-            "description": "Horizontal button or badge row.",
-            "settings": { "direction": "row", "align": "center", "gap": 12 }
-        },
-        {
-            "name": "Column Group",
-            "description": "Vertical stack of content blocks.",
-            "settings": { "direction": "column", "align": "stretch", "gap": 16 }
-        }
     ]
 }

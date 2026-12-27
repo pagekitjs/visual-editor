@@ -1,0 +1,16 @@
+{%- assign img_val = block.settings.photo | default: '/_theme/default/assets/images/picture-team-00-2x.webp' -%}
+{%- capture img_src -%}{% render 'asset-src', src: img_val %}{%- endcapture -%}{%- assign img_src = img_src | strip -%}
+<article
+  class="bn-team-card"
+  {{ block.editor_attributes }}
+  style="{% render 'spacing-style', spacing: block.settings.spacing %}"
+>
+  <div class="bn-team-card__media">
+    <img src="{{ img_src }}" alt="{{ block.settings.name }}" loading="lazy" decoding="async">
+  </div>
+  <div class="bn-team-card__info">
+    <h3 class="bn-team-card__name">{{ block.settings.name }}</h3>
+    <span class="bn-dot-sep" aria-hidden="true"></span>
+    <p class="bn-team-card__role">{{ block.settings.role }}</p>
+  </div>
+</article>

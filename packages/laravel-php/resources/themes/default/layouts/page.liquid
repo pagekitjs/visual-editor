@@ -1,25 +1,33 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ document.title | default: workspace.name }}</title>
-  {% if theme.settings.favicon != blank %}
-    <link rel="icon" href="{{ theme.settings.favicon }}">
-  {% endif %}
-  {{ 'base.css' | asset_url | stylesheet_tag }}
-  <style id="yp-theme-tokens">
-    {{ theme_tokens_css }}
-    {% render 'theme-styles', theme: theme %}
-  </style>
-  {{ theme_styles }}
-</head>
-<body>
-  {% region 'header' %}
-  <main id="main-content">
-    {% content_for_sections %}
-  </main>
-  {% region 'footer' %}
-  <script{% if csp_nonce != blank %} nonce="{{ csp_nonce }}"{% endif %} src="{{ 'theme.js' | asset_url }}" defer></script>
-</body>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ document.title | default: workspace.name | default: 'Pagekit Studio' }}</title>
+    {% if theme.settings.favicon != blank %}
+      <link rel="icon" href="{{ theme.settings.favicon }}">
+    {% else %}
+      <link rel="icon" type="image/svg+xml" href="{{ 'images/favicon.svg' | asset_url }}">
+    {% endif %}
+    {{ 'base.css' | asset_url | stylesheet_tag }}
+    <style id="studio-theme-tokens">
+      {{ theme_tokens_css }}
+      {% render 'theme-styles', theme: theme %}
+    </style>
+    {{ theme_styles }}
+  </head>
+  <body class="bn-body">
+    {% region 'header' %}
+    <main id="main-content" class="bn-main">
+      {% content_for_sections %}
+    </main>
+    {% region 'footer' %}
+    <script
+      {% if csp_nonce != blank %}
+        nonce="{{ csp_nonce }}"
+      {% endif %}
+      src="{{ 'theme.js' | asset_url }}"
+      defer
+    ></script>
+  </body>
 </html>

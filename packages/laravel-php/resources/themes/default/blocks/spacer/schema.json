@@ -1,6 +1,7 @@
 {
     "type": "spacer",
     "name": "Spacer",
+    "description": "Configurable vertical breathing room between blocks.",
     "category": "Layout",
     "settings": [
         {
@@ -9,10 +10,9 @@
             "label": "Height",
             "group": "Layout",
             "min": 8,
-            "max": 200,
-            "step": 4,
+            "max": 160,
+            "step": 8,
             "unit": "px",
-            "responsive": true,
             "default": 32
         }
     ]

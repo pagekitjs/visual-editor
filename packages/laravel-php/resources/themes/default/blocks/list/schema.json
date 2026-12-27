@@ -1,6 +1,7 @@
 {
     "type": "list",
     "name": "List",
+    "description": "Checkmark or architectural disc-bullet list (one item per line).",
     "category": "Content",
     "settings": [
         {
@@ -9,41 +10,19 @@
             "label": "Items (one per line)",
             "group": "Content",
             "required": true,
-            "default": "First key benefit\nSecond key benefit\nThird key benefit"
+            "default": "Client Consultation & Concept Development\nArchitectural Design & Smart Planning\nConstruction & Systems Integration\nFinal Walkthrough & Training"
         },
         {
-            "id": "list_style",
+            "id": "style",
             "type": "select",
             "variant": "segment",
-            "label": "Style",
+            "label": "Marker style",
             "group": "Appearance",
             "default": "check",
             "options": [
-                { "label": "Check", "value": "check" },
-                { "label": "Bullet", "value": "bullet" },
-                { "label": "Number", "value": "numbered" }
+                { "label": "Checkmark", "value": "check" },
+                { "label": "Orange Dot", "value": "dot" }
             ]
-        },
-        {
-            "id": "icon_color",
-            "type": "palette_color",
-            "label": "Marker color",
-            "group": "Appearance"
-        },
-        {
-            "id": "gap",
-            "type": "range",
-            "label": "Item gap",
-            "group": "Layout",
-            "min": 4,
-            "max": 32,
-            "step": 2,
-            "unit": "px",
-            "default": 10
-        },
-        {
-            "$include": "fragments/typography",
-            "defaults": { "typography_preset": "p" }
         },
         { "$include": "fragments/block-spacing" }
     ]

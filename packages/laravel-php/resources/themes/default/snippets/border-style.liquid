@@ -2,5 +2,5 @@
   @reads section_border_width
 {%- enddoc -%}
 {%- if settings.section_border_width and settings.section_border_width > 0 -%}
-border-block: {{ settings.section_border_width }}px solid var(--yp-palette-border, #e2e8f0);
+border-bottom: {{ settings.section_border_width }}px solid var(--theme-palette-border);
 {%- endif -%}

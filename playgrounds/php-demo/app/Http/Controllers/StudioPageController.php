@@ -90,7 +90,8 @@ class StudioPageController extends Controller
             pickers: [
                 'menu' => [
                     ['id' => 'main-menu', 'value' => 'main-menu', 'label' => 'Main Navigation'],
-                    ['id' => 'footer-menu', 'value' => 'footer-menu', 'label' => 'Footer Links'],
+                    ['id' => 'footer-company', 'value' => 'footer-company', 'label' => 'Footer — Company'],
+                    ['id' => 'footer-support', 'value' => 'footer-support', 'label' => 'Footer — Support'],
                 ],
             ],
             endpoints: [

@@ -1,0 +1,71 @@
+{
+    "type": "pricing_tier",
+    "name": "Pricing Package",
+    "description": "Bricknet pricing package card with dark-navy hover inversion, CTA, and feature checklist.",
+    "category": "Cards",
+    "settings": [
+        {
+            "id": "title",
+            "type": "text",
+            "label": "Package title",
+            "group": "Content",
+            "required": true,
+            "inline": true,
+            "default": "Starter Package"
+        },
+        {
+            "id": "price_prefix",
+            "type": "text",
+            "label": "Price prefix (optional)",
+            "group": "Content",
+            "default": "Start from"
+        },
+        {
+            "id": "price",
+            "type": "text",
+            "label": "Price",
+            "group": "Content",
+            "required": true,
+            "inline": true,
+            "default": "$1000/mo"
+        },
+        {
+            "id": "cta_label",
+            "type": "text",
+            "label": "Button label",
+            "group": "Content",
+            "required": true,
+            "default": "Subscribe Package"
+        },
+        {
+            "id": "cta_url",
+            "type": "url",
+            "label": "Button link",
+            "group": "Content",
+            "default": "/contact"
+        },
+        {
+            "id": "features_heading",
+            "type": "text",
+            "label": "Features heading",
+            "group": "Content",
+            "default": "Features"
+        },
+        {
+            "id": "features",
+            "type": "textarea",
+            "label": "Features (one per line)",
+            "group": "Content",
+            "required": true,
+            "default": "Ideal for small builds or renovations\nIncludes consultation and 2 revisions\nBasic timeline and cost report\nSite evaluation and permit assistance"
+        },
+        {
+            "id": "highlighted",
+            "type": "checkbox",
+            "label": "Highlight dark navy by default",
+            "group": "Appearance",
+            "default": false
+        },
+        { "$include": "fragments/block-spacing" }
+    ]
+}

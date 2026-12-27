@@ -4,24 +4,24 @@
 {%- enddoc -%}
 {%- if settings.section_background_image != blank -%}
   {%- if settings.section_text_over_media == 'dark' -%}
-    --section-text: var(--yp-palette-darkest, #000000);
+    --section-text: var(--theme-palette-darkest);
   {%- else -%}
-    --section-text: var(--yp-palette-lightest, #ffffff);
+    --section-text: var(--theme-palette-lightest);
   {%- endif -%}
 {%- elsif settings.section_background_color != blank -%}
   {%- assign bg = settings.section_background_color -%}
   {%- if bg.alpha == nil or bg.alpha > 0 -%}
-    --section-bg: {{ bg }};
+    --section-bg: {% render 'color-value', color: bg %};
     {%- assign page_ratio = theme.text_color | color_contrast: bg -%}
     {%- if page_ratio >= 4.5 -%}
-      --section-text: var(--yp-text, #111827);
+      --section-text: var(--theme-text);
     {%- else -%}
       {%- assign light_ratio = theme.palette.lightest | color_contrast: bg -%}
       {%- assign dark_ratio = theme.palette.darkest | color_contrast: bg -%}
       {%- if light_ratio > dark_ratio -%}
-        --section-text: var(--yp-palette-lightest, #ffffff);
+        --section-text: var(--theme-palette-lightest);
       {%- else -%}
-        --section-text: var(--yp-palette-darkest, #000000);
+        --section-text: var(--theme-palette-darkest);
       {%- endif -%}
     {%- endif -%}
   {%- endif -%}

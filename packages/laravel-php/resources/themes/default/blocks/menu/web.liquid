@@ -1,15 +1,29 @@
-<nav aria-label="{{ block.settings.heading | default: block.settings.menu.title | default: 'Navigation' | escape }}" {{ block.editor_attributes }}>
+{%- assign resolved_menu = menus[block.settings.menu] -%}
+<nav
+  class="bn-menu bn-menu--{{ block.settings.layout | default: 'pill-glass' }}"
+  aria-label="{{ block.settings.heading | default: 'Primary navigation' }}"
+  {{ block.editor_attributes }}
+  style="{% render 'spacing-style', spacing: block.settings.spacing %}"
+>
   {%- if block.settings.heading != blank -%}
-    <h3 class="yp-type-h6" style="margin-bottom: 0.75rem;">{{ block.settings.heading | escape }}</h3>
+    <h3 class="bn-menu__heading">{{ block.settings.heading }}</h3>
   {%- endif -%}
-  {%- if block.settings.layout == 'drawer' -%}
-    <details class="yp-menu__drawer">
-      <summary aria-label="Open menu">☰</summary>
-      <div class="yp-menu__drawer-panel">
-        {% render 'menu-items', menu: block.settings.menu %}
-      </div>
-    </details>
-  {%- else -%}
-    {% render 'menu-items', menu: block.settings.menu %}
+  {%- if resolved_menu and resolved_menu.links.size > 0 -%}
+    {% render 'menu-items', items: resolved_menu.links %}
+  {%- elsif block.settings.fallback_links != blank -%}
+    {%- assign rows = block.settings.fallback_links | split: '
+' -%}
+    <ul class="bn-menu__list">
+      {%- for row in rows -%}
+        {%- assign parts = row | split: '|' -%}
+        {%- assign lbl = parts[0] | strip -%}
+        {%- assign href = parts[1] | default: '#' | strip -%}
+        {%- if lbl != blank -%}
+          <li class="bn-menu__item">
+            <a href="{{ href }}" class="bn-menu__link">{{ lbl }}</a>
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
   {%- endif -%}
 </nav>

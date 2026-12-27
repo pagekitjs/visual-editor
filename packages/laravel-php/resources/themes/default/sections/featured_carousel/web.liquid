@@ -1,0 +1,52 @@
+{%- capture children -%}
+  <div
+    class="bn-carousel bn-carousel--{{ section.settings.mode | default: 'fade' }}"
+    data-bn-carousel
+    data-mode="{{ section.settings.mode | default: 'fade' }}"
+    data-autoplay="{{ section.settings.autoplay_ms | default: 0 }}"
+  >
+    {%- if section.settings.badge != blank or section.settings.heading != blank or section.settings.subtitle != blank or section.settings.show_arrows -%}
+      <header class="bn-section-head bn-section-head--left" style="margin-bottom:48px;">
+        {%- if section.settings.badge != blank -%}<span class="bn-label bn-label--solid-orange">{{ section.settings.badge }}</span>{%- endif -%}
+        <div class="bn-section-head--split" style="width:100%;">
+          <div style="display:flex;flex-direction:column;gap:16px;flex:1;">
+            {%- if section.settings.heading != blank -%}<h2 class="pk-type-h2">{{ section.settings.heading }}</h2>{%- endif -%}
+            {%- if section.settings.subtitle != blank -%}<p style="margin:0;opacity:0.85;max-width:680px;">{{ section.settings.subtitle }}</p>{%- endif -%}
+          </div>
+          {%- if section.settings.show_arrows -%}
+            <nav class="bn-carousel__arrows" aria-label="Carousel controls">
+              <button type="button" class="bn-carousel__arrow" data-bn-prev aria-label="Previous slide">
+                {% render 'icon-svg', name: 'arrow-left', size: 20 %}
+              </button>
+              <button type="button" class="bn-carousel__arrow" data-bn-next aria-label="Next slide">
+                {% render 'icon-svg', name: 'arrow-right', size: 20 %}
+              </button>
+            </nav>
+          {%- endif -%}
+        </div>
+      </header>
+    {%- endif -%}
+    <div class="bn-carousel__viewport">
+      <div class="bn-carousel__track" data-bn-track>
+        {%- blocks -%}
+      </div>
+    </div>
+    {%- if section.settings.pagination_style == 'bars' and section.blocks.size > 1 -%}
+      <nav class="bn-carousel__bars" aria-label="Slide navigation">
+        {%- for item in section.blocks -%}
+          <button type="button" class="bn-carousel__bar{% if forloop.first %} is-active{% endif %}" data-bn-indicator aria-label="Slide {{ forloop.index }}">
+            <span class="bn-carousel__bar-line"></span>
+            <span>0{{ forloop.index }}</span>
+          </button>
+        {%- endfor -%}
+      </nav>
+    {%- elsif section.settings.pagination_style == 'dots' and section.blocks.size > 1 -%}
+      <nav class="bn-carousel__dots" aria-label="Slide navigation">
+        {%- for item in section.blocks -%}
+          <button type="button" class="bn-carousel__dot{% if forloop.first %} is-active{% endif %}" data-bn-indicator aria-label="Slide {{ forloop.index }}"></button>
+        {%- endfor -%}
+      </nav>
+    {%- endif -%}
+  </div>
+{%- endcapture -%}
+{% render 'section-shell', section: section, theme: theme, children: children %}

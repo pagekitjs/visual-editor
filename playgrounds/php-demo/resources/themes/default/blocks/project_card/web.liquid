@@ -1,0 +1,96 @@
+{%- assign v = block.settings.variant | default: 'portfolio-card' -%}
+{%- assign img_val = block.settings.image | default: '/_theme/default/assets/images/gallery-01-2x.webp' -%}
+{%- capture img_src -%}{% render 'asset-src', src: img_val %}{%- endcapture -%}{%- assign img_src = img_src | strip -%}
+{%- if v == 'featured-slide' -%}
+  <article class="bn-project-featured" {{ block.editor_attributes }} style="{% render 'spacing-style', spacing: block.settings.spacing %}">
+    <div class="bn-project-featured__media">
+      <img src="{{ img_src }}" alt="{{ block.settings.title }}" loading="lazy" decoding="async">
+      {%- if block.settings.description != blank -%}
+        <div class="bn-project-featured__caption">{{ block.settings.description }}</div>
+      {%- endif -%}
+    </div>
+    <div class="bn-project-featured__aside">
+      {%- if block.settings.category != blank -%}<span class="bn-label bn-label--outline-white">{{ block.settings.category }}</span>{%- endif -%}
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <h3 class="bn-project-featured__title"><a href="{{ block.settings.url | default: '#' }}">{{ block.settings.title }}</a></h3>
+        {%- if block.settings.year != blank -%}<p class="bn-project-featured__meta">{{ block.settings.year }}</p>{%- endif -%}
+        {%- if block.settings.client != blank -%}<p class="bn-project-featured__meta">{{ block.settings.client }}</p>{%- endif -%}
+        {%- if block.settings.location != blank -%}<p class="bn-project-featured__meta">{{ block.settings.location }}</p>{%- endif -%}
+      </div>
+      {%- if block.settings.cta_label != blank -%}
+        <a href="{{ block.settings.url | default: '#' }}" class="bn-btn bn-btn--link bn-project-card__link">
+          <span>{{ block.settings.cta_label }}</span>
+          {% render 'icon-svg', name: 'arrow-right', size: 18, class: 'bn-btn__icon' %}
+        </a>
+      {%- endif -%}
+    </div>
+  </article>
+{%- elsif v == 'recent-slide' -%}
+  <article class="bn-project-recent" {{ block.editor_attributes }} style="{% render 'spacing-style', spacing: block.settings.spacing %}">
+    <div class="bn-project-recent__top">
+      <h3 class="pk-type-h3">{{ block.settings.title }}</h3>
+      <div class="bn-project-recent__meta-row">
+        {%- if block.settings.client != blank -%}<strong>{{ block.settings.client }}</strong>{%- endif -%}
+        {%- if block.settings.location != blank -%}<span class="bn-dot-sep" aria-hidden="true"></span><span class="bn-muted">{{ block.settings.location }}</span>{%- endif -%}
+        {%- if block.settings.year != blank -%}<span class="bn-dot-sep" aria-hidden="true"></span><span class="bn-muted">{{ block.settings.year }}</span>{%- endif -%}
+      </div>
+    </div>
+    <div class="bn-project-recent__media">
+      <img src="{{ img_src }}" alt="{{ block.settings.title }}" loading="lazy" decoding="async">
+    </div>
+    {%- if block.settings.category != blank -%}
+      <div><span class="bn-label bn-label--outline-dark">{{ block.settings.category }}</span></div>
+    {%- endif -%}
+    <div class="bn-project-recent__bottom">
+      <p class="bn-muted" style="margin:0;flex:1;">{{ block.settings.description }}</p>
+      {%- if block.settings.cta_label != blank -%}
+        <a href="{{ block.settings.url | default: '#' }}" class="bn-btn bn-btn--outline-dark">
+          <span>{{ block.settings.cta_label }}</span>
+          {% render 'icon-svg', name: 'arrow-right', size: 20, class: 'bn-btn__icon' %}
+        </a>
+      {%- endif -%}
+    </div>
+  </article>
+{%- elsif v == 'dark-grid' -%}
+  <article class="bn-project-card bn-project-card--dark-grid" {{ block.editor_attributes }} style="{% render 'spacing-style', spacing: block.settings.spacing %}">
+    <div class="bn-project-card__media">
+      {%- if block.settings.category != blank -%}<span class="bn-project-card__floating-tag">{{ block.settings.category }}</span>{%- endif -%}
+      <img src="{{ img_src }}" alt="{{ block.settings.title }}" loading="lazy" decoding="async">
+    </div>
+    <div class="bn-project-card__meta-dots">
+      {%- if block.settings.client != blank -%}<span>{{ block.settings.client }}</span>{%- endif -%}
+      {%- if block.settings.location != blank -%}<span class="bn-dot-sep" aria-hidden="true"></span><span>{{ block.settings.location }}</span>{%- endif -%}
+      {%- if block.settings.year != blank -%}<span class="bn-dot-sep" aria-hidden="true"></span><span>{{ block.settings.year }}</span>{%- endif -%}
+    </div>
+    <h3 class="pk-type-h4" style="color:inherit;">{{ block.settings.title }}</h3>
+    {%- if block.settings.cta_label != blank -%}
+      <a href="{{ block.settings.url | default: '#' }}" class="bn-btn bn-btn--link bn-project-card__link">
+        <span>{{ block.settings.cta_label }}</span>
+        {% render 'icon-svg', name: 'arrow-right', size: 18, class: 'bn-btn__icon' %}
+      </a>
+    {%- endif -%}
+  </article>
+{%- else -%}
+  <article
+    class="bn-project-card bn-portfolio__item"
+    data-bn-portfolio-item
+    data-groups="all,{{ block.settings.category_slug | default: 'all' }}"
+    data-title="{{ block.settings.title }}"
+    {{ block.editor_attributes }}
+    style="{% render 'spacing-style', spacing: block.settings.spacing %}"
+  >
+    <a href="{{ block.settings.url | default: '#' }}" class="bn-project-card__media">
+      <img src="{{ img_src }}" alt="{{ block.settings.title }}" loading="lazy" decoding="async">
+    </a>
+    <h3 class="pk-type-h4">{{ block.settings.title }}</h3>
+    <div class="bn-project-card__footer">
+      {%- if block.settings.category != blank -%}<span class="bn-label bn-label--outline-dark">{{ block.settings.category }}</span>{%- endif -%}
+      {%- if block.settings.cta_label != blank -%}
+        <a href="{{ block.settings.url | default: '#' }}" class="bn-btn bn-btn--link bn-project-card__link">
+          <span>{{ block.settings.cta_label }}</span>
+          {% render 'icon-svg', name: 'arrow-right', size: 18, class: 'bn-btn__icon' %}
+        </a>
+      {%- endif -%}
+    </div>
+  </article>
+{%- endif -%}

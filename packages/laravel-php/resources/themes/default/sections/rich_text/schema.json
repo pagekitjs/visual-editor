@@ -1,11 +1,11 @@
 {
     "type": "rich_text",
     "name": "Rich Text",
-    "channels": ["web"],
-    "category": "Sections",
+    "description": "Standalone editorial prose section accepting heading, text, image, list, quote, and button blocks.",
+    "category": "Content",
     "ai": {
-        "purpose": "Focused text and storytelling section with headings, copy, buttons, and dividers",
-        "use_when": "About sections, manifestos, or editorial blocks"
+        "purpose": "Long-form editorial or article content section",
+        "use_when": "Publishing legal pages, case study narratives, or long-form articles"
     },
     "settings": [
         { "$include": "fragments/section-appearance" },
@@ -14,22 +14,10 @@
     "blocks": [{ "type": "@theme" }],
     "presets": [
         {
-            "name": "Rich Text",
+            "name": "Editorial Prose",
             "blocks": [
-                {
-                    "type": "heading",
-                    "settings": {
-                        "text": "Why we built this",
-                        "heading_tag": "h2",
-                        "typography_preset": "h2"
-                    }
-                },
-                {
-                    "type": "text",
-                    "settings": {
-                        "content": "<p>Share your story and connect with your readers.</p>"
-                    }
-                }
+                { "type": "heading", "settings": { "text": "About Project", "heading_tag": "h2", "typography_preset": "h2" } },
+                { "type": "text", "settings": { "prose": true, "content": "<p>Write long-form architectural narrative, project highlights, and specifications here.</p>" } }
             ]
         }
     ]

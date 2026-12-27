@@ -206,6 +206,37 @@ class WebLiquidRenderer implements Renderer
         );
     }
 
+    /**
+     * Render the complete theme tokens CSS (`generateRootCss` + `snippets/theme-styles.liquid`
+     * when present) so live Studio updates preserve palette, typography, button, and badge tokens.
+     */
+    public function renderThemeStylesCss(RenderRequest $request, ?ResourceLimits $resourceLimits = null): string
+    {
+        $package = $this->loadPackage($request);
+        $schema = $request->themeSettingsSchema !== [] ? $request->themeSettingsSchema : $package->settingsSchema;
+        $tokensCss = $this->cssGenerator->generateRootCss($schema, $request->settings);
+
+        if (! isset($package->files['snippets/theme-styles.liquid'])) {
+            return $tokensCss;
+        }
+
+        $env = $this->liquidFactory->make(
+            themeFiles: $package->files,
+            resourceLimits: $resourceLimits,
+            extraAllowedClasses: $this->dropRegistry->allowedClasses(),
+        );
+        $tokens = $this->tokenResolver->resolve($schema, $request->settings);
+        $sharedDrops = $this->buildSharedDrops($request, $tokens['values']);
+
+        $ctx = $env->newRenderContext(staticData: $sharedDrops);
+        $ctx->setRegister('theme_digest', $request->themeDigest);
+        $ctx->setRegister('font_catalogue', (array) $this->configValue('pagekit-studio.fonts', []));
+
+        $derivedCss = trim($env->parseString("{% render 'theme-styles', theme: theme %}")->render($ctx));
+
+        return trim($tokensCss."\n".$derivedCss);
+    }
+
     public function renderSection(RenderRequest $request, string $sectionId, ?ResourceLimits $resourceLimits = null): RenderedSection
     {
         $package = $this->loadPackage($request);

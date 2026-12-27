@@ -1,0 +1,46 @@
+{
+    "type": "video_showcase",
+    "name": "Video Showcase",
+    "description": "Bricknet dark navy (or customizable) centered header paired with a full-width video embed block.",
+    "category": "Sections",
+    "ai": {
+        "purpose": "Feature introduction or walkthrough video with centered heading and badge",
+        "use_when": "Showcasing a company story or project walkthrough video (e.g. See How We Build)"
+    },
+    "settings": [
+        {
+            "id": "badge",
+            "type": "text",
+            "label": "Badge",
+            "group": "Content",
+            "default": "Our Introduction"
+        },
+        {
+            "id": "heading",
+            "type": "text",
+            "label": "Heading",
+            "group": "Content",
+            "default": "See How We Build"
+        },
+        {
+            "id": "subtitle",
+            "type": "textarea",
+            "label": "Subtitle",
+            "group": "Content",
+            "default": "Watch our story unfold from blueprints to reality, and the passion behind every brick."
+        },
+        {
+            "$include": "fragments/section-appearance",
+            "defaults": {
+                "section_background_color": { "palette": "foreground" }
+            }
+        }
+    ],
+    "blocks": [{ "type": "video" }, { "type": "@theme" }],
+    "presets": [
+        {
+            "name": "See How We Build",
+            "blocks": [{ "type": "video", "settings": { "url": "https://www.youtube.com/embed/nIOUg5TV5Uc" } }]
+        }
+    ]
+}

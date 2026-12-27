@@ -1,0 +1,44 @@
+{
+    "type": "value_card",
+    "name": "Value / Feature Card",
+    "description": "Icon + title + copy card in Bricknet boxed-vertical (Why Bricknet) or horizontal-divided (Our Story) style.",
+    "category": "Cards",
+    "settings": [
+        {
+            "id": "icon",
+            "type": "image",
+            "label": "Icon asset",
+            "group": "Media",
+            "default": "/_theme/default/assets/images/icon-jackhammer.svg"
+        },
+        {
+            "id": "title",
+            "type": "text",
+            "label": "Title",
+            "group": "Content",
+            "required": true,
+            "inline": true,
+            "default": "Quality Craftsmanship"
+        },
+        {
+            "id": "description",
+            "type": "textarea",
+            "label": "Description",
+            "group": "Content",
+            "required": true,
+            "default": "We prioritize attention to detail and use high-quality materials for lasting, exceptional results."
+        },
+        {
+            "id": "variant",
+            "type": "select",
+            "label": "Layout variant",
+            "group": "Appearance",
+            "default": "boxed-vertical",
+            "options": [
+                { "label": "Boxed Vertical", "value": "boxed-vertical" },
+                { "label": "Horizontal Divided", "value": "horizontal-divided" }
+            ]
+        },
+        { "$include": "fragments/block-spacing" }
+    ]
+}

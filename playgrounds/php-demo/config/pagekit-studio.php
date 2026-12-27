@@ -28,8 +28,8 @@ return [
     |--------------------------------------------------------------------------
     */
     'style_prefix' => 'studio-style-',
-    'theme_tokens_style_id' => 'yp-theme-tokens',
-    'css_var_prefix' => '--yp-',
+    'theme_tokens_style_id' => 'studio-theme-tokens',
+    'css_var_prefix' => '--theme-',
 
     /*
     |--------------------------------------------------------------------------

@@ -1,0 +1,222 @@
+{
+    "schema_version": "2.0",
+    "layout": "page",
+    "sections": {
+        "hero": {
+            "type": "hero",
+            "settings": {
+                "hero_style": "media",
+                "section_background_image": "/_theme/default/assets/images/hero-01-2x.webp",
+                "section_overlay_opacity": 40,
+                "section_text_over_media": "light",
+                "layout_align_x": "center",
+                "layout_gap": 32
+            },
+            "blocks": {
+                "h_badge": { "type": "badge", "settings": { "text": "Your Best-Construction Partner", "variant": "hero-dot-light" } },
+                "h_title": { "type": "heading", "settings": { "text": "Building Your Vision from the Ground Up", "heading_tag": "h1", "typography_preset": "h1", "alignment": "center", "max_width": 1120 } },
+                "h_sub": { "type": "text", "settings": { "content": "<p>We offer reliable construction services with a focus on unmatched quality, ensuring projects are completed on time and within budget.</p>", "alignment": "center", "max_width": 750 } },
+                "h_cta": { "type": "button", "settings": { "label": "Get a Free Quote", "url": "/contact", "variant": "solid-white", "show_arrow": true } }
+            },
+            "block_order": ["h_badge", "h_title", "h_sub", "h_cta"]
+        },
+        "partners": {
+            "type": "logo_strip",
+            "settings": {},
+            "blocks": {
+                "p1": { "type": "partner_logo", "settings": { "image": "/_theme/default/assets/images/logo-01-2x.webp", "alt": "Partner 01" } },
+                "p2": { "type": "partner_logo", "settings": { "image": "/_theme/default/assets/images/logo-02-2x.webp", "alt": "Partner 02" } },
+                "p3": { "type": "partner_logo", "settings": { "image": "/_theme/default/assets/images/logo-03-2x.webp", "alt": "Partner 03" } },
+                "p4": { "type": "partner_logo", "settings": { "image": "/_theme/default/assets/images/logo-04-2x.webp", "alt": "Partner 04" } },
+                "p5": { "type": "partner_logo", "settings": { "image": "/_theme/default/assets/images/logo-05-2x.webp", "alt": "Partner 05" } }
+            },
+            "block_order": ["p1", "p2", "p3", "p4", "p5"]
+        },
+        "about_stats": {
+            "type": "stats_bar",
+            "settings": {
+                "badge": "About Us",
+                "heading": "With decades of experience, we specialize in turning ideas into well-designed structures that stand the test of time.",
+                "accent_text": "well-designed structures",
+                "header_layout": "split",
+                "cta_label": "Get to Know Us",
+                "cta_url": "/about",
+                "columns": 4
+            },
+            "blocks": {
+                "st1": { "type": "stat_item", "settings": { "value": "10+", "label": "Years of Experience", "variant": "top-border" } },
+                "st2": { "type": "stat_item", "settings": { "value": "1500+", "label": "Projects Completed", "variant": "top-border" } },
+                "st3": { "type": "stat_item", "settings": { "value": "4.8/5", "label": "Customer Satisfaction Score", "variant": "top-border" } },
+                "st4": { "type": "stat_item", "settings": { "value": "98%", "label": "Project Success Rate", "variant": "top-border" } }
+            },
+            "block_order": ["st1", "st2", "st3", "st4"]
+        },
+        "services": {
+            "type": "card_grid",
+            "settings": {
+                "badge": "Our Services",
+                "heading": "We Build Everything You Need",
+                "subtitle": "We provide tailored construction solutions, designed to meet your needs and executed with precision and expertise.",
+                "header_align": "center",
+                "columns": 3
+            },
+            "blocks": {
+                "sv1": { "type": "service_card", "settings": { "number": "01", "title": "General Contracting", "description": "End-to-end management for seamless project execution, ensuring timely delivery and high-quality.", "image": "/_theme/default/assets/images/picture-01-2x.webp" } },
+                "sv2": { "type": "service_card", "settings": { "number": "02", "title": "Residential Construction", "description": "Homes that stand the test of time, built with precision, comfort, and durability in mind.", "image": "/_theme/default/assets/images/picture-02-2x.webp" } },
+                "sv3": { "type": "service_card", "settings": { "number": "03", "title": "Commercial Construction", "description": "Scalable infrastructure built for business, designed to meet operational and growth needs.", "image": "/_theme/default/assets/images/picture-03-2x.webp" } },
+                "sv4": { "type": "service_card", "settings": { "number": "04", "title": "Renovation & Remodeling", "description": "Modernize spaces with expert craftsmanship, transforming interiors into functional and stylish.", "image": "/_theme/default/assets/images/picture-04-2x.webp" } },
+                "sv5": { "type": "service_card", "settings": { "number": "05", "title": "Architectural Planning", "description": "Smart, functional, and aesthetic design planning that maximizes space and enhances the experience.", "image": "/_theme/default/assets/images/picture-05-2x.webp" } },
+                "sv6": { "type": "service_card", "settings": { "number": "06", "title": "Site Management", "description": "Safe and efficient oversight from start to finish, ensuring smooth adherence to project goals.", "image": "/_theme/default/assets/images/picture-06-2x.webp" } }
+            },
+            "block_order": ["sv1", "sv2", "sv3", "sv4", "sv5", "sv6"]
+        },
+        "values": {
+            "type": "columns",
+            "settings": { "ratio": "1-2", "column_gap": 80 },
+            "blocks": {
+                "val_left": {
+                    "type": "group",
+                    "settings": { "direction": "column", "align": "flex-start", "justify": "space-between", "gap": 32 },
+                    "blocks": {
+                        "vl_badge": { "type": "badge", "settings": { "text": "Our Great Values", "variant": "solid-orange" } },
+                        "vl_head": { "type": "heading", "settings": { "text": "Why Bricknet?", "heading_tag": "h2", "typography_preset": "h2" } },
+                        "vl_btn": { "type": "button", "settings": { "label": "Get to Know Us", "url": "/about", "variant": "outline-dark" } }
+                    },
+                    "block_order": ["vl_badge", "vl_head", "vl_btn"]
+                },
+                "val_right": {
+                    "type": "group",
+                    "settings": { "direction": "column", "gap": 48 },
+                    "blocks": {
+                        "vr_intro": { "type": "text", "settings": { "content": "<p>Trusted by industry leaders, built for long-lasting results, and designed to deliver reliable, enduring success.</p>", "typography_preset": "h4" } },
+                        "vr_grid": {
+                            "type": "grid",
+                            "settings": { "columns": 2, "column_gap": 40, "row_gap": 40 },
+                            "blocks": {
+                                "vc1": { "type": "value_card", "settings": { "icon": "/_theme/default/assets/images/icon-jackhammer.svg", "title": "Quality Craftsmanship", "description": "We prioritize attention to detail and use high-quality materials for lasting, exceptional results.", "variant": "boxed-vertical" } },
+                                "vc2": { "type": "value_card", "settings": { "icon": "/_theme/default/assets/images/icon-clock-seven.svg", "title": "Timely Delivery", "description": "We value your time and ensure projects are completed on schedule.", "variant": "boxed-vertical" } },
+                                "vc3": { "type": "value_card", "settings": { "icon": "/_theme/default/assets/images/icon-constructor.svg", "title": "Safety First", "description": "We maintain top safety standards to protect both our team and your property.", "variant": "boxed-vertical" } },
+                                "vc4": { "type": "value_card", "settings": { "icon": "/_theme/default/assets/images/icon-rainbow.svg", "title": "Innovative Solutions", "description": "We prioritize attention to detail and use high-quality materials for lasting results.", "variant": "boxed-vertical" } }
+                            },
+                            "block_order": ["vc1", "vc2", "vc3", "vc4"]
+                        }
+                    },
+                    "block_order": ["vr_intro", "vr_grid"]
+                }
+            },
+            "block_order": ["val_left", "val_right"]
+        },
+        "featured_projects": {
+            "type": "featured_carousel",
+            "settings": {
+                "heading": "Featured Projects",
+                "subtitle": "A closer look at our craftsmanship, showcasing quality in every project.",
+                "mode": "fade",
+                "pagination_style": "bars",
+                "show_arrows": false,
+                "section_background_color": { "palette": "foreground" }
+            },
+            "blocks": {
+                "fp1": { "type": "project_card", "settings": { "variant": "featured-slide", "title": "Skyline Residence", "category": "Residential Construction", "year": "2025", "client": "Harrison Family", "location": "", "description": "A modern hillside home designed for luxury living, incorporating eco-efficient features and offering breathtaking panoramic views.", "image": "/_theme/default/assets/images/gallery-01-2x.webp", "cta_label": "", "url": "/project-details" } },
+                "fp2": { "type": "project_card", "settings": { "variant": "featured-slide", "title": "Quantum Business Park", "category": "Commercial Construction", "year": "2025", "client": "Innovate Corp.", "location": "", "description": "A state-of-the-art business park with sustainable infrastructure and cutting-edge facilities, designed to foster innovation and collaboration.", "image": "/_theme/default/assets/images/hero-03-2x.webp", "cta_label": "", "url": "/project-details" } },
+                "fp3": { "type": "project_card", "settings": { "variant": "featured-slide", "title": "The Grand Oak Mansion", "category": "Renovation", "year": "2025", "client": "Miller Estate", "location": "", "description": "A meticulous restoration of a historic mansion, preserving its classic architecture while integrating modern amenities.", "image": "/_theme/default/assets/images/hero-04-2x.webp", "cta_label": "", "url": "/project-details" } }
+            },
+            "block_order": ["fp1", "fp2", "fp3"]
+        },
+        "work_process": {
+            "type": "columns",
+            "settings": { "ratio": "1-1", "column_gap": 80 },
+            "blocks": {
+                "wp_left": {
+                    "type": "group",
+                    "settings": { "direction": "column", "align": "flex-start", "gap": 24 },
+                    "blocks": {
+                        "wp_badge": { "type": "badge", "settings": { "text": "How We Work", "variant": "solid-orange" } },
+                        "wp_head": { "type": "heading", "settings": { "text": "Our Work Process", "heading_tag": "h2", "typography_preset": "h2" } },
+                        "wp_desc": { "type": "text", "settings": { "content": "<p>A proven process to bring your ideas to life turns concepts into reality through strategic planning and execution.</p>" } }
+                    },
+                    "block_order": ["wp_badge", "wp_head", "wp_desc"]
+                },
+                "wp_right": {
+                    "type": "group",
+                    "settings": { "direction": "column", "gap": 0 },
+                    "blocks": {
+                        "ps1": { "type": "process_step", "settings": { "step_number": "01", "total_steps": "(03)", "header_align": "start", "title": "Consultation & Planning", "description": "Understanding your needs, budget, and vision ensures your project aligns with your goals, while staying within financial limits." } },
+                        "ps2": { "type": "process_step", "settings": { "step_number": "02", "total_steps": "(03)", "header_align": "center", "title": "Design & Architecture", "description": "Visualizing the project with practical designs brings your ideas to life, focusing on both functionality and aesthetics." } },
+                        "ps3": { "type": "process_step", "settings": { "step_number": "03", "total_steps": "(03)", "header_align": "end", "title": "Construction & Management", "description": "Building with precision and expert supervision ensures every detail is executed with accuracy and high quality." } }
+                    },
+                    "block_order": ["ps1", "ps2", "ps3"]
+                }
+            },
+            "block_order": ["wp_left", "wp_right"]
+        },
+        "testimonials": {
+            "type": "featured_carousel",
+            "settings": {
+                "badge": "Testimonials",
+                "heading": "What Our Clients Say",
+                "subtitle": "Hear from those who've built with us and see how we brought their visions to life.",
+                "mode": "slides",
+                "pagination_style": "dots",
+                "show_arrows": true,
+                "section_background_color": { "palette": "background" }
+            },
+            "blocks": {
+                "t1": { "type": "quote", "settings": { "headline": "\"Bricknet exceeded all expectations. Our home turned out better than we dreamed!\"", "body": "Their team was professional, skilled, and attentive, providing excellent support throughout. Highly recommended for building your forever home.", "author": "Emily Santos", "role": "Residential Client" } },
+                "t2": { "type": "quote", "settings": { "headline": "\"From consultation to handover, their team was responsive, professional, and reliable.\"", "body": "Bricknet expertly managed our office complex construction, meeting deadlines and maintaining high craftsmanship.", "author": "Mark Li", "role": "Commercial Developer" } },
+                "t3": { "type": "quote", "settings": { "headline": "\"Transparent communication and remarkable precision from blueprint to handover.\"", "body": "Every milestone was delivered on schedule with zero surprises. Their site supervision gave us total peace of mind.", "author": "Kevin Lake", "role": "Homeowner" } }
+            },
+            "block_order": ["t1", "t2", "t3"]
+        },
+        "pricing": {
+            "type": "card_grid",
+            "settings": {
+                "badge": "Pricing",
+                "heading": "Transparent Pricing for Every Project",
+                "subtitle": "Choose a plan that fits your budget and scope",
+                "header_align": "center",
+                "columns": 3
+            },
+            "blocks": {
+                "pr1": { "type": "pricing_tier", "settings": { "title": "Starter Package", "price_prefix": "Start from", "price": "$1000/mo", "cta_label": "Subscribe Package", "cta_url": "/contact", "features": "Ideal for small builds or renovations\nIncludes consultation and 2 revisions\nBasic timeline and cost report\nSite evaluation and permit assistance" } },
+                "pr2": { "type": "pricing_tier", "settings": { "title": "Standard Package", "price_prefix": "Start from", "price": "$2000/mo", "cta_label": "Subscribe Package", "cta_url": "/contact", "features": "Mid-sized residential projects\nFull project management\n3D renderings and layout\nWeekly progress updates" } },
+                "pr3": { "type": "pricing_tier", "settings": { "title": "Premium Package", "price_prefix": "", "price": "Custom Pricing", "cta_label": "Subscribe Package", "cta_url": "/contact", "features": "Large-scale construction\nIncludes full lifecycle support\nComprehensive design-build service\nPremium materials sourcing" } }
+            },
+            "block_order": ["pr1", "pr2", "pr3"]
+        },
+        "blog": {
+            "type": "blog_showcase",
+            "settings": {
+                "badge": "Blog",
+                "heading": "Insights & Updates",
+                "subtitle": "Explore trends, tips, and inspiration in construction"
+            },
+            "blocks": {
+                "b_feat": { "type": "blog_card", "settings": { "variant": "featured", "image": "/_theme/default/assets/images/picture-blog-01-2x.webp", "category": "Client Guide", "date": "September 16, 2025", "title": "Choosing the Right Contractor for Your Project", "author": "Albert Sandy", "read_time": "10 minutes reading", "url": "/project-details" } },
+                "b_list": {
+                    "type": "group",
+                    "settings": { "direction": "column", "gap": 24 },
+                    "blocks": {
+                        "bc1": { "type": "blog_card", "settings": { "variant": "compact", "category": "Construction Tips", "date": "September 16, 2025", "title": "How to Plan Your Commercial Build Effectively and Efficiently", "author": "Albert Sandy", "read_time": "5 minutes reading", "url": "/project-details" } },
+                        "bc2": { "type": "blog_card", "settings": { "variant": "compact", "category": "Green Building", "date": "September 16, 2025", "title": "Why Sustainable and Efficient Building Matters in 2025", "author": "Jordy Alba", "read_time": "7 minutes reading", "url": "/project-details" } }
+                    },
+                    "block_order": ["bc1", "bc2"]
+                }
+            },
+            "block_order": ["b_feat", "b_list"]
+        },
+        "cta": {
+            "type": "cta_banner",
+            "settings": {
+                "layout": "centered",
+                "heading": "Ready to Build Something Remarkable?",
+                "section_background_color": { "palette": "color2" }
+            },
+            "blocks": {
+                "cta_btn": { "type": "button", "settings": { "label": "View More Project", "url": "/projects", "variant": "solid-white", "show_arrow": true } }
+            },
+            "block_order": ["cta_btn"]
+        }
+    },
+    "order": ["hero", "partners", "about_stats", "services", "values", "featured_projects", "work_process", "testimonials", "pricing", "blog", "cta"]
+}
