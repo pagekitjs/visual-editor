@@ -1,6 +1,5 @@
 {
   "schema_version": "1.0",
-  "kind": "page",
   "sections": {
     "bad id with spaces": {
       "settings": {}

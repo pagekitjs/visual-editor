@@ -113,7 +113,6 @@
         "repeated": { "type": "boolean" },
         "limit": { "type": ["integer", "null"], "minimum": 1 },
         "max_blocks": { "type": ["integer", "null"], "minimum": 0 },
-        "channels": { "type": "array", "items": { "type": "string" } },
         "presets": {
           "type": "array",
           "items": { "$ref": "#/$defs/sectionPreset" }

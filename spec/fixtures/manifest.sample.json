@@ -33,7 +33,6 @@
       "repeated": false,
       "limit": 1,
       "max_blocks": 10,
-      "channels": ["web"],
       "presets": [
         {
           "name": "Default Hero",

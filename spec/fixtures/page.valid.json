@@ -1,7 +1,5 @@
 {
   "schema_version": "2.0",
-  "kind": "page",
-  "channel": "web",
   "layout": "theme",
   "sections": {
     "hero_1": {

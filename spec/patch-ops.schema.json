@@ -99,11 +99,11 @@
     },
     "replace_all": {
       "type": "object",
-      "required": ["op", "document"],
+      "required": ["op", "page"],
       "additionalProperties": false,
       "properties": {
         "op": { "const": "replace_all" },
-        "document": { "$ref": "https://pagekit-studio.dev/spec/document.schema.json" }
+        "page": { "$ref": "https://pagekit-studio.dev/spec/page.schema.json" }
       }
     }
   }
