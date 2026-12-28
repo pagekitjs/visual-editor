@@ -4,6 +4,8 @@ import {
     PagekitStudio,
     createHttpBridge,
     type BlockManifest,
+    type DynamicSourceCategory,
+    type LinkCategory,
     type PageListItem,
     type PageMeta,
     type PickerRegistry,
@@ -23,6 +25,8 @@ interface StudioBootstrapPayload {
     regions?: StudioRegionsMap;
     pages?: PageListItem[];
     pickers?: PickerRegistry;
+    linkCategories?: LinkCategory[];
+    dynamicSourceCategories?: DynamicSourceCategory[];
     endpoints?: {
         baseUrl?: string;
     };
@@ -65,6 +69,8 @@ function handleViewPage(url: string): void {
         :theme-presets="studio.themePresets ?? []"
         :pages="studio.pages ?? []"
         :pickers="studio.pickers ?? {}"
+        :link-categories="studio.linkCategories ?? []"
+        :dynamic-source-categories="studio.dynamicSourceCategories ?? []"
         :config="studio.config ?? {}"
         @back="handleBack"
         @navigate-page="handleNavigateDocument"

@@ -12,18 +12,45 @@
             "default": ""
         },
         {
-            "id": "menu",
-            "type": "link_list",
+            "id": "menu_handle",
+            "type": "list",
             "label": "Menu handle",
             "group": "Content",
-            "default": "main-menu"
-        },
-        {
-            "id": "fallback_links",
-            "type": "textarea",
-            "label": "Default links (Label|URL per line when menu is empty)",
-            "group": "Content",
-            "default": "Home|/\nAbout|/about\nProjects|/projects\nContact Us|/contact"
+            "item_label": "label",
+            "add_label": "Add link",
+            "max_items": 20,
+            "dynamic_source": {
+                "allow": true,
+                "kind": "menu"
+            },
+            "item_schema": [
+                {
+                    "id": "label",
+                    "type": "text",
+                    "label": "Label",
+                    "placeholder": "Label",
+                    "default": "Link"
+                },
+                {
+                    "id": "url",
+                    "type": "url",
+                    "label": "Link",
+                    "placeholder": "#",
+                    "default": "#"
+                },
+                {
+                    "id": "new_tab",
+                    "type": "checkbox",
+                    "label": "Open in new tab",
+                    "default": false
+                }
+            ],
+            "default": [
+                { "label": "Home", "url": "#" },
+                { "label": "About", "url": "#" },
+                { "label": "Projects", "url": "#" },
+                { "label": "Contact Us", "url": "#" }
+            ]
         },
         {
             "id": "layout",

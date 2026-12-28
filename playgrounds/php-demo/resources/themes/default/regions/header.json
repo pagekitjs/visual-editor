@@ -18,9 +18,13 @@
                 "nav_1": {
                     "type": "menu",
                     "settings": {
-                        "menu": "main-menu",
                         "layout": "pill-glass",
-                        "fallback_links": "Home|/\nAbout|/about\nProjects|/projects\nContact Us|/contact"
+                        "menu_handle": [
+                            { "label": "Home", "url": "#" },
+                            { "label": "About", "url": "#" },
+                            { "label": "Projects", "url": "#" },
+                            { "label": "Contact Us", "url": "#" }
+                        ]
                     }
                 },
                 "cta_1": {
