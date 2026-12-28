@@ -10,7 +10,14 @@ import { PagekitStudio, createHttpBridge } from '@pagekitjs/visual-studio';
 import '@pagekitjs/visual-studio/style.css';
 import { computed } from 'vue';
 
-const props = defineProps<{ studio: Record<string, any> }>();
+const props = defineProps<{
+    studio: Record<string, any>;
+    backUrl: string; // The host application's page list URL.
+}>();
+
+function navigate(url: string): void {
+    window.location.assign(url);
+}
 
 const bridge = computed(() =>
     createHttpBridge({
@@ -32,6 +39,8 @@ const bridge = computed(() =>
         :link-categories="studio.linkCategories ?? []"
         :dynamic-source-categories="studio.dynamicSourceCategories ?? []"
         :config="studio.config ?? {}"
+        @navigate-page="navigate"
+        @back="navigate(backUrl)"
     />
 </template>
 ```

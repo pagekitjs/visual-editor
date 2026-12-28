@@ -89,10 +89,15 @@ final class LinkProvider implements TenantLinkProvider
         $normalized = strtolower(trim($category));
         $needle = strtolower(trim($query));
 
-        $items = match (true) {
-            in_array($normalized, ['page', 'pages'], true) && $this->pages !== null => $this->pageLinks($tenant),
-            default => $this->findPickerCategoryItems($tenant, $normalized),
-        };
+        if ($normalized === 'pages' && $this->pages !== null) {
+            $items = $this->pageLinks($tenant);
+        } else {
+            $items = $this->findPickerCategoryItems($tenant, $normalized);
+
+            if ($items === [] && $normalized === 'page' && $this->pages !== null) {
+                $items = $this->pageLinks($tenant);
+            }
+        }
 
         if ($needle === '') {
             return $items;

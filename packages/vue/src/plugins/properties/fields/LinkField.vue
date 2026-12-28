@@ -115,6 +115,8 @@ function abortPending(): void {
         activeController.abort();
         activeController = null;
     }
+
+    loadingItems.value = false;
 }
 
 async function fetchCategoryLinks(
@@ -176,7 +178,7 @@ function openPopover(): void {
 }
 
 function closePopover(commitIfNeeded = false): void {
-    if (commitIfNeeded && isTyping.value) {
+    if (commitIfNeeded && isTyping.value && view.value === 'categories') {
         commitTypedValue(draftText.value);
     }
 
@@ -281,7 +283,7 @@ function handleKeydown(event: KeyboardEvent): void {
         event.preventDefault();
         const handled = popoverRef.value?.confirmHighlighted();
 
-        if (!handled && isTyping.value) {
+        if (!handled && isTyping.value && view.value === 'categories') {
             commitTypedValue(draftText.value);
             closePopover(false);
         }

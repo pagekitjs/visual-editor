@@ -188,7 +188,7 @@ final readonly class SettingDefinition
         }
 
         if ($this->dynamicSource !== null) {
-            $out['dynamic_source'] = $this->dynamicSource;
+            $out['dynamic_source'] = $this->dynamicSource === [] ? ['allow' => true] : $this->dynamicSource;
         }
 
         return $out;

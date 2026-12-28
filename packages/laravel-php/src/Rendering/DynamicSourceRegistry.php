@@ -89,7 +89,7 @@ final class DynamicSourceRegistry
         foreach ($this->providers as $id => $provider) {
             $meta = $provider->category();
 
-            if ($kind !== null && $kind !== '' && $meta->kind !== null && $meta->kind !== $kind) {
+            if (! $this->matchesKind($meta, $kind)) {
                 continue;
             }
 
@@ -117,7 +117,9 @@ final class DynamicSourceRegistry
         if ($category !== '') {
             $provider = $this->providers[$category] ?? null;
 
-            return $provider !== null ? $provider->list($tenant, $query) : [];
+            return $provider !== null && $this->matchesKind($provider->category(), $kind)
+                ? $provider->list($tenant, $query)
+                : [];
         }
 
         $items = [];
@@ -133,6 +135,11 @@ final class DynamicSourceRegistry
         }
 
         return $items;
+    }
+
+    private function matchesKind(DynamicSourceCategory $category, ?string $kind): bool
+    {
+        return $kind === null || $kind === '' || $category->kind === null || $category->kind === $kind;
     }
 
     /**

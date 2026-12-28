@@ -109,7 +109,9 @@ export function buildLinkCategories(
             continue;
         }
 
-        const cached = cachedItemsByCategory[cat.id];
+        const cached = Object.prototype.hasOwnProperty.call(cachedItemsByCategory, cat.id)
+            ? cachedItemsByCategory[cat.id]
+            : undefined;
         const items = cached ?? cat.items ?? [];
 
         map.set(cat.id, {
@@ -157,9 +159,12 @@ export function buildLinkCategories(
               : normalizedKind;
 
         const existing = map.get(targetId);
+        const cached = Object.prototype.hasOwnProperty.call(cachedItemsByCategory, targetId)
+            ? cachedItemsByCategory[targetId]
+            : undefined;
 
         if (existing) {
-            if (existing.items.length === 0 && !cachedItemsByCategory[targetId]) {
+            if (existing.items.length === 0 && !cached) {
                 existing.items = mappedItems;
             }
         } else {
@@ -167,7 +172,7 @@ export function buildLinkCategories(
                 id: targetId,
                 label: humanizeCategoryLabel(targetId),
                 icon: defaultIconForCategory(targetId),
-                items: cachedItemsByCategory[targetId] ?? mappedItems,
+                items: cached ?? mappedItems,
             });
         }
     }

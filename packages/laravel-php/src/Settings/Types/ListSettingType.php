@@ -127,18 +127,26 @@ final class ListSettingType extends AbstractSettingType
             foreach ($subDefs as $subId => $subDef) {
                 $subPath = "{$itemPath}/{$subId}";
 
-                if (! array_key_exists($subId, $item) || $item[$subId] === null) {
-                    if (($subDef['required'] ?? false) === true && ! array_key_exists('default', $subDef)) {
-                        $issues[] = new ValidationIssue($subPath, 'required', "List item field '{$subId}' is required.");
-                    }
+                $exists = array_key_exists($subId, $item);
+                $subValue = $item[$subId] ?? null;
+                $default = $subDef['default'] ?? null;
+                $missingWithoutDefault = ! $exists && ($default === null || $default === '');
+                $explicitlyBlank = $exists && ($subValue === null || $subValue === '');
 
+                if (($subDef['required'] ?? false) === true && ($missingWithoutDefault || $explicitlyBlank)) {
+                    $issues[] = new ValidationIssue($subPath, 'required', "List item field '{$subId}' is required.");
+
+                    continue;
+                }
+
+                if ($subValue === null) {
                     continue;
                 }
 
                 $subType = is_string($subDef['type'] ?? null) ? $subDef['type'] : '';
 
                 if ($this->registry->has($subType)) {
-                    foreach ($this->registry->validate($item[$subId], $subDef, $subPath, $context) as $subIssue) {
+                    foreach ($this->registry->validate($subValue, $subDef, $subPath, $context) as $subIssue) {
                         $issues[] = $subIssue;
                     }
                 }
@@ -296,6 +304,6 @@ final class ListSettingType extends AbstractSettingType
             }
         }
 
-        return $out !== [] ? $out : null;
+        return $out !== [] ? $out : ['allow' => true];
     }
 }

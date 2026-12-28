@@ -74,6 +74,8 @@ export function createDefaultListItem(
 
         if (sub.default !== undefined) {
             item[id] = JSON.parse(JSON.stringify(sub.default));
+        } else if (!sub.required) {
+            continue;
         } else if (sub.type === 'boolean') {
             item[id] = false;
         } else if (sub.type === 'number' || sub.type === 'range') {
@@ -133,7 +135,9 @@ export function buildDynamicSourceCategories(
             continue;
         }
 
-        const cached = cachedItemsByCategory[cat.id];
+        const cached = Object.prototype.hasOwnProperty.call(cachedItemsByCategory, cat.id)
+            ? cachedItemsByCategory[cat.id]
+            : undefined;
         const items = cached ?? cat.items ?? [];
 
         map.set(cat.id, {

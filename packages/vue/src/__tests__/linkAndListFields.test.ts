@@ -84,6 +84,22 @@ describe('Link picker utilities & SVG icon safety', () => {
         expect(categories[1]?.icon).toBe('collection');
     });
 
+    test('keeps initial items for category IDs shared with Object.prototype', () => {
+        const categories = buildLinkCategories(
+            ['constructor', '__proto__'].map((id) => ({
+                id,
+                label: id,
+                items: [{ id: 'link', label: 'Contact', url: '/contact' }],
+            })),
+            {},
+        );
+
+        expect(categories.map((category) => category.items[0]?.url)).toEqual([
+            '/contact',
+            '/contact',
+        ]);
+    });
+
     test('classifies URLs, normalizes custom external links, and resolves display labels', () => {
         const categories = buildLinkCategories(
             [
@@ -167,6 +183,11 @@ describe('List field schema mapping & dynamic source utilities', () => {
             { id: 'label', type: 'text', default: 'Link' },
             { id: 'url', type: 'link', default: '#' },
         ];
+        expect(createDefaultListItem([
+            { id: 'size', type: 'select', options: [{ label: 'Small', value: 'small' }] },
+            { id: 'padding', type: 'spacing' },
+        ])).toEqual({});
+
         const created = createDefaultListItem(schema);
         expect(created).toEqual({ label: 'Link', url: '#' });
         expect(
@@ -198,6 +219,28 @@ describe('List field schema mapping & dynamic source utilities', () => {
 });
 
 describe('HTTP bridge listLinks & listDynamicSources', () => {
+    test('merges filters into overridden URLs without losing query parameters or fragments', async () => {
+        const urls: string[] = [];
+        const bridge = createHttpBridge({
+            endpoints: {
+                links: '/catalog?tenant=abc&category=old#links',
+                dynamicSources: 'https://example.com/sources?tenant=abc',
+            },
+            fetchImpl: (async (input: RequestInfo | URL) => {
+                urls.push(String(input));
+                return Response.json([]);
+            }) as typeof fetch,
+        });
+
+        await bridge.listLinks?.({ category: 'pages', query: 'about us' });
+        await bridge.listDynamicSources?.({ category: 'menu', kind: 'menu' });
+
+        expect(urls).toEqual([
+            '/catalog?tenant=abc&category=pages&q=about+us#links',
+            'https://example.com/sources?tenant=abc&category=menu&kind=menu',
+        ]);
+    });
+
     test('requests links and dynamic sources with query params and degrades gracefully on 404', async () => {
         const seenUrls: string[] = [];
         const fetchImpl = (async (input: RequestInfo | URL) => {

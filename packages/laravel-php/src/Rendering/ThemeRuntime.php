@@ -63,6 +63,23 @@ final class ThemeRuntime
         $tokenNamespace = $package->tokens();
         $tokens = $this->tokenResolver->resolve($settingsSchema, $request->settings, $tokenNamespace);
 
+        $requestPath = is_string($request->context['request_path'] ?? null)
+            ? $request->context['request_path']
+            : '/';
+        $hydrationContext = null;
+        /** @param array<string, string> $palette */
+        $makeHydrationContext = function (array $palette) use (&$hydrationContext, $request, $requestPath, $tokenNamespace): HydrationContext {
+            return $hydrationContext ??= new HydrationContext(
+                palette: $palette,
+                tokens: $tokenNamespace,
+                requestPath: $requestPath,
+                request: $request,
+                richTextSanitizer: $this->richTextSanitizer,
+                menuResolver: $this->menuResolver,
+                dynamicSources: $this->dynamicSourceRegistry,
+            );
+        };
+
         $themeDrop = new ThemeDrop(
             id: $request->themeId,
             version: $request->themeVersion,
@@ -70,6 +87,7 @@ final class ThemeRuntime
             settings: $tokens['values'],
             settingsSchema: $settingsSchema,
             tokens: $tokenNamespace,
+            resolveListSource: fn (string $source, array $palette): array => $makeHydrationContext($palette)->resolveDynamicSource($source),
         );
 
         $sharedDrops = array_merge(
@@ -77,19 +95,7 @@ final class ThemeRuntime
             ['theme' => $themeDrop],
         );
 
-        $requestPath = is_string($request->context['request_path'] ?? null)
-            ? $request->context['request_path']
-            : '/';
-
-        $hydrationContext = new HydrationContext(
-            palette: $themeDrop->rawPalette(),
-            tokens: $tokenNamespace,
-            requestPath: $requestPath,
-            request: $request,
-            richTextSanitizer: $this->richTextSanitizer,
-            menuResolver: $this->menuResolver,
-            dynamicSources: $this->dynamicSourceRegistry,
-        );
+        $hydrationContext = $makeHydrationContext($themeDrop->rawPalette());
 
         $baseRegisters = [
             'theme_id' => $request->themeId,

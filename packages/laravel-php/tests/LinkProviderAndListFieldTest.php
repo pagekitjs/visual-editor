@@ -4,6 +4,7 @@ namespace PagekitStudio\Tests;
 
 use Illuminate\Support\Facades\Route;
 use Orchestra\Testbench\TestCase;
+use PagekitStudio\Blocks\SettingDefinition;
 use PagekitStudio\Contracts\MenuResolver;
 use PagekitStudio\Contracts\PageStore;
 use PagekitStudio\Contracts\RenderContextProvider;
@@ -54,7 +55,7 @@ final class LinkProviderAndListFieldTest extends TestCase
                         'label' => 'Menu handle',
                         'max_items' => 2,
                         'item_schema' => [
-                            ['id' => 'label', 'type' => 'text', 'label' => 'Label'],
+                            ['id' => 'label', 'type' => 'text', 'label' => 'Label', 'required' => true, 'default' => 'Link'],
                             ['id' => 'url', 'type' => 'url', 'label' => 'Link'],
                         ],
                     ],
@@ -81,6 +82,18 @@ final class LinkProviderAndListFieldTest extends TestCase
 
         $this->assertSame([], $validator->strict()->validate($validPage, $sectionSchemas));
 
+        $missingLabel = $validPage;
+        unset($missingLabel['sections']['s1']['settings']['menu_handle'][0]['label']);
+        $this->assertSame([], $validator->strict()->validate($missingLabel, $sectionSchemas));
+
+        foreach ([null, ''] as $blankLabel) {
+            $blankPage = $validPage;
+            $blankPage['sections']['s1']['settings']['menu_handle'][0]['label'] = $blankLabel;
+            $issues = $validator->strict()->validate($blankPage, $sectionSchemas);
+            $this->assertCount(1, $issues);
+            $this->assertSame('required', $issues[0]->rule);
+        }
+
         $unsafePage = $validPage;
         $unsafePage['sections']['s1']['settings']['menu_handle'] = [
             ['label' => '<script>alert(1)</script>', 'url' => 'javascript:alert(1)'],
@@ -102,6 +115,25 @@ final class LinkProviderAndListFieldTest extends TestCase
         $items = $sanitized['content']['sections']['s1']['settings']['menu_handle'];
         $this->assertSame('', $items[0]['url']);
         $this->assertStringNotContainsString('<script>', $items[0]['label']);
+    }
+
+    public function test_empty_dynamic_source_configuration_stays_enabled_and_serializes_as_an_object(): void
+    {
+        $registry = new SettingTypeRegistry;
+        $definition = ['type' => 'list', 'id' => 'nav', 'label' => 'Navigation'];
+
+        $decoded = json_decode('{"dynamic_source":{}}', true, flags: JSON_THROW_ON_ERROR);
+        $serialized = SettingDefinition::fromArray($definition + $decoded)->toArray();
+        $this->assertSame(['allow' => true], $serialized['dynamic_source']);
+
+        foreach ([[], ['categories' => []], false] as $config) {
+            $input = $definition + ['dynamic_source' => $config];
+            $output = $registry->normalise($input);
+            $this->assertSame($config === false ? false : ['allow' => true], $output['dynamic_source']);
+        }
+
+        $disabled = SettingDefinition::fromArray($definition + ['dynamic_source' => false])->toArray();
+        $this->assertFalse($disabled['dynamic_source']);
     }
 
     public function test_list_setting_validates_and_hydrates_dynamic_source_binding(): void
@@ -243,6 +275,9 @@ final class LinkProviderAndListFieldTest extends TestCase
             public function pickers(TenantContext $tenant, StoredPage $page): array
             {
                 return [
+                    'page' => [
+                        ['id' => 'host', 'label' => 'Host page', 'url' => '/host-page'],
+                    ],
                     'collections' => [
                         ['id' => 'all', 'label' => 'All Products', 'url' => '/collections/all'],
                     ],
@@ -257,9 +292,12 @@ final class LinkProviderAndListFieldTest extends TestCase
         $categories = $provider->categories($tenant);
 
         $categoryIds = array_map(static fn (LinkCategory $c): string => $c->id, $categories);
-        $this->assertSame(['pages', 'collections'], $categoryIds);
+        $this->assertSame(['pages', 'page', 'collections'], $categoryIds);
         $this->assertSame('page', $categories[0]->icon);
-        $this->assertSame('collection', $categories[1]->icon);
+        $this->assertSame('collection', $categories[2]->icon);
+
+        $this->assertEquals($categories[1]->items, $provider->links($tenant, 'page'));
+        $this->assertSame('/host-page', $provider->links($tenant, 'page')[0]->url);
 
         $filteredPages = $provider->links($tenant, 'pages', 'privacy');
         $this->assertCount(1, $filteredPages);
@@ -327,6 +365,10 @@ final class LinkProviderAndListFieldTest extends TestCase
         $this->getJson('/studio-test/dynamic-sources?kind=faq')
             ->assertOk()
             ->assertJsonPath('categories.0.id', 'faq_groups');
+
+        $this->getJson('/studio-test/dynamic-sources?category=faq_groups&kind=menu')
+            ->assertOk()
+            ->assertJsonPath('items', []);
 
         $this->getJson('/studio-test/dynamic-sources?category=faq_groups')
             ->assertOk()

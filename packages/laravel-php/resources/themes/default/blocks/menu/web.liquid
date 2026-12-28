@@ -7,7 +7,9 @@
   {%- if block.settings.heading != blank -%}
     <h3 class="bn-menu__heading">{{ block.settings.heading }}</h3>
   {%- endif -%}
-  {%- if block.settings.menu_handle and block.settings.menu_handle.size > 0 -%}
+  {%- if block.settings.menu_handle != nil -%}
     {% render 'menu-items', items: block.settings.menu_handle %}
+  {%- else -%}
+    {% render 'legacy-menu-items', legacy_settings: block.settings, menus: menus %}
   {%- endif -%}
 </nav>

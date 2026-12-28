@@ -92,7 +92,7 @@ const bridge = computed(() =>
 `createPropertiesPlugin` registers all Studio property fields onto `@pagekitjs/editor`:
 
 - **`link` (`LinkField`):** Single rounded input with left category/external icon, right `×` clear button, top-right open-in-new-tab action, two-level category drill-down popover (`← Back`, `N results`), live refresh via `bridge.listLinks()`, and direct external `https://...` link entry.
-- **`list` (`ListField`):** Reusable, schema-driven repeatable item list. Each item card renders any subfield declared in `item_schema` through `@pagekitjs/editor/ui`'s `<PropertyField>`, so `text`, `url` (`LinkField`), `textarea`, `richtext`, `select`, `checkbox`, `image`, `color`, and any custom plugin-registered property field work seamlessly inside list items. When `dynamic_source` is enabled, a database icon in the header opens a live dynamic backend data picker (`bridge.listDynamicSources()`).
+- **`list` (`ListField`):** Reusable, schema-driven repeatable item list. Manifest `item_schema` entries must use canonical setting types supported by the Studio adapter, such as `text`, `url` (`LinkField`), `select`, `checkbox`, and `color`. When composing `ListField` directly, you can pass already-mapped property fields in `itemSchema`, including fields with a custom renderer registered in the editor. When `dynamic_source` is enabled, a database icon in the header opens a live dynamic backend data picker (`bridge.listDynamicSources()`).
 
 Both `LinkField` and `ListField` are exported from `@pagekitjs/visual-studio/plugins` so custom plugins can compose or extend them directly.
 

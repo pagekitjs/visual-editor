@@ -175,7 +175,7 @@ function removeItem(index: number): void {
 }
 
 function handleConnectSource(sourceRef: DynamicSourceRef): void {
-    if (items.value.length > 0) {
+    if (Array.isArray(props.modelValue)) {
         lastManualItems.value = items.value;
     }
 

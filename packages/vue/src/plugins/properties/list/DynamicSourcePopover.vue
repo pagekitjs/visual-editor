@@ -87,6 +87,8 @@ function abortPending(): void {
         activeController.abort();
         activeController = null;
     }
+
+    loading.value = false;
 }
 
 async function fetchCategorySources(
@@ -160,13 +162,15 @@ function goBack(): void {
 
 function handleSearchInput(event: Event): void {
     const val = (event.target as HTMLInputElement).value;
+    if (val === query.value) {
+        return;
+    }
+
+    abortPending();
     query.value = val;
+    fetchedItems.value = null;
 
     if (activeCategoryId.value && bridge.listDynamicSources) {
-        if (searchTimer) {
-            clearTimeout(searchTimer);
-        }
-
         const categoryId = activeCategoryId.value;
         searchTimer = setTimeout(() => {
             void fetchCategorySources(categoryId, val);

@@ -58,6 +58,29 @@ function defaultCsrfToken(): string {
     );
 }
 
+function withQueryFilters(url: string, filters: Record<string, string | undefined>): string {
+    const entries = Object.entries(filters).filter(([, value]) => Boolean(value));
+
+    if (entries.length === 0) {
+        return url;
+    }
+
+    const fragmentIndex = url.indexOf('#');
+    const fragment = fragmentIndex === -1 ? '' : url.slice(fragmentIndex);
+    const base = fragmentIndex === -1 ? url : url.slice(0, fragmentIndex);
+    const queryIndex = base.indexOf('?');
+    const path = queryIndex === -1 ? base : base.slice(0, queryIndex);
+    const search = new URLSearchParams(queryIndex === -1 ? '' : base.slice(queryIndex + 1));
+
+    for (const [key, value] of entries) {
+        if (value) {
+            search.set(key, value);
+        }
+    }
+
+    return `${path}?${search}${fragment}`;
+}
+
 /**
  * Ready-to-use `StudioBridge` HTTP client tailored for Laravel backends
  * powered by `pagekitjs/studio-laravel`.
@@ -552,18 +575,10 @@ export function createHttpBridge(
             query?: string;
             signal?: AbortSignal;
         }) => {
-            const search = new URLSearchParams();
-
-            if (params?.category) {
-                search.set('category', params.category);
-            }
-
-            if (params?.query) {
-                search.set('q', params.query);
-            }
-
-            const qs = search.toString();
-            const url = qs ? `${linksUrl}?${qs}` : linksUrl;
+            const url = withQueryFilters(linksUrl, {
+                category: params?.category,
+                q: params?.query,
+            });
 
             try {
                 const res = await fetchFn(url, {
@@ -621,24 +636,11 @@ export function createHttpBridge(
             query?: string;
             signal?: AbortSignal;
         }) => {
-            const search = new URLSearchParams();
-
-            if (params?.category) {
-                search.set('category', params.category);
-            }
-
-            if (params?.kind) {
-                search.set('kind', params.kind);
-            }
-
-            if (params?.query) {
-                search.set('q', params.query);
-            }
-
-            const qs = search.toString();
-            const url = qs
-                ? `${dynamicSourcesUrl}?${qs}`
-                : dynamicSourcesUrl;
+            const url = withQueryFilters(dynamicSourcesUrl, {
+                category: params?.category,
+                kind: params?.kind,
+                q: params?.query,
+            });
 
             try {
                 const res = await fetchFn(url, {

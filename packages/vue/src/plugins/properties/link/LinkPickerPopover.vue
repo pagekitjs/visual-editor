@@ -28,6 +28,15 @@ const emit = defineEmits<{
 }>();
 
 const highlightedIndex = ref(-1);
+const listRef = ref<HTMLElement | null>(null);
+
+watch(highlightedIndex, (index) => {
+    if (index >= 0) {
+        listRef.value
+            ?.querySelector('.pk-link-popover__row--highlighted')
+            ?.scrollIntoView({ block: 'nearest' });
+    }
+}, { flush: 'post' });
 
 const trimmedQuery = computed(() => props.query.trim());
 
@@ -207,7 +216,7 @@ defineExpose({
             </span>
         </div>
 
-        <div class="pk-link-popover__list Editor-UI-scrollbar-thin">
+        <div ref="listRef" class="pk-link-popover__list Editor-UI-scrollbar-thin">
             <!-- Custom URL action when user types a link -->
             <button
                 v-if="customUrlCandidate && (isRootSearching || view === 'items')"

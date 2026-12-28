@@ -5,10 +5,16 @@ namespace PagekitStudio\Liquid\Filters;
 use Keepsuit\Liquid\Filters\FiltersProvider;
 use PagekitStudio\Liquid\Drops\ColorDrop;
 use PagekitStudio\Liquid\Drops\ThemeDrop;
+use PagekitStudio\Pages\UrlSettingValidator;
 use PagekitStudio\Support\Color\ColorMath;
 
 class ThemeFilters extends FiltersProvider
 {
+    public function safeLinkUrl(string $url): string
+    {
+        return (new UrlSettingValidator)->isValid($url) ? $url : '#';
+    }
+
     public function assetUrl(string $path): string
     {
         $sanitized = ltrim(str_replace('\\', '/', $path), '/');
