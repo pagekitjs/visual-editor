@@ -2,9 +2,7 @@
 
 ## Meet Pagekit Studio
 
-Pagekit Studio for Laravel PHP (`pagekitjs/studio-php`) pairs with `@pagekitjs/visual-studio` to bring a full visual theme and document editor into any Laravel application — completely decoupled from your database schema, tenancy model, and authentication.
-
-For a complete, runnable reference implementation, see `playgrounds/php-demo` in the monorepo.
+Pagekit Studio for Laravel PHP (`pagekitjs/studio-php`) pairs with `@pagekitjs/visual-studio` to bring a full visual theme and page editor into any Laravel application — completely decoupled from your database schema, tenancy model, and authentication.
 
 ## Installing Packages
 
@@ -76,17 +74,20 @@ Route::prefix('{workspace}')
 
 | Method & URI | Route Name | Purpose |
 |---|---|---|
-| `GET {documentId}/manifest` | `manifest` | Resolved `BlockManifest` with `ETag` caching |
-| `GET {documentId}/preview-frame` | `preview-frame` | Full CSP-nonced preview iframe HTML with injected preview runtime |
-| `POST {documentId}/render-sections` | `render-sections` | Incremental `{ html, css, js }` morphdom effects payload |
-| `GET {documentId}/state` | `state` | Latest document state for external sync / 409 conflict rebase |
-| `POST {documentId}/ops` | `ops` | Atomic patch operations with `base_version` optimistic concurrency |
-| `POST {documentId}/publish` | `publish` | Publish the document draft |
-| `PATCH theme-settings` | `theme-settings` | Persist global theme tokens and chrome sections |
+| `GET {pageId}/manifest` | `manifest` | Resolved `BlockManifest` with `ETag` caching |
+| `GET {pageId}/preview-frame` | `preview-frame` | Full CSP-nonced preview iframe HTML with injected preview runtime |
+| `POST {pageId}/render-sections` | `render-sections` | Incremental `{ html, css, js }` morphdom effects payload |
+| `GET {pageId}/state` | `state` | Latest page state for external sync / 409 conflict rebase |
+| `POST {pageId}/ops` | `ops` | Atomic patch operations with `base_version` optimistic concurrency |
+| `POST {pageId}/publish` | `publish` | Publish the active page draft |
+| `PATCH theme-settings` | `theme-settings` | Persist global theme tokens and shared region overrides |
+| `GET links` | `links` | Categorized Link picker categories & live category item refresh (`?category=&q=`) |
+| `GET dynamic-sources` | `dynamic-sources` | Registered dynamic backend data sources for `list` fields (`?category=&kind=&q=`) |
 
-The package also registers the public theme asset route:
+The package also registers the public theme asset routes:
 
-- `GET /_theme/{digest}/assets/{path}` (`studio.theme-asset`) with immutable caching and path-traversal protection.
+- `GET /_theme/{theme}/{digest}/assets/{path}` (`studio.theme-asset`) — immutable digest-busted asset delivery.
+- `GET /_theme/{theme}/assets/{path}` (`studio.theme-asset.stable`) — stable `ETag`-cached asset delivery.
 
 ## Mounting `<PagekitStudio>` in Vue / Inertia
 
@@ -115,14 +116,17 @@ const bridge = computed(() =>
 
 <template>
     <PagekitStudio
-        :key="`${studio.document.id}:${studio.theme?.version_id ?? ''}`"
+        :key="`${studio.page.id}:${studio.theme?.version_id ?? ''}`"
         :bridge="bridge"
-        :document="studio.document"
+        :page="studio.page"
         :theme="studio.theme"
         :manifest="studio.manifest ?? null"
-        :chrome-sections="studio.chromeSections ?? {}"
-        :documents="studio.documents ?? []"
+        :regions="studio.regions ?? {}"
+        :theme-presets="studio.themePresets ?? []"
+        :pages="studio.pages ?? []"
         :pickers="studio.pickers ?? {}"
+        :link-categories="studio.linkCategories ?? []"
+        :dynamic-source-categories="studio.dynamicSourceCategories ?? []"
         :config="studio.config ?? {}"
     />
 </template>

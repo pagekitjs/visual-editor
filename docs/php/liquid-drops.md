@@ -142,7 +142,7 @@ Then add it to `config/pagekit-studio.php` (resolved through Laravel's container
 In any service provider's `boot()` method:
 
 ```php
-use PagekitStudio\Facades\Studio;
+use PagekitStudio\Laravel\Facades\Studio;
 
 public function boot(): void
 {
@@ -156,7 +156,7 @@ For a single drop without creating a separate provider class:
 
 ```php
 use PagekitStudio\Data\RenderRequest;
-use PagekitStudio\Facades\Studio;
+use PagekitStudio\Laravel\Facades\Studio;
 
 Studio::drop(
     name: 'store',
