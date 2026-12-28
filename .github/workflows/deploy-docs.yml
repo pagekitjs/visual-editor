@@ -8,8 +8,12 @@ on:
       - 'docs/**'
       - 'spec/**'
       - 'package.json'
+      - 'packages/vue/package.json'
       - 'bun.lock'
       - '.github/workflows/deploy-docs.yml'
+  release:
+    types:
+      - published
   workflow_dispatch:
 
 permissions:
