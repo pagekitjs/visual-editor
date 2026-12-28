@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "152ae8f800c59f314cfb6c0e2853a1a8",
+    "content-hash": "4413b1bc56d1a2f61f48a3337748d21b",
     "packages": [
         {
             "name": "0x15f/liquid",
@@ -9203,7 +9203,7 @@
         }
     ],
     "aliases": [],
-    "minimum-stability": "dev",
+    "minimum-stability": "stable",
     "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
