@@ -154,7 +154,7 @@ class DropRegistryAndInstallCommandTest extends TestCase
             ])->assertExitCode(0);
 
             $this->assertFileExists($targetDir.'/theme.json');
-            $this->assertFileExists($targetDir.'/settings.schema.json');
+            $this->assertFileExists($targetDir.'/settings.json');
             $this->assertFileExists($targetDir.'/layouts/page.liquid');
 
             // Write a marker file and re-run without --force: existing theme should be preserved

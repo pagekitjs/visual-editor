@@ -6,7 +6,7 @@ class ThemeTokenResolver
 {
     /**
      * Resolve flat setting values and theme-namespaced CSS custom properties
-     * by merging `settings.schema.json` defaults with per-workspace overrides.
+     * by merging `settings.json` defaults with per-workspace overrides.
      *
      * @param  array<string, mixed>  $settingsSchema
      * @param  array<string, mixed>  $workspaceOverrides

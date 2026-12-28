@@ -147,7 +147,7 @@ final class FilesystemThemeStorage implements WritableThemeStorage
             return [];
         }
 
-        $schema = $this->readJson($location['base'].'/settings.schema.json');
+        $schema = $this->readJson($location['base'].'/settings.json');
 
         return is_array($schema) ? $schema : [];
     }
@@ -254,7 +254,7 @@ final class FilesystemThemeStorage implements WritableThemeStorage
         }
 
         $this->disk->put(
-            "{$base}/settings.schema.json",
+            "{$base}/settings.json",
             (string) json_encode($settingsSchema, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
         );
 

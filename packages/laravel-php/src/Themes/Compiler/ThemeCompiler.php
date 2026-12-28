@@ -370,7 +370,7 @@ final class ThemeCompiler
             $compiledSettings = $this->compileSettingsList(
                 is_array($group['settings'] ?? null) ? $group['settings'] : [],
                 $fragments,
-                'settings.schema.json',
+                'settings.json',
                 $tokens,
             );
 

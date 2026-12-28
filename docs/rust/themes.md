@@ -1,13 +1,13 @@
 # Theme Creation Guide
 
-Themes in Pagekit Studio are **framework-agnostic** directories validated against the shared JSON Schemas in `spec/`. A theme authored for Laravel PHP uses the exact same directory layout, `theme.json`, `settings.schema.json`, and `schema.json` definitions in Laravel Rust.
+Themes in Pagekit Studio are **framework-agnostic** directories validated against the shared JSON Schemas in `spec/`. A theme authored for Laravel PHP uses the exact same directory layout, `theme.json`, `settings.json`, and `schema.json` definitions in Laravel Rust.
 
 ## Directory Layout
 
 ```text
 my-theme/
   theme.json                 # Theme metadata (slug, name, version)
-  settings.schema.json       # Global theme settings (grouped accordions)
+  settings.json              # Global theme settings (grouped accordions)
   layouts/
     page.liquid              # Outer HTML shell
   templates/
