@@ -25,12 +25,10 @@ export {
     type BlockFilterOptions,
 } from './core/blockConstraints';
 export { defaultBlockLabel } from './core/blockLabel';
-export { createChromeSync, type ChromeSyncOptions } from './core/chromeSync';
+export { createRegionSync, type RegionSyncOptions } from './core/regionSync';
 export {
-    DEFAULT_CHROME_REGION_IDS,
-    FOOTER_REGION_ID,
-    HEADER_REGION_ID,
     MAIN_REGION_ID,
+    MAX_BLOCK_DEPTH,
     SECTION_TYPE_PREFIX,
 } from './core/constants';
 export { applyOpsOptimistically, filterRebaseableOps } from './core/patchOps';

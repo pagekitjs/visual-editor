@@ -22,35 +22,36 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Style Tag & CSS Custom Property Identifiers
+    | Style Tag Identifiers
     |--------------------------------------------------------------------------
     */
     'style_prefix' => 'studio-style-',
     'theme_tokens_style_id' => 'studio-theme-tokens',
-    'css_var_prefix' => '--theme-',
 
     /*
     |--------------------------------------------------------------------------
-    | Default Page Title & Chrome Sections
+    | Default Theme, API Base URL, Page Title & Chrome Sections
     |--------------------------------------------------------------------------
     */
+    'default_theme' => 'default',
+    'default_theme_path' => null,
+    'api_base_url' => '/studio',
     'default_title' => null,
     'chrome_sections' => ['header', 'footer'],
     'page_schema_id' => 'https://pagekit-studio.dev/spec/page.schema.json',
 
     /*
     |--------------------------------------------------------------------------
-    | Host Font Catalogue, Theme Assets Path & Optional Platform Base CSS
+    | Theme Assets Path & Asset Contributors
     |--------------------------------------------------------------------------
     |
-    | Set `theme_assets_path` to an absolute directory containing the active
-    | theme's `assets/` files. When null, ThemeAssetController falls back to
-    | scanning `resource_path('themes')/*\/assets`.
+    | Set `theme_assets_path` to an absolute directory containing themes or a
+    | single theme's `assets/` files. When null, ThemeAssetController resolves
+    | assets via `ThemeStorage` or `resources/themes/{theme}/assets`.
     |
     */
-    'fonts' => [],
     'theme_assets_path' => null,
-    'platform_css' => null,
+    'asset_contributors' => [],
 
     /*
     |--------------------------------------------------------------------------
@@ -87,12 +88,6 @@ return [
     |--------------------------------------------------------------------------
     | Custom Liquid Drop Providers (optional)
     |--------------------------------------------------------------------------
-    |
-    | Register host-application `DropProvider` classes to expose domain-specific
-    | Liquid drops (e.g. `document`, `workspace`, `product`, `member`, `post`).
-    | Each class is resolved from the Laravel container, automatically whitelisted
-    | in Liquid's TemplatePolicy, injected into renders, and exported in DropCatalog.
-    |
     */
     'drop_providers' => [],
 
@@ -100,10 +95,6 @@ return [
     |--------------------------------------------------------------------------
     | Liquid Sandbox Resource Limits
     |--------------------------------------------------------------------------
-    |
-    | Tune the default `0x15f/liquid` resource limits applied when rendering
-    | Liquid templates. Any omitted key falls back to the factory defaults.
-    |
     */
     'liquid' => [
         'limits' => [
@@ -116,6 +107,25 @@ return [
             'collection_size_limit' => 1_000,
             'render_time_limit_ms' => 5_000,
         ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Page Save & Publish Validation Modes
+    |--------------------------------------------------------------------------
+    |
+    | Controls how `PageService` handles validation during visual editor saves
+    | and publishing. Supported values:
+    | - 'sanitize' (default for drafts): auto-repairs minor structural drift and
+    |   sanitizes unsafe HTML/URLs/CSS in-place without blocking saves (422).
+    | - 'draft': blocks structural & security errors (422); schema rules warn.
+    | - 'strict': enforces full theme schema compliance (422 on any violation).
+    | - 'off' (or false): skips PageValidator/PageSanitizer (Liquid still escapes).
+    |
+    */
+    'validation' => [
+        'draft_mode' => env('STUDIO_VALIDATION_DRAFT_MODE', 'sanitize'),
+        'publish_mode' => env('STUDIO_VALIDATION_PUBLISH_MODE', 'off'),
     ],
 
     /*

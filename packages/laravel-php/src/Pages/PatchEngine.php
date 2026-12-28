@@ -2,7 +2,6 @@
 
 namespace PagekitStudio\Pages;
 
-use Illuminate\Support\Str;
 use PagekitStudio\Data\PatchOutcome;
 use PagekitStudio\Exceptions\PagePatchException;
 
@@ -124,9 +123,11 @@ class PatchEngine
             throw new PagePatchException('add_block requires a non-empty string type.');
         }
 
-        $section = $page['sections'][$sectionId];
-        $blocks = is_array($section['blocks'] ?? null) ? $section['blocks'] : [];
-        $blockOrder = is_array($section['block_order'] ?? null) ? array_values($section['block_order']) : [];
+        $parentPath = $this->normalizeParentPath($op['parent_path'] ?? null);
+        $container = &$this->resolveBlockContainer($page['sections'][$sectionId], $parentPath, 'add_block');
+
+        $blocks = is_array($container['blocks'] ?? null) ? $container['blocks'] : [];
+        $blockOrder = is_array($container['block_order'] ?? null) ? array_values($container['block_order']) : [];
 
         $id = is_string($op['id'] ?? null) && $op['id'] !== ''
             ? $op['id']
@@ -149,18 +150,34 @@ class PatchEngine
             $block['disabled'] = (bool) $op['disabled'];
         }
 
+        if (array_key_exists('static', $op)) {
+            $block['static'] = (bool) $op['static'];
+        }
+
+        if (is_array($op['blocks'] ?? null)) {
+            $block['blocks'] = $op['blocks'];
+            $block['block_order'] = is_array($op['block_order'] ?? null)
+                ? array_values($op['block_order'])
+                : array_keys($op['blocks']);
+        }
+
         $blocks[$id] = $block;
         $blockOrder = $this->insertIntoOrder($blockOrder, $id, $op);
 
-        $section['blocks'] = $blocks;
-        $section['block_order'] = $blockOrder;
-        $page['sections'][$sectionId] = $section;
+        $container['blocks'] = $blocks;
+        $container['block_order'] = $blockOrder;
 
-        return [
+        $inverse = [
             'op' => 'remove',
             'section' => $sectionId,
             'block' => $id,
         ];
+
+        if ($parentPath !== []) {
+            $inverse['parent_path'] = $parentPath;
+        }
+
+        return $inverse;
     }
 
     /**
@@ -195,8 +212,16 @@ class PatchEngine
         for ($i = 0; $i < $lastIndex; $i++) {
             $segment = $segments[$i];
 
-            if (! is_array($cursor) || ! array_key_exists($segment, $cursor)) {
+            if (! is_array($cursor)) {
                 throw new PagePatchException("Path '{$path}' does not resolve at segment '{$segment}'.");
+            }
+
+            if (! array_key_exists($segment, $cursor)) {
+                if ($segment === 'settings' && $i === $lastIndex - 1) {
+                    $cursor['settings'] = [];
+                } else {
+                    throw new PagePatchException("Path '{$path}' does not resolve at segment '{$segment}'.");
+                }
             }
 
             $cursor = &$cursor[$segment];
@@ -239,8 +264,16 @@ class PatchEngine
 
         if (is_string($op['block'] ?? null)) {
             $blockId = $op['block'];
-            $blockOrder = is_array($page['sections'][$sectionId]['block_order'] ?? null)
-                ? array_values($page['sections'][$sectionId]['block_order'])
+            $parentPath = $this->normalizeParentPath($op['parent_path'] ?? null);
+            $container = &$this->resolveBlockContainer($page['sections'][$sectionId], $parentPath, 'move');
+            $blocks = is_array($container['blocks'] ?? null) ? $container['blocks'] : [];
+
+            if (($blocks[$blockId]['static'] ?? false) === true) {
+                throw new PagePatchException("Static block '{$blockId}' cannot be moved.");
+            }
+
+            $blockOrder = is_array($container['block_order'] ?? null)
+                ? array_values($container['block_order'])
                 : [];
             $oldIndex = array_search($blockId, $blockOrder, true);
 
@@ -249,14 +282,20 @@ class PatchEngine
             }
 
             $without = array_values(array_filter($blockOrder, static fn (string $id): bool => $id !== $blockId));
-            $page['sections'][$sectionId]['block_order'] = $this->insertIntoOrder($without, $blockId, $op);
+            $container['block_order'] = $this->insertIntoOrder($without, $blockId, $op);
 
-            return [
+            $inverse = [
                 'op' => 'move',
                 'section' => $sectionId,
                 'block' => $blockId,
                 'index' => (int) $oldIndex,
             ];
+
+            if ($parentPath !== []) {
+                $inverse['parent_path'] = $parentPath;
+            }
+
+            return $inverse;
         }
 
         $order = is_array($page['order'] ?? null) ? array_values($page['order']) : [];
@@ -291,11 +330,17 @@ class PatchEngine
 
         if (is_string($op['block'] ?? null)) {
             $blockId = $op['block'];
-            $blocks = is_array($page['sections'][$sectionId]['blocks'] ?? null) ? $page['sections'][$sectionId]['blocks'] : [];
-            $blockOrder = is_array($page['sections'][$sectionId]['block_order'] ?? null) ? array_values($page['sections'][$sectionId]['block_order']) : [];
+            $parentPath = $this->normalizeParentPath($op['parent_path'] ?? null);
+            $container = &$this->resolveBlockContainer($page['sections'][$sectionId], $parentPath, 'remove');
+            $blocks = is_array($container['blocks'] ?? null) ? $container['blocks'] : [];
+            $blockOrder = is_array($container['block_order'] ?? null) ? array_values($container['block_order']) : [];
 
             if (! array_key_exists($blockId, $blocks)) {
                 throw new PagePatchException("Block '{$blockId}' not found in section '{$sectionId}'.");
+            }
+
+            if (($blocks[$blockId]['static'] ?? false) === true) {
+                throw new PagePatchException("Static block '{$blockId}' cannot be removed.");
             }
 
             $oldIndex = array_search($blockId, $blockOrder, true);
@@ -304,8 +349,8 @@ class PatchEngine
             unset($blocks[$blockId]);
             $blockOrder = array_values(array_filter($blockOrder, static fn (string $id): bool => $id !== $blockId));
 
-            $page['sections'][$sectionId]['blocks'] = $blocks;
-            $page['sections'][$sectionId]['block_order'] = $blockOrder;
+            $container['blocks'] = $blocks;
+            $container['block_order'] = $blockOrder;
 
             $inverse = [
                 'op' => 'add_block',
@@ -316,8 +361,17 @@ class PatchEngine
                 'index' => is_int($oldIndex) ? $oldIndex : count($blockOrder),
             ];
 
+            if ($parentPath !== []) {
+                $inverse['parent_path'] = $parentPath;
+            }
+
             if (array_key_exists('disabled', $removedBlock)) {
                 $inverse['disabled'] = (bool) $removedBlock['disabled'];
+            }
+
+            if (is_array($removedBlock['blocks'] ?? null)) {
+                $inverse['blocks'] = $removedBlock['blocks'];
+                $inverse['block_order'] = $removedBlock['block_order'] ?? array_keys($removedBlock['blocks']);
             }
 
             return $inverse;
@@ -369,20 +423,28 @@ class PatchEngine
 
         if (is_string($op['block'] ?? null)) {
             $blockId = $op['block'];
+            $parentPath = $this->normalizeParentPath($op['parent_path'] ?? null);
+            $container = &$this->resolveBlockContainer($page['sections'][$sectionId], $parentPath, 'toggle_disabled');
 
-            if (! isset($page['sections'][$sectionId]['blocks'][$blockId])) {
+            if (! isset($container['blocks'][$blockId])) {
                 throw new PagePatchException("Block '{$blockId}' not found in section '{$sectionId}'.");
             }
 
-            $previous = (bool) ($page['sections'][$sectionId]['blocks'][$blockId]['disabled'] ?? false);
-            $page['sections'][$sectionId]['blocks'][$blockId]['disabled'] = $op['disabled'];
+            $previous = (bool) ($container['blocks'][$blockId]['disabled'] ?? false);
+            $container['blocks'][$blockId]['disabled'] = $op['disabled'];
 
-            return [
+            $inverse = [
                 'op' => 'toggle_disabled',
                 'section' => $sectionId,
                 'block' => $blockId,
                 'disabled' => $previous,
             ];
+
+            if ($parentPath !== []) {
+                $inverse['parent_path'] = $parentPath;
+            }
+
+            return $inverse;
         }
 
         $previous = (bool) ($page['sections'][$sectionId]['disabled'] ?? false);
@@ -467,13 +529,60 @@ class PatchEngine
     }
 
     /**
+     * @return list<string>
+     */
+    private function normalizeParentPath(mixed $raw): array
+    {
+        if (! is_array($raw)) {
+            return [];
+        }
+
+        $out = [];
+
+        foreach ($raw as $segment) {
+            if (! is_string($segment) || preg_match(PageSchema::NODE_ID_PATTERN, $segment) !== 1) {
+                throw new PagePatchException('parent_path must contain valid block IDs.');
+            }
+            $out[] = $segment;
+        }
+
+        if (count($out) >= PageSchema::MAX_BLOCK_DEPTH) {
+            throw new PagePatchException('parent_path exceeds maximum block nesting depth of '.PageSchema::MAX_BLOCK_DEPTH.'.');
+        }
+
+        return $out;
+    }
+
+    /**
+     * Walk `parent_path` inside a section to return a mutable reference to the target container.
+     *
+     * @param  array<string, mixed>  $section
+     * @param  list<string>  $parentPath
+     * @return array<string, mixed>
+     */
+    private function &resolveBlockContainer(array &$section, array $parentPath, string $opName): array
+    {
+        $cursor = &$section;
+
+        foreach ($parentPath as $ancestorId) {
+            if (! isset($cursor['blocks'][$ancestorId]) || ! is_array($cursor['blocks'][$ancestorId])) {
+                throw new PagePatchException("Parent block '{$ancestorId}' in parent_path not found for {$opName}.");
+            }
+
+            $cursor = &$cursor['blocks'][$ancestorId];
+        }
+
+        return $cursor;
+    }
+
+    /**
      * Generate a short, stable alphanumeric ID unique within the given keys.
      *
      * @param  array<int, int|string>  $existingKeys
      */
     private function generateUniqueId(string $prefix, array $existingKeys): string
     {
-        $slug = Str::slug($prefix, '_');
+        $slug = trim((string) preg_replace('/[^a-z0-9]+/', '_', strtolower($prefix)), '_');
         $base = $slug !== '' ? substr($slug, 0, 24) : 'node';
         $counter = 1;
 

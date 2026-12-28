@@ -78,7 +78,7 @@ class RichTextSanitizer
         $root = $dom->getElementById('__yp_root');
 
         if ($root === null) {
-            return e(strip_tags($trimmed));
+            return htmlspecialchars(strip_tags($trimmed), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         }
 
         $this->sanitizeChildren($root);

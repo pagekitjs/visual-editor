@@ -4,6 +4,7 @@ namespace PagekitStudio\Themes\Compiler;
 
 use PagekitStudio\Data\ThemePackage;
 use PagekitStudio\Settings\SettingTypeRegistry;
+use PagekitStudio\Themes\TokenNamespace;
 
 final class ThemeCompiler
 {
@@ -21,6 +22,7 @@ final class ThemeCompiler
             return $this->cache[$package->digest];
         }
 
+        $tokens = $package->tokens();
         $fragments = $this->extractFragments($package->files);
         $snippets = $this->extractPrefixFiles($package->files, 'snippets/', '.liquid');
         $assets = $this->extractPrefixFiles($package->files, 'assets/');
@@ -28,10 +30,56 @@ final class ThemeCompiler
         [$compiledSettingsSchema, $settingAffects] = $this->compileSettingsSchema(
             $package->settingsSchema,
             $fragments,
+            $tokens,
         );
 
-        $blocks = $this->compileSharedBlocks($package->files, $fragments);
+        $blocks = $this->compileSharedBlocks($package->files, $fragments, $tokens);
         $publicBlockTypes = array_keys(array_filter($blocks, static fn (array $b): bool => ! $b['private']));
+
+        // Resolve container block accepts (e.g. `@theme` or explicit block lists)
+        foreach ($blocks as $blockType => $blockData) {
+            $blockSchema = $blockData['schema'];
+            $rawAccepts = is_array($blockSchema['accepts'] ?? null)
+                ? $blockSchema['accepts']
+                : (is_array($blockSchema['blocks'] ?? null) ? $blockSchema['blocks'] : []);
+
+            $resolvedAccepts = [];
+            $seenAccepts = [];
+
+            foreach ($rawAccepts as $entry) {
+                $ref = is_string($entry) ? $entry : (is_array($entry) && is_string($entry['type'] ?? null) ? $entry['type'] : null);
+
+                if ($ref === null) {
+                    continue;
+                }
+
+                if ($ref === '@theme') {
+                    foreach ($publicBlockTypes as $publicType) {
+                        if (! isset($seenAccepts[$publicType])) {
+                            $seenAccepts[$publicType] = true;
+                            $resolvedAccepts[] = $publicType;
+                        }
+                    }
+
+                    continue;
+                }
+
+                if (! isset($seenAccepts[$ref])) {
+                    $seenAccepts[$ref] = true;
+                    $resolvedAccepts[] = $ref;
+                }
+            }
+
+            $rejects = is_array($blockSchema['rejects'] ?? null) ? array_values($blockSchema['rejects']) : [];
+
+            if (! in_array('section:*', $rejects, true)) {
+                $rejects[] = 'section:*';
+            }
+
+            $blockSchema['accepts'] = $resolvedAccepts;
+            $blockSchema['rejects'] = $rejects;
+            $blocks[$blockType]['schema'] = $blockSchema;
+        }
 
         $sections = [];
 
@@ -47,6 +95,7 @@ final class ThemeCompiler
                 is_array($schema['settings'] ?? null) ? $schema['settings'] : [],
                 $fragments,
                 $sourceFile,
+                $tokens,
             );
 
             [$resolvedBlockDefs, $accepts] = $this->resolveSectionBlocks(
@@ -56,6 +105,7 @@ final class ThemeCompiler
                 publicBlockTypes: $publicBlockTypes,
                 fragments: $fragments,
                 sourceFile: $sourceFile,
+                tokens: $tokens,
             );
 
             $compiledSchema = $schema;
@@ -66,8 +116,8 @@ final class ThemeCompiler
             $sections[$sectionType] = [
                 'schema' => $compiledSchema,
                 'web' => is_string($sectionData['web'] ?? null) ? $sectionData['web'] : null,
-                'email' => is_string($sectionData['email'] ?? null) ? $sectionData['email'] : null,
                 'style' => is_string($sectionData['style'] ?? null) ? $sectionData['style'] : null,
+                'script' => is_string($sectionData['script'] ?? null) ? $sectionData['script'] : null,
                 'accepts' => $accepts,
             ];
         }
@@ -84,6 +134,7 @@ final class ThemeCompiler
             bundles: $package->bundles,
             snippets: $snippets,
             assets: $assets,
+            regions: $package->regions,
         );
     }
 
@@ -147,9 +198,9 @@ final class ThemeCompiler
     /**
      * @param  array<string, string>  $files
      * @param  array<string, array<int, mixed>>  $fragments
-     * @return array<string, array{schema: array<string, mixed>, web: ?string, private: bool}>
+     * @return array<string, array{schema: array<string, mixed>, web: ?string, style: ?string, script: ?string, private: bool}>
      */
-    private function compileSharedBlocks(array $files, array $fragments): array
+    private function compileSharedBlocks(array $files, array $fragments, TokenNamespace $tokens): array
     {
         $raw = [];
 
@@ -165,7 +216,7 @@ final class ThemeCompiler
             }
 
             [$blockType, $fileName] = $parts;
-            $raw[$blockType] ??= ['schema' => null, 'web' => null];
+            $raw[$blockType] ??= ['schema' => null, 'web' => null, 'style' => null, 'script' => null];
 
             if ($fileName === 'schema.json') {
                 $decoded = json_decode($contents, true);
@@ -176,6 +227,10 @@ final class ThemeCompiler
                 $raw[$blockType]['schema'] = $decoded;
             } elseif ($fileName === 'web.liquid') {
                 $raw[$blockType]['web'] = $contents;
+            } elseif ($fileName === 'style.css') {
+                $raw[$blockType]['style'] = $contents;
+            } elseif ($fileName === 'script.js') {
+                $raw[$blockType]['script'] = $contents;
             }
         }
 
@@ -199,11 +254,14 @@ final class ThemeCompiler
                 is_array($schema['settings'] ?? null) ? $schema['settings'] : [],
                 $fragments,
                 $sourceFile,
+                $tokens,
             );
 
             $compiled[$blockType] = [
                 'schema' => $compiledSchema,
                 'web' => $data['web'],
+                'style' => $data['style'],
+                'script' => $data['script'],
                 'private' => $isPrivate,
             ];
         }
@@ -213,7 +271,7 @@ final class ThemeCompiler
 
     /**
      * @param  array<int, mixed>  $rawBlocks
-     * @param  array<string, array{schema: array<string, mixed>, web: ?string, private: bool}>  $sharedBlocks
+     * @param  array<string, array{schema: array<string, mixed>, web: ?string, style: ?string, script: ?string, private: bool}>  $sharedBlocks
      * @param  list<string>  $publicBlockTypes
      * @param  array<string, array<int, mixed>>  $fragments
      * @return array{0: list<array<string, mixed>>, 1: list<string>}
@@ -225,6 +283,7 @@ final class ThemeCompiler
         array $publicBlockTypes,
         array $fragments,
         string $sourceFile,
+        TokenNamespace $tokens,
     ): array {
         $resolved = [];
         $accepts = [];
@@ -272,6 +331,7 @@ final class ThemeCompiler
                 is_array($entry['settings'] ?? null) ? $entry['settings'] : [],
                 $fragments,
                 $sourceFile,
+                $tokens,
             );
             $inlineDef = $entry;
             $inlineDef['settings'] = $compiledSettings;
@@ -291,7 +351,7 @@ final class ThemeCompiler
      * @param  array<string, array<int, mixed>>  $fragments
      * @return array{0: array<string, mixed>, 1: array<string, 'css'|'markup'>}
      */
-    private function compileSettingsSchema(array $rawSchema, array $fragments): array
+    private function compileSettingsSchema(array $rawSchema, array $fragments, TokenNamespace $tokens): array
     {
         if ($rawSchema === []) {
             return [[], []];
@@ -311,6 +371,7 @@ final class ThemeCompiler
                 is_array($group['settings'] ?? null) ? $group['settings'] : [],
                 $fragments,
                 'settings.schema.json',
+                $tokens,
             );
 
             foreach ($compiledSettings as $setting) {
@@ -344,8 +405,12 @@ final class ThemeCompiler
      * @param  array<string, array<int, mixed>>  $fragments
      * @return list<array<string, mixed>>
      */
-    private function compileSettingsList(array $rawSettings, array $fragments, string $sourceFile): array
-    {
+    private function compileSettingsList(
+        array $rawSettings,
+        array $fragments,
+        string $sourceFile,
+        TokenNamespace $tokens,
+    ): array {
         $expanded = $this->fragmentExpander->expand($rawSettings, $fragments, $sourceFile);
         $normalised = [];
 
@@ -375,11 +440,9 @@ final class ThemeCompiler
                 }
 
                 if (is_string($setting['css_var'] ?? null) && $setting['css_var'] !== '') {
-                    $prefix = (function_exists('app') && app()->bound('config') && is_string(config('pagekit-studio.css_var_prefix')))
-                        ? (string) config('pagekit-studio.css_var_prefix')
-                        : '--yp-';
+                    if (! $tokens->matches($setting['css_var'])) {
+                        $prefix = $tokens->prefix();
 
-                    if (preg_match('/^'.preg_quote($prefix, '/').'[a-z0-9-]+$/', $setting['css_var']) !== 1) {
                         throw new ThemeCompileException(
                             message: "Setting '{$setting['id']}' has invalid css_var '{$setting['css_var']}'. Must match /^".preg_quote($prefix, '/').'[a-z0-9-]+$/.',
                             sourceFile: $sourceFile,

@@ -13,15 +13,18 @@ class ThemeTokenCssGenerator
 
     /**
      * Compile generic `css_var`-annotated global theme settings into a safe
-     * `:root { --yp-*: ...; }` block. Derived palette, typography, button, and
-     * background styles are authored in the theme's `snippets/theme-styles.liquid`.
+     * `:root { ... }` block using the theme's own `TokenNamespace`.
      *
      * @param  array<string, mixed>  $settingsSchema
      * @param  array<string, mixed>  $workspaceOverrides
      */
-    public function generateRootCss(array $settingsSchema, array $workspaceOverrides = []): string
-    {
-        $resolved = $this->resolver->resolve($settingsSchema, $workspaceOverrides);
+    public function generateRootCss(
+        array $settingsSchema,
+        array $workspaceOverrides = [],
+        ?TokenNamespace $tokens = null,
+    ): string {
+        $namespace = $tokens ?? TokenNamespace::default();
+        $resolved = $this->resolver->resolve($settingsSchema, $workspaceOverrides, $namespace);
         $values = $resolved['values'];
         $cssVars = [];
 
@@ -41,13 +44,7 @@ class ThemeTokenCssGenerator
 
                 $cssVar = $setting['css_var'] ?? null;
 
-                if (! is_string($cssVar)) {
-                    continue;
-                }
-
-                $safeName = $this->sanitizeVarName($cssVar);
-
-                if ($safeName === null) {
+                if (! is_string($cssVar) || ! $namespace->matches($cssVar)) {
                     continue;
                 }
 
@@ -57,7 +54,7 @@ class ThemeTokenCssGenerator
                     continue;
                 }
 
-                $formatted = $this->registry->toCss($values[$id], $setting);
+                $formatted = $this->registry->toCss($values[$id], $setting, $namespace);
 
                 if ($formatted === null) {
                     continue;
@@ -66,7 +63,7 @@ class ThemeTokenCssGenerator
                 $safeValue = $this->sanitizeCssValue($formatted);
 
                 if ($safeValue !== null) {
-                    $cssVars[$safeName] = $safeValue;
+                    $cssVars[$cssVar] = $safeValue;
                 }
             }
         }
@@ -84,21 +81,6 @@ class ThemeTokenCssGenerator
         $lines[] = '}';
 
         return implode("\n", $lines);
-    }
-
-    private function sanitizeVarName(string $name): ?string
-    {
-        $prefix = '--yp-';
-
-        if (function_exists('app') && app()->bound('config')) {
-            $configured = config('pagekit-studio.css_var_prefix');
-
-            if (is_string($configured) && preg_match('/^--[a-z0-9-]+$/', $configured) === 1) {
-                $prefix = $configured;
-            }
-        }
-
-        return preg_match('/^'.preg_quote($prefix, '/').'[a-z0-9-]+$/', $name) === 1 ? $name : null;
     }
 
     private function sanitizeCssValue(string $value): ?string

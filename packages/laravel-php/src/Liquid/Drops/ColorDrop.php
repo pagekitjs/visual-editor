@@ -3,8 +3,9 @@
 namespace PagekitStudio\Liquid\Drops;
 
 use Keepsuit\Liquid\Drop;
-use Stringable;
 use PagekitStudio\Support\Color\ColorMath;
+use PagekitStudio\Themes\TokenNamespace;
+use Stringable;
 
 class ColorDrop extends Drop implements Stringable
 {
@@ -23,7 +24,7 @@ class ColorDrop extends Drop implements Stringable
      *
      * @param  array<string, string>  $palette
      */
-    public static function fromValue(mixed $value, array $palette = []): ?self
+    public static function fromValue(mixed $value, array $palette = [], ?TokenNamespace $tokens = null): ?self
     {
         if ($value instanceof self) {
             return $value;
@@ -41,9 +42,10 @@ class ColorDrop extends Drop implements Stringable
                 : '#000000';
             $parsed = ColorMath::parse($resolvedHex);
             $alpha = $parsed['a'] ?? 1.0;
+            $namespace = $tokens ?? TokenNamespace::default();
 
             return new self(
-                css: "var(--yp-palette-{$key}, {$resolvedHex})",
+                css: $namespace->paletteVar($key, $resolvedHex),
                 hex: $resolvedHex,
                 alpha: $alpha,
                 brightness: ColorMath::brightness($resolvedHex),

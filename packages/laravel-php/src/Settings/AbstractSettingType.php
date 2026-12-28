@@ -3,6 +3,8 @@
 namespace PagekitStudio\Settings;
 
 use PagekitStudio\Data\ValidationIssue;
+use PagekitStudio\Rendering\HydrationContext;
+use PagekitStudio\Themes\TokenNamespace;
 
 abstract class AbstractSettingType implements SettingType
 {
@@ -52,9 +54,17 @@ abstract class AbstractSettingType implements SettingType
     /**
      * @param  array<string, mixed>  $definition
      */
-    public function toCss(mixed $value, array $definition): ?string
+    public function toCss(mixed $value, array $definition, ?TokenNamespace $tokens = null): ?string
     {
         return null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $definition
+     */
+    public function hydrate(mixed $value, array $definition, HydrationContext $context): mixed
+    {
+        return $value;
     }
 
     /**

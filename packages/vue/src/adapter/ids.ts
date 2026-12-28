@@ -1,9 +1,8 @@
 import { SECTION_TYPE_PREFIX } from '../core/constants';
 
 export {
-    FOOTER_REGION_ID,
-    HEADER_REGION_ID,
     MAIN_REGION_ID,
+    MAX_BLOCK_DEPTH,
     SECTION_TYPE_PREFIX,
 } from '../core/constants';
 
@@ -39,7 +38,10 @@ export function isCompositeChildBlockId(blockId?: string): boolean {
 }
 
 export function sanitizeIdSegment(raw: string, prefix = 'b'): string {
-    const cleaned = raw.replaceAll('.', '_').replace(/[^a-zA-Z0-9_-]/g, '_');
+    const cleaned = raw
+        .replaceAll('.', '_')
+        .replace(/[^a-zA-Z0-9_-]/g, '_')
+        .slice(0, 64);
 
     if (cleaned.length > 0) {
         return cleaned;

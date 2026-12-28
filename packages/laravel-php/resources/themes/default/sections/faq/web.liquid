@@ -1,10 +1,10 @@
 {%- capture children -%}
-  {%- if section.settings.heading_text != blank -%}
-    <div style="text-align: {{ section.settings.heading_alignment | default: 'center' }}; width: 100%; margin-bottom: 1rem;">
-      <h2 class="yp-type-h2">{{ section.settings.heading_text | escape }}</h2>
-    </div>
-  {%- endif -%}
-  <div style="width: 100%; max-width: 760px;">
+  <header class="bn-section-head bn-section-head--center">
+    {%- if section.settings.badge != blank -%}<span class="bn-label bn-label--solid-orange">{{ section.settings.badge }}</span>{%- endif -%}
+    {%- if section.settings.heading != blank -%}<h2 class="pk-type-h2">{{ section.settings.heading }}</h2>{%- endif -%}
+    {%- if section.settings.subtitle != blank -%}<p class="bn-muted" style="margin:0;max-width:720px;">{{ section.settings.subtitle }}</p>{%- endif -%}
+  </header>
+  <div class="bn-faq-list">
     {%- blocks -%}
   </div>
 {%- endcapture -%}

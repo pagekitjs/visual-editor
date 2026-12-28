@@ -1,0 +1,34 @@
+{
+    "type": "team_member",
+    "name": "Team Member",
+    "description": "Bricknet team portrait card with outline frame, name, orange dot separator, and role.",
+    "category": "Cards",
+    "settings": [
+        {
+            "id": "photo",
+            "type": "image",
+            "label": "Portrait photo",
+            "group": "Media",
+            "default": "/_theme/default/assets/images/picture-team-00-2x.webp"
+        },
+        {
+            "id": "name",
+            "type": "text",
+            "label": "Full name",
+            "group": "Content",
+            "required": true,
+            "inline": true,
+            "default": "Lucas Breen"
+        },
+        {
+            "id": "role",
+            "type": "text",
+            "label": "Role / title",
+            "group": "Content",
+            "required": true,
+            "inline": true,
+            "default": "Founder & CEO"
+        },
+        { "$include": "fragments/block-spacing" }
+    ]
+}

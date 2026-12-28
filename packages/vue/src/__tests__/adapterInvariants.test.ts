@@ -1,16 +1,16 @@
 import { Engine } from '@pagekitjs/core';
 import { describe, expect, it } from 'bun:test';
 import {
-    FOOTER_REGION_ID,
-    HEADER_REGION_ID,
+    MAIN_REGION_ID,
     editorPageToStudioPage,
-    extractChromeSectionFromPage,
+    extractRegionsFromPage,
+    manifestToBlockSchemas,
     pageDiffToOps,
     studioPageToEditorPage,
     themeToBlockSchemas,
 } from '../adapter';
 import { applyOpsOptimistically } from '../core/patchOps';
-import type { SectionSchema, StudioPage } from '../types';
+import type { SectionSchema, StudioPage, StudioRegionsMap } from '../types';
 
 const sampleSchemas: Record<string, SectionSchema> = {
     hero: {
@@ -141,7 +141,7 @@ describe('Pagekit Studio Adapter Hard Invariants', () => {
         );
     });
 
-    it('maps theme schemas to BlockSchemas, hiding chrome sections and using global block types', () => {
+    it('maps theme schemas to BlockSchemas with global block types and zero hardcoded chrome filtering', () => {
         const blockSchemas = themeToBlockSchemas(sampleSchemas);
         const types = blockSchemas.map((s) => s.type);
 
@@ -149,10 +149,133 @@ describe('Pagekit Studio Adapter Hard Invariants', () => {
         expect(types).toContain('cta');
         expect(types).toContain('section:faq');
         expect(types).toContain('item');
-        expect(types).not.toContain('section:header');
+        expect(types).toContain('section:header');
 
         const childSchema = blockSchemas.find((s) => s.type === 'cta');
         expect(childSchema?.accepts).toEqual([]);
+    });
+
+    it('round-trips recursive nested container blocks, static blocks, and emits parent_path patch ops', () => {
+        const nestedPage: StudioPage = {
+            schema_version: '2.0',
+            layout: 'page',
+            sections: {
+                sec_hero: {
+                    type: 'hero',
+                    settings: { headline: 'Nested', align: 'center' },
+                    blocks: {
+                        b_title: {
+                            type: 'cta',
+                            static: true,
+                            settings: { label: 'Fixed', url: '/' },
+                        },
+                        b_group: {
+                            type: 'group',
+                            settings: { direction: 'row' },
+                            blocks: {
+                                b_inner: {
+                                    type: 'cta',
+                                    settings: { label: 'Inner', url: '/go' },
+                                },
+                            },
+                            block_order: ['b_inner'],
+                        },
+                    },
+                    block_order: ['b_title', 'b_group'],
+                },
+            },
+            order: ['sec_hero'],
+        };
+
+        const editorPage = studioPageToEditorPage(nestedPage, sampleSchemas);
+        expect(editorPage.blocks['sec_hero.b_title']?.static).toBe(true);
+        expect(editorPage.blocks['sec_hero.b_group']?.children).toEqual([
+            'sec_hero.b_inner',
+        ]);
+        expect(editorPageToStudioPage(editorPage, nestedPage)).toEqual(
+            nestedPage,
+        );
+
+        const nextEditorPage = JSON.parse(JSON.stringify(editorPage));
+        nextEditorPage.blocks['sec_hero.b_inner'].properties.label =
+            'Updated Inner';
+        nextEditorPage.blocks['sec_hero.b_inner2'] = {
+            id: 'sec_hero.b_inner2',
+            type: 'cta',
+            parentId: 'sec_hero.b_group',
+            properties: { label: 'Second', url: '/two' },
+            children: [],
+        };
+        nextEditorPage.blocks['sec_hero.b_group'].children.push(
+            'sec_hero.b_inner2',
+        );
+
+        const ops = pageDiffToOps(null, editorPage, nextEditorPage, nestedPage);
+        expect(
+            ops.some(
+                (o) =>
+                    o.op === 'add_block' &&
+                    o.parent_path?.[0] === 'b_group' &&
+                    o.id === 'b_inner2',
+            ),
+        ).toBe(true);
+        expect(
+            ops.some(
+                (o) =>
+                    o.op === 'set' &&
+                    o.path ===
+                        '/sections/sec_hero/blocks/b_group/blocks/b_inner/settings/label',
+            ),
+        ).toBe(true);
+
+        const applied = applyOpsOptimistically(nestedPage, ops);
+        expect(applied).toEqual(
+            editorPageToStudioPage(nextEditorPage, nestedPage),
+        );
+    });
+
+    it('forwards schema-driven icon, description, previewImageUrl, and nested preset children in manifestToBlockSchemas', () => {
+        const schemas = manifestToBlockSchemas({
+            version: 1,
+            digest: 'd1',
+            blocks: [
+                {
+                    type: 'section:hero',
+                    kind: 'section',
+                    name: 'Hero',
+                    description: 'Opening hero',
+                    icon: '<svg data-custom="hero"/>',
+                    preview_image: '/assets/hero.png',
+                    preview: { settings: { headline: 'Preview' } },
+                    settings: [],
+                    accepts: ['group', 'cta'],
+                    presets: [
+                        {
+                            name: 'Hero with Group',
+                            description: 'Preset desc',
+                            icon: '<svg data-preset="1"/>',
+                            preview_image: '/assets/preset.png',
+                            blocks: [
+                                {
+                                    type: 'group',
+                                    blocks: [{ type: 'cta', settings: { label: 'Go' } }],
+                                },
+                            ],
+                        },
+                    ],
+                },
+            ],
+        });
+
+        expect(schemas[0]?.meta?.icon).toBe('<svg data-custom="hero"/>');
+        expect(schemas[0]?.meta?.description).toBe('Opening hero');
+        expect(schemas[0]?.meta?.previewImageUrl).toBe('/assets/hero.png');
+        expect(schemas[0]?.presets?.[0]?.previewImageUrl).toBe(
+            '/assets/preset.png',
+        );
+        expect(schemas[0]?.presets?.[0]?.children?.[0]?.children?.[0]?.type).toBe(
+            'cta',
+        );
     });
 
     it('satisfies applyOps(p, pageDiffToOps(prev, next)) == editorPageToStudioPage(next) across all Engine commands', () => {
@@ -329,37 +452,25 @@ describe('Pagekit Studio Adapter Hard Invariants', () => {
         );
     });
 
-    it('supports header and footer chrome regions with child blocks and extracts chrome payloads cleanly', () => {
-        const schemasWithChrome: Record<string, SectionSchema> = {
+    it('supports multi-section shared regions and extracts regions cleanly', () => {
+        const schemasWithRegions: Record<string, SectionSchema> = {
             ...sampleSchemas,
+            announcement: {
+                type: 'announcement',
+                name: 'Announcement',
+                settings: [{ id: 'text', type: 'text', default: 'Sale!' }],
+            },
             header: {
                 type: 'header',
                 name: 'Header',
-                settings: [
-                    {
-                        id: 'sticky',
-                        type: 'checkbox',
-                        label: 'Sticky',
-                        default: false,
-                    },
-                ],
+                settings: [{ id: 'sticky', type: 'checkbox', default: false }],
                 blocks: [
                     {
                         type: 'nav_link',
                         name: 'Nav link',
                         settings: [
-                            {
-                                id: 'label',
-                                type: 'text',
-                                label: 'Label',
-                                default: 'Home',
-                            },
-                            {
-                                id: 'url',
-                                type: 'url',
-                                label: 'URL',
-                                default: '/',
-                            },
+                            { id: 'label', type: 'text', default: 'Home' },
+                            { id: 'url', type: 'url', default: '/' },
                         ],
                     },
                 ],
@@ -368,107 +479,68 @@ describe('Pagekit Studio Adapter Hard Invariants', () => {
                 type: 'footer',
                 name: 'Footer',
                 settings: [
-                    {
-                        id: 'copyright',
-                        type: 'text',
-                        label: 'Copyright',
-                        default: '© Acme',
-                    },
-                ],
-                blocks: [
-                    {
-                        type: 'nav_link',
-                        name: 'Footer link',
-                        settings: [
-                            {
-                                id: 'label',
-                                type: 'text',
-                                label: 'Label',
-                                default: 'Privacy',
-                            },
-                            {
-                                id: 'url',
-                                type: 'url',
-                                label: 'URL',
-                                default: '/privacy',
-                            },
-                        ],
-                    },
+                    { id: 'copyright', type: 'text', default: '© Acme' },
                 ],
             },
         };
 
-        const blockSchemas = themeToBlockSchemas(schemasWithChrome, {
-            includeChrome: true,
-        });
-        const headerSchema = blockSchemas.find(
-            (s) => s.type === 'section:header',
-        );
-        expect(headerSchema?.private).toBe(true);
-        expect(headerSchema?.accepts).toContain('nav_link');
-
-        const studioPage = makeSamplePage();
-        const page = studioPageToEditorPage(studioPage, schemasWithChrome, {
+        const regionsInput: StudioRegionsMap = {
             header: {
-                type: 'header',
-                settings: { sticky: true },
-                blocks: {
-                    h1: {
-                        type: 'nav_link',
-                        settings: { label: 'Pricing', url: '/pricing' },
+                id: 'header',
+                name: 'Header',
+                sections: {
+                    promo_1: {
+                        type: 'announcement',
+                        settings: { text: 'Launch week!' },
+                    },
+                    main_header: {
+                        type: 'header',
+                        settings: { sticky: true },
+                        blocks: {
+                            h1: {
+                                type: 'nav_link',
+                                settings: { label: 'Pricing', url: '/pricing' },
+                            },
+                        },
+                        block_order: ['h1'],
                     },
                 },
-                block_order: ['h1'],
+                order: ['promo_1', 'main_header'],
             },
             footer: {
-                type: 'footer',
-                settings: { copyright: '© Pagekit Studio' },
-                blocks: {
-                    f1: {
-                        type: 'nav_link',
-                        settings: { label: 'Terms', url: '/terms' },
+                id: 'footer',
+                name: 'Footer',
+                sections: {
+                    main_footer: {
+                        type: 'footer',
+                        settings: { copyright: '© Pagekit Studio' },
                     },
                 },
-                block_order: ['f1'],
+                order: ['main_footer'],
             },
-        });
+        };
+
+        const studioPage = makeSamplePage();
+        const page = studioPageToEditorPage(
+            studioPage,
+            schemasWithRegions,
+            regionsInput,
+        );
 
         expect(page.regions.map((r) => r.id)).toEqual([
-            HEADER_REGION_ID,
-            'main',
-            FOOTER_REGION_ID,
+            'header',
+            MAIN_REGION_ID,
+            'footer',
         ]);
-        expect(page.blocks.header?.static).toBe(true);
-        expect(page.blocks['header.h1']?.properties.label).toBe('Pricing');
+        expect(page.regions[0]?.blocks).toEqual(['promo_1', 'main_header']);
+        expect(page.blocks['main_header.h1']?.properties.label).toBe('Pricing');
 
         // editorPageToStudioPage only serializes the main region
         expect(editorPageToStudioPage(page, studioPage)).toEqual(studioPage);
 
-        // extractChromeSectionFromPage round-trips header & footer
-        const extractedHeader = extractChromeSectionFromPage(page, 'header');
-        expect(extractedHeader).toEqual({
-            type: 'header',
-            settings: { sticky: true },
-            blocks: {
-                h1: {
-                    type: 'nav_link',
-                    settings: { label: 'Pricing', url: '/pricing' },
-                },
-            },
-            block_order: ['h1'],
-        });
-
-        const extractedFooter = extractChromeSectionFromPage(page, 'footer');
-        expect(extractedFooter).toEqual({
-            type: 'footer',
-            settings: { copyright: '© Pagekit Studio' },
-            blocks: {
-                f1: {
-                    type: 'nav_link',
-                    settings: { label: 'Terms', url: '/terms' },
-                },
-            },
-            block_order: ['f1'],
-        });
+        // extractRegionsFromPage round-trips all non-main regions
+        expect(extractRegionsFromPage(page, regionsInput)).toEqual(
+            regionsInput,
+        );
     });
 });

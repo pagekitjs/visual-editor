@@ -1,0 +1,58 @@
+{
+    "type": "portfolio_filter",
+    "name": "Filterable Portfolio",
+    "description": "Bricknet project gallery with live category filter tabs, search input, and 2-column grid of project_card blocks.",
+    "category": "Sections",
+    "ai": {
+        "purpose": "Interactive filterable and searchable project portfolio grid",
+        "use_when": "Projects or portfolio index page with category tabs and search"
+    },
+    "settings": [
+        {
+            "id": "badge",
+            "type": "text",
+            "label": "Badge",
+            "group": "Content",
+            "default": "Our Projects"
+        },
+        {
+            "id": "heading",
+            "type": "text",
+            "label": "Heading",
+            "group": "Content",
+            "default": "Our Diverse Project Portfolio"
+        },
+        {
+            "id": "categories",
+            "type": "textarea",
+            "label": "Filter tabs (Label|slug per line)",
+            "group": "Content",
+            "default": "All Projects|all\nArchitectural Planning|architectural-planning\nResidential Construction|residential-construction\nRenovation & Remodeling|renovation-remodeling\nCommercial Construction|commercial-construction"
+        },
+        {
+            "id": "show_search",
+            "type": "checkbox",
+            "label": "Show live search input",
+            "group": "Behavior",
+            "default": true
+        },
+        {
+            "id": "search_placeholder",
+            "type": "text",
+            "label": "Search placeholder",
+            "group": "Content",
+            "default": "Search Project..."
+        },
+        { "$include": "fragments/section-appearance" }
+    ],
+    "blocks": [{ "type": "project_card" }, { "type": "@theme" }],
+    "presets": [
+        {
+            "name": "Bricknet Project Portfolio",
+            "blocks": [
+                { "type": "project_card", "settings": { "variant": "portfolio-card", "title": "Skyline Residence", "category": "Residential Construction", "category_slug": "residential-construction", "image": "/_theme/default/assets/images/picture-portfolio-00-2x.webp" } },
+                { "type": "project_card", "settings": { "variant": "portfolio-card", "title": "Pacific Trade Hub", "category": "Commercial Construction", "category_slug": "commercial-construction", "image": "/_theme/default/assets/images/picture-portfolio-02-2x.webp" } }
+            ]
+        }
+    ]
+}

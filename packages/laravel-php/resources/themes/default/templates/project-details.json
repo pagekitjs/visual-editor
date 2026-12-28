@@ -1,0 +1,108 @@
+{
+    "schema_version": "2.0",
+    "layout": "page",
+    "sections": {
+        "project_hero": {
+            "type": "hero",
+            "settings": {
+                "hero_style": "light",
+                "section_background_image": "",
+                "section_overlay_opacity": 0,
+                "section_background_color": { "palette": "background" },
+                "layout_align_x": "stretch",
+                "layout_gap": 36
+            },
+            "blocks": {
+                "top_row": {
+                    "type": "grid",
+                    "settings": { "columns": 2, "column_gap": 40, "row_gap": 24 },
+                    "blocks": {
+                        "ph_title": { "type": "heading", "settings": { "text": "Oakridge Smart Home", "heading_tag": "h1", "typography_preset": "h2" } },
+                        "ph_intro": { "type": "text", "settings": { "content": "<p>Oakridge Smart Home in San Diego combines smart and clean technology, sustainable materials, and redefining modern living.</p>" } }
+                    },
+                    "block_order": ["ph_title", "ph_intro"]
+                },
+                "cover_img": { "type": "image", "settings": { "image": "/_theme/default/assets/images/hero-05-2x.webp", "alt": "Oakridge Smart Home exterior", "aspect_ratio": "64 / 25" } },
+                "meta_grid": {
+                    "type": "grid",
+                    "settings": { "columns": 4, "column_gap": 32, "row_gap": 24 },
+                    "blocks": {
+                        "mi1": { "type": "meta_item", "settings": { "label": "Service", "value": "Residential Construction" } },
+                        "mi2": { "type": "meta_item", "settings": { "label": "Date", "value": "June 2025" } },
+                        "mi3": { "type": "meta_item", "settings": { "label": "Location", "value": "San Diego, CA" } },
+                        "mi4": { "type": "meta_item", "settings": { "label": "Client", "value": "Kevin & Marissa Lake" } }
+                    },
+                    "block_order": ["mi1", "mi2", "mi3", "mi4"]
+                },
+                "meta_div": { "type": "divider", "settings": {} }
+            },
+            "block_order": ["top_row", "cover_img", "meta_grid", "meta_div"]
+        },
+        "project_body": {
+            "type": "columns",
+            "settings": { "ratio": "1-3", "column_gap": 64 },
+            "blocks": {
+                "value_sidebar": {
+                    "type": "meta_item",
+                    "settings": { "label": "Project Value", "value": "$1.2 Million", "accent": true }
+                },
+                "editorial_col": {
+                    "type": "group",
+                    "settings": { "direction": "column", "gap": 32 },
+                    "blocks": {
+                        "ed_about": { "type": "text", "settings": { "prose": true, "content": "<h2>About Project</h2><p>The Oakridge Smart Home project began with a clear client vision: a tech-integrated, future-ready home that harmonizes comfort, design, and sustainability. Our team worked closely with the Lakes to create a custom build featuring solar panels, home automation, energy-efficient HVAC, and minimalist interiors.</p>" } },
+                        "ed_fig": { "type": "image", "settings": { "image": "/_theme/default/assets/images/hero-06-2x.webp", "alt": "Oakridge Smart Home interior", "aspect_ratio": "16 / 9" } },
+                        "ed_wp_h": { "type": "heading", "settings": { "text": "Work Process", "heading_tag": "h3", "typography_preset": "h3" } },
+                        "ed_wp_list": { "type": "list", "settings": { "style": "dot", "items": "Client Consultation & Concept Development\nArchitectural Design & Smart Planning\nConstruction & Systems Integration\nFinal Walkthrough & Training" } },
+                        "ed_hl_h": { "type": "heading", "settings": { "text": "Completed Highlights", "heading_tag": "h3", "typography_preset": "h3" } },
+                        "ed_hl_grid": {
+                            "type": "grid",
+                            "settings": { "columns": 2, "column_gap": 24, "row_gap": 24 },
+                            "blocks": {
+                                "hl1": { "type": "image", "settings": { "image": "/_theme/default/assets/images/highlights-01-2x.webp", "alt": "Highlight 01", "aspect_ratio": "492 / 240" } },
+                                "hl2": { "type": "image", "settings": { "image": "/_theme/default/assets/images/highlights-02-2x.webp", "alt": "Highlight 02", "aspect_ratio": "492 / 240" } },
+                                "hl3": { "type": "image", "settings": { "image": "/_theme/default/assets/images/highlights-03-2x.webp", "alt": "Highlight 03", "aspect_ratio": "492 / 240" } },
+                                "hl4": { "type": "image", "settings": { "image": "/_theme/default/assets/images/highlights-04-2x.webp", "alt": "Highlight 04", "aspect_ratio": "492 / 240" } }
+                            },
+                            "block_order": ["hl1", "hl2", "hl3", "hl4"]
+                        },
+                        "ed_quote": { "type": "quote", "settings": { "headline": "", "body": "Working with Bricknet was an outstanding experience. From design to final handover, they delivered everything we imagined, if not more. The smart features are seamless, and the finishes are top-notch. It truly feels like home.", "author": "Kevin Lake", "role": "Homeowner", "show_icon": false } }
+                    },
+                    "block_order": ["ed_about", "ed_fig", "ed_wp_h", "ed_wp_list", "ed_hl_h", "ed_hl_grid", "ed_quote"]
+                }
+            },
+            "block_order": ["value_sidebar", "editorial_col"]
+        },
+        "related_projects": {
+            "type": "card_grid",
+            "settings": {
+                "badge": "",
+                "heading": "Related Projects",
+                "subtitle": "",
+                "header_align": "center",
+                "columns": 3
+            },
+            "blocks": {
+                "rp1": { "type": "project_card", "settings": { "variant": "portfolio-card", "title": "Skyline Residence", "category": "Residential Construction", "image": "/_theme/default/assets/images/picture-blog-00-2x.webp", "cta_label": "See Details", "url": "/project-details" } },
+                "rp2": { "type": "project_card", "settings": { "variant": "portfolio-card", "title": "Elm Street Renovation", "category": "Renovation & Remodeling", "image": "/_theme/default/assets/images/picture-fp-01-2x.webp", "cta_label": "See Details", "url": "/project-details" } },
+                "rp3": { "type": "project_card", "settings": { "variant": "portfolio-card", "title": "Eastpoint Family Home", "category": "Residential Construction", "image": "/_theme/default/assets/images/picture-portfolio-05-2x.webp", "cta_label": "See Details", "url": "/project-details" } }
+            },
+            "block_order": ["rp1", "rp2", "rp3"]
+        },
+        "cta_dual": {
+            "type": "cta_banner",
+            "settings": {
+                "layout": "centered",
+                "heading": "Let's Build What's Next",
+                "subtitle": "Ready to start your own project or curious about what else we've built? Explore more of our work or connect with the Bricknet team.",
+                "section_background_color": { "palette": "color2" }
+            },
+            "blocks": {
+                "cb1": { "type": "button", "settings": { "label": "View More Project", "url": "/projects", "variant": "solid-white" } },
+                "cb2": { "type": "button", "settings": { "label": "Contact Our Team", "url": "/contact", "variant": "outline-white" } }
+            },
+            "block_order": ["cb1", "cb2"]
+        }
+    },
+    "order": ["project_hero", "project_body", "related_projects", "cta_dual"]
+}

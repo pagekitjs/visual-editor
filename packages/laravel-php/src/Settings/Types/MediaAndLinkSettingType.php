@@ -3,8 +3,10 @@
 namespace PagekitStudio\Settings\Types;
 
 use PagekitStudio\Data\ValidationIssue;
+use PagekitStudio\Rendering\HydrationContext;
 use PagekitStudio\Settings\AbstractSettingType;
 use PagekitStudio\Settings\SettingContext;
+use PagekitStudio\Themes\TokenNamespace;
 
 final class MediaAndLinkSettingType extends AbstractSettingType
 {
@@ -80,13 +82,22 @@ final class MediaAndLinkSettingType extends AbstractSettingType
         return [];
     }
 
-    public function toCss(mixed $value, array $definition): ?string
+    public function toCss(mixed $value, array $definition, ?TokenNamespace $tokens = null): ?string
     {
         if ($this->typeName === 'font' && is_string($value) && trim($value) !== '') {
             return $this->sanitizeCssValue($value);
         }
 
         return null;
+    }
+
+    public function hydrate(mixed $value, array $definition, HydrationContext $context): mixed
+    {
+        if ($this->typeName === 'link_list' && is_string($value)) {
+            return $context->resolveMenu($value);
+        }
+
+        return $value;
     }
 
     public function ui(): array

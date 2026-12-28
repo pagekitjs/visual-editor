@@ -1,60 +1,41 @@
 {
     "type": "menu",
-    "name": "Menu",
+    "name": "Navigation Menu",
+    "description": "Navigation links supporting Bricknet glass pill nav, inline nav, or footer columns.",
     "category": "Navigation",
     "settings": [
         {
+            "id": "heading",
+            "type": "text",
+            "label": "Column heading (for footer columns)",
+            "group": "Content",
+            "default": ""
+        },
+        {
             "id": "menu",
             "type": "link_list",
-            "label": "Menu",
+            "label": "Menu handle",
             "group": "Content",
             "default": "main-menu"
         },
         {
-            "id": "heading",
-            "type": "text",
-            "label": "Column heading (optional)",
+            "id": "fallback_links",
+            "type": "textarea",
+            "label": "Default links (Label|URL per line when menu is empty)",
             "group": "Content",
-            "inline": true,
-            "default": ""
+            "default": "Home|/\nAbout|/about\nProjects|/projects\nContact Us|/contact"
         },
         {
             "id": "layout",
             "type": "select",
-            "variant": "segment",
             "label": "Layout",
-            "group": "Layout",
-            "default": "inline",
+            "group": "Appearance",
+            "default": "pill-glass",
             "options": [
+                { "label": "Glass Pill (Header)", "value": "pill-glass" },
                 { "label": "Inline", "value": "inline" },
-                { "label": "Stacked", "value": "stacked" },
-                { "label": "Drawer", "value": "drawer" }
+                { "label": "Footer Column", "value": "footer-column" }
             ]
-        },
-        {
-            "id": "alignment",
-            "type": "text_alignment",
-            "variant": "text",
-            "label": "Alignment",
-            "group": "Layout",
-            "default": "left"
-        },
-        {
-            "id": "gap",
-            "type": "range",
-            "label": "Item gap",
-            "group": "Layout",
-            "min": 4,
-            "max": 48,
-            "step": 2,
-            "unit": "px",
-            "default": 20
-        },
-        {
-            "id": "text_color",
-            "type": "palette_color",
-            "label": "Text color",
-            "group": "Appearance"
         },
         { "$include": "fragments/block-spacing" }
     ]

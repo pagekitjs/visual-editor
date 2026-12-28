@@ -1,0 +1,100 @@
+{
+    "schema_version": "2.0",
+    "layout": "page",
+    "sections": {
+        "hero": {
+            "type": "hero",
+            "settings": {
+                "hero_style": "media",
+                "section_background_image": "/_theme/default/assets/images/hero-03-2x.webp",
+                "section_overlay_opacity": 40,
+                "section_text_over_media": "light",
+                "layout_align_x": "center",
+                "layout_gap": 28
+            },
+            "blocks": {
+                "pr_badge": { "type": "badge", "settings": { "text": "Our Portfolio", "variant": "hero-dot-light" } },
+                "pr_title": { "type": "heading", "settings": { "text": "Spaces Built to Inspire and Endure", "heading_tag": "h1", "typography_preset": "h1", "alignment": "center", "max_width": 1120 } },
+                "pr_sub": { "type": "text", "settings": { "content": "<p>Explore residential, commercial, and renovation builds delivered with architectural precision.</p>", "alignment": "center", "max_width": 750 } }
+            },
+            "block_order": ["pr_badge", "pr_title", "pr_sub"]
+        },
+        "recent_works": {
+            "type": "featured_carousel",
+            "settings": {
+                "badge": "Our Recent Work",
+                "heading": "",
+                "subtitle": "",
+                "mode": "fade",
+                "pagination_style": "dots",
+                "show_arrows": false,
+                "section_background_color": { "palette": "background" }
+            },
+            "blocks": {
+                "rw1": { "type": "project_card", "settings": { "variant": "recent-slide", "title": "Oakridge Smart Home", "client": "Kevin & Marissa Lake", "location": "San Diego, CA", "year": "June 2025", "category": "Residential Construction", "description": "A modern two-story smart home featuring energy-efficient systems, open-concept living, and sustainable materials.", "image": "/_theme/default/assets/images/hero-04-2x.webp", "cta_label": "See Details", "url": "/project-details" } },
+                "rw2": { "type": "project_card", "settings": { "variant": "recent-slide", "title": "Riverfront Commercial Plaza", "client": "Michael Chen & Associates", "location": "Portland, OR", "year": "September 2025", "category": "Commercial Development", "description": "An innovative mixed-use commercial plaza featuring sustainable architecture, riverside dining venues, and premium office spaces.", "image": "/_theme/default/assets/images/hero-02-2x.webp", "cta_label": "See Details", "url": "/project-details" } },
+                "rw3": { "type": "project_card", "settings": { "variant": "recent-slide", "title": "Mountain View Residences", "client": "Sarah Williams Design Group", "location": "Denver, CO", "year": "March 2026", "category": "Multi-Family Housing", "description": "A luxury apartment complex featuring panoramic mountain views, state-of-the-art amenities, and eco-friendly design elements.", "image": "/_theme/default/assets/images/hero-03-2x.webp", "cta_label": "See Details", "url": "/project-details" } }
+            },
+            "block_order": ["rw1", "rw2", "rw3"]
+        },
+        "featured_dark": {
+            "type": "card_grid",
+            "settings": {
+                "badge": "",
+                "heading": "Featured Projects",
+                "subtitle": "",
+                "header_align": "center",
+                "columns": 3,
+                "section_background_color": { "palette": "foreground" }
+            },
+            "blocks": {
+                "fd1": { "type": "project_card", "settings": { "variant": "dark-grid", "title": "StoneCore Office Park", "category": "Commercial Construction", "client": "StoneCore Real Estate", "location": "Austin, TX", "year": "2025", "image": "/_theme/default/assets/images/picture-fp-00-2x.webp", "cta_label": "See Details", "url": "/project-details" } },
+                "fd2": { "type": "project_card", "settings": { "variant": "dark-grid", "title": "Elm Street Renovation", "category": "Renovation & Remodeling", "client": "City of Boulder", "location": "Boulder, CO", "year": "2025", "image": "/_theme/default/assets/images/picture-fp-01-2x.webp", "cta_label": "See Details", "url": "/project-details" } },
+                "fd3": { "type": "project_card", "settings": { "variant": "dark-grid", "title": "Horizon Mall Expansion", "category": "Commercial Construction", "client": "Horizon Property Group", "location": "Phoenix, AZ", "year": "2025", "image": "/_theme/default/assets/images/picture-fp-02-2x.webp", "cta_label": "See Details", "url": "/project-details" } }
+            },
+            "block_order": ["fd1", "fd2", "fd3"]
+        },
+        "portfolio": {
+            "type": "portfolio_filter",
+            "settings": {
+                "badge": "Our Projects",
+                "heading": "Our Diverse Project Portfolio",
+                "show_search": true
+            },
+            "blocks": {
+                "pf1": { "type": "project_card", "settings": { "variant": "portfolio-card", "title": "Skyline Residence", "category": "Residential Construction", "category_slug": "residential-construction", "image": "/_theme/default/assets/images/picture-portfolio-00-2x.webp", "cta_label": "See Details", "url": "/project-details" } },
+                "pf2": { "type": "project_card", "settings": { "variant": "portfolio-card", "title": "Meadowview Apartments", "category": "Residential Construction", "category_slug": "residential-construction", "image": "/_theme/default/assets/images/picture-portfolio-01-2x.webp", "cta_label": "See Details", "url": "/project-details" } },
+                "pf3": { "type": "project_card", "settings": { "variant": "portfolio-card", "title": "Pacific Trade Hub", "category": "Commercial Construction", "category_slug": "commercial-construction", "image": "/_theme/default/assets/images/picture-portfolio-02-2x.webp", "cta_label": "See Details", "url": "/project-details" } },
+                "pf4": { "type": "project_card", "settings": { "variant": "portfolio-card", "title": "Downtown Plaza Upgrade", "category": "Renovation & Remodeling", "category_slug": "renovation-remodeling", "image": "/_theme/default/assets/images/picture-portfolio-03-2x.webp", "cta_label": "See Details", "url": "/project-details" } },
+                "pf5": { "type": "project_card", "settings": { "variant": "portfolio-card", "title": "GreenTower Offices", "category": "Architectural Planning", "category_slug": "architectural-planning", "image": "/_theme/default/assets/images/picture-portfolio-04-2x.webp", "cta_label": "See Details", "url": "/project-details" } },
+                "pf6": { "type": "project_card", "settings": { "variant": "portfolio-card", "title": "Eastpoint Family Home", "category": "Residential Construction", "category_slug": "residential-construction", "image": "/_theme/default/assets/images/picture-portfolio-05-2x.webp", "cta_label": "See Details", "url": "/project-details" } }
+            },
+            "block_order": ["pf1", "pf2", "pf3", "pf4", "pf5", "pf6"]
+        },
+        "partners": {
+            "type": "logo_strip",
+            "settings": { "heading": "Trusted by Industry Leaders" },
+            "blocks": {
+                "pl1": { "type": "partner_logo", "settings": { "image": "/_theme/default/assets/images/logo-01-2x.webp", "alt": "Partner 01" } },
+                "pl2": { "type": "partner_logo", "settings": { "image": "/_theme/default/assets/images/logo-02-2x.webp", "alt": "Partner 02" } },
+                "pl3": { "type": "partner_logo", "settings": { "image": "/_theme/default/assets/images/logo-03-2x.webp", "alt": "Partner 03" } },
+                "pl4": { "type": "partner_logo", "settings": { "image": "/_theme/default/assets/images/logo-04-2x.webp", "alt": "Partner 04" } },
+                "pl5": { "type": "partner_logo", "settings": { "image": "/_theme/default/assets/images/logo-05-2x.webp", "alt": "Partner 05" } }
+            },
+            "block_order": ["pl1", "pl2", "pl3", "pl4", "pl5"]
+        },
+        "cta": {
+            "type": "cta_banner",
+            "settings": {
+                "layout": "centered",
+                "heading": "Ready to Build Something Remarkable?",
+                "section_background_color": { "palette": "color2" }
+            },
+            "blocks": {
+                "cta_b1": { "type": "button", "settings": { "label": "Start Your Project", "url": "/contact", "variant": "solid-white" } }
+            },
+            "block_order": ["cta_b1"]
+        }
+    },
+    "order": ["hero", "recent_works", "featured_dark", "portfolio", "partners", "cta"]
+}

@@ -3,18 +3,35 @@
   "layout": "theme",
   "sections": {
     "hero_1": {
-      "type": "section:hero",
+      "type": "hero",
       "settings": {
         "heading": "Welcome to Pagekit Studio",
         "subheading": "Visual themes powered by JSON Schemas and Liquid."
       },
       "blocks": {
-        "cta_1": {
-          "type": "button",
+        "title_1": {
+          "type": "heading",
+          "static": true,
           "settings": {
-            "label": "Get started",
-            "url": "https://pagekit-studio.dev"
+            "text": "@page.title"
           }
+        },
+        "group_1": {
+          "type": "group",
+          "settings": {
+            "direction": "row",
+            "gap": 12
+          },
+          "blocks": {
+            "cta_1": {
+              "type": "button",
+              "settings": {
+                "label": "Get started",
+                "url": "https://pagekit-studio.dev"
+              }
+            }
+          },
+          "block_order": ["cta_1"]
         },
         "note_1": {
           "type": "text",
@@ -24,15 +41,8 @@
           }
         }
       },
-      "block_order": ["cta_1", "note_1"]
-    },
-    "footer_1": {
-      "type": "section:footer",
-      "disabled": false,
-      "settings": {
-        "copyright": "2026 Pagekit Studio"
-      }
+      "block_order": ["title_1", "group_1", "note_1"]
     }
   },
-  "order": ["hero_1", "footer_1"]
+  "order": ["hero_1"]
 }

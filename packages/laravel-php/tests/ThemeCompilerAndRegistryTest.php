@@ -5,18 +5,19 @@ namespace PagekitStudio\Tests;
 use InvalidArgumentException;
 use Orchestra\Testbench\TestCase;
 use PagekitStudio\Data\ThemePackage;
-use PagekitStudio\Pages\RichTextSanitizer;
-use PagekitStudio\Pages\UrlSettingValidator;
 use PagekitStudio\Liquid\Drops\BlockDrop;
 use PagekitStudio\Liquid\Drops\ColorDrop;
 use PagekitStudio\Liquid\Drops\SectionDrop;
 use PagekitStudio\Liquid\Drops\ThemeDrop;
 use PagekitStudio\Liquid\ThemeLiquidEnvironmentFactory;
+use PagekitStudio\Pages\RichTextSanitizer;
+use PagekitStudio\Pages\UrlSettingValidator;
 use PagekitStudio\Settings\SettingContext;
 use PagekitStudio\Settings\SettingTypeRegistry;
 use PagekitStudio\Support\Color\ColorMath;
 use PagekitStudio\Themes\Compiler\ThemeCompileException;
 use PagekitStudio\Themes\Compiler\ThemeCompiler;
+use PagekitStudio\Themes\TokenNamespace;
 
 class ThemeCompilerAndRegistryTest extends TestCase
 {
@@ -42,7 +43,10 @@ class ThemeCompilerAndRegistryTest extends TestCase
         $this->assertSame([], $registry->validate('#111827', ['type' => 'palette_color'], '/bg', $ctx));
         $this->assertNotEmpty($registry->validate('red; } body { display:none', ['type' => 'palette_color'], '/bg', $ctx));
 
-        $this->assertSame('var(--yp-palette-background)', $registry->toCss(['palette' => 'background'], ['type' => 'palette_color']));
+        $this->assertSame('var(--theme-palette-background)', $registry->toCss(['palette' => 'background'], ['type' => 'palette_color']));
+        $this->assertSame('var(--brand-palette-background)', $registry->toCss(['palette' => 'background'], ['type' => 'palette_color'], TokenNamespace::fromString('--brand-')));
+        $this->assertSame([], $registry->validate('var(--any-custom-token)', ['type' => 'color'], '/c', $ctx));
+        $this->assertSame('var(--any-custom-token)', $registry->toCss('var(--any-custom-token)', ['type' => 'color']));
         $this->assertNull($registry->toCss('#111; }</style><script>alert(1)</script>', ['type' => 'color']));
     }
 
@@ -84,7 +88,6 @@ class ThemeCompilerAndRegistryTest extends TestCase
                     ],
                 ],
                 'web' => '<section {{ section.editor_attributes }}>{% blocks %}</section>',
-                'email' => null,
                 'style' => null,
             ],
         ], [
@@ -138,7 +141,6 @@ class ThemeCompilerAndRegistryTest extends TestCase
                     'settings' => [['$include' => 'fragments/a']],
                 ],
                 'web' => '<section></section>',
-                'email' => null,
                 'style' => null,
             ],
         ]);
@@ -158,7 +160,6 @@ class ThemeCompilerAndRegistryTest extends TestCase
                     'settings' => [['id' => 'headline', 'type' => 'text', 'required' => true]],
                 ],
                 'web' => '<section></section>',
-                'email' => null,
                 'style' => null,
             ],
         ]);
@@ -207,7 +208,7 @@ class ThemeCompilerAndRegistryTest extends TestCase
 
         $out = $env->parseString("{% blocks %}|{% render 'contrast', bg: section.settings.bg %}|{{ 'base.css' | asset_url }}")->render($ctx);
 
-        $this->assertSame('<h1 data-block="hero1.b1">Hi</h1>|fallback|/_theme/abc123/assets/base.css', $out);
+        $this->assertSame('<h1 data-block="hero1.b1">Hi</h1>|fallback|/_theme/t1/abc123/assets/base.css', $out);
     }
 
     /**

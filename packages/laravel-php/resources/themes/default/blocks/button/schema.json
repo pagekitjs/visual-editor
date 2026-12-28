@@ -1,6 +1,7 @@
 {
     "type": "button",
     "name": "Button",
+    "description": "Bricknet CTA button with solid, outline, link, and header CTA variants.",
     "category": "Content",
     "settings": [
         {
@@ -10,7 +11,7 @@
             "group": "Content",
             "required": true,
             "inline": true,
-            "default": "Get Started",
+            "default": "Get a Free Quote",
             "max_length": 60
         },
         {
@@ -29,18 +30,27 @@
             "default": false
         },
         {
-            "id": "style",
+            "id": "variant",
             "type": "select",
-            "variant": "segment",
             "label": "Style",
             "group": "Appearance",
-            "default": "primary",
+            "default": "solid-dark",
             "options": [
-                { "label": "Primary", "value": "primary" },
-                { "label": "Secondary", "value": "secondary" },
-                { "label": "Outline", "value": "outline" },
-                { "label": "Link", "value": "link" }
+                { "label": "Solid Dark Navy", "value": "solid-dark" },
+                { "label": "Solid White", "value": "solid-white" },
+                { "label": "Solid Orange", "value": "solid-orange" },
+                { "label": "Outline Dark", "value": "outline-dark" },
+                { "label": "Outline White", "value": "outline-white" },
+                { "label": "Text Link", "value": "link" },
+                { "label": "Header Underline CTA", "value": "header-cta" }
             ]
+        },
+        {
+            "id": "show_arrow",
+            "type": "checkbox",
+            "label": "Show trailing arrow icon",
+            "group": "Appearance",
+            "default": true
         },
         {
             "id": "size",
@@ -61,37 +71,6 @@
             "label": "Full width",
             "group": "Layout",
             "default": false
-        },
-        {
-            "id": "alignment",
-            "type": "text_alignment",
-            "variant": "text",
-            "label": "Alignment",
-            "group": "Layout",
-            "default": "center"
-        },
-        {
-            "id": "background_color",
-            "type": "palette_color",
-            "label": "Background color",
-            "group": "Appearance"
-        },
-        {
-            "id": "text_color",
-            "type": "palette_color",
-            "label": "Text color",
-            "group": "Appearance"
-        },
-        {
-            "id": "border_radius",
-            "type": "range",
-            "label": "Corner radius",
-            "group": "Appearance",
-            "min": 0,
-            "max": 48,
-            "step": 2,
-            "unit": "px",
-            "default": 8
         },
         { "$include": "fragments/block-spacing" }
     ]

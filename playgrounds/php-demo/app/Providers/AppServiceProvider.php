@@ -2,23 +2,21 @@
 
 namespace App\Providers;
 
-use App\Studio\DemoDocumentRepository;
 use App\Studio\DemoMenuResolver;
-use App\Studio\DemoSectionRenderer;
-use App\Studio\DemoSectionSchemaRepository;
+use App\Studio\DemoRenderContextProvider;
 use App\Studio\DemoTenantContext;
-use App\Studio\DemoThemeSettingsRepository;
+use App\Studio\EloquentPageStore;
+use App\Studio\EloquentThemeSettingsStore;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
-use PagekitStudio\Contracts\DocumentRepository;
 use PagekitStudio\Contracts\MenuResolver;
-use PagekitStudio\Contracts\SectionRenderer;
-use PagekitStudio\Contracts\SectionSchemaRepository;
+use PagekitStudio\Contracts\PageStore;
+use PagekitStudio\Contracts\RenderContextProvider;
 use PagekitStudio\Contracts\TenantContext;
-use PagekitStudio\Contracts\ThemeSettingsRepository;
+use PagekitStudio\Contracts\ThemeSettingsStore;
 use PagekitStudio\Storage\Contracts\ThemeStorage;
 use PagekitStudio\Storage\Drivers\LocalDirectoryThemeStorage;
 
@@ -33,10 +31,9 @@ class AppServiceProvider extends ServiceProvider
             resource_path('themes'),
         ));
         $this->app->singleton(TenantContext::class, DemoTenantContext::class);
-        $this->app->singleton(SectionSchemaRepository::class, DemoSectionSchemaRepository::class);
-        $this->app->singleton(DocumentRepository::class, DemoDocumentRepository::class);
-        $this->app->singleton(ThemeSettingsRepository::class, DemoThemeSettingsRepository::class);
-        $this->app->singleton(SectionRenderer::class, DemoSectionRenderer::class);
+        $this->app->singleton(PageStore::class, EloquentPageStore::class);
+        $this->app->singleton(ThemeSettingsStore::class, EloquentThemeSettingsStore::class);
+        $this->app->singleton(RenderContextProvider::class, DemoRenderContextProvider::class);
         $this->app->singleton(MenuResolver::class, DemoMenuResolver::class);
     }
 

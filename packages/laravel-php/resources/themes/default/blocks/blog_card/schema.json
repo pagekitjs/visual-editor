@@ -1,0 +1,71 @@
+{
+    "type": "blog_card",
+    "name": "Blog Article Card",
+    "description": "Bricknet blog article card in featured (with cover image) or compact list variant.",
+    "category": "Cards",
+    "settings": [
+        {
+            "id": "variant",
+            "type": "select",
+            "label": "Variant",
+            "group": "Appearance",
+            "default": "featured",
+            "options": [
+                { "label": "Featured (with image)", "value": "featured" },
+                { "label": "Compact (list item)", "value": "compact" }
+            ]
+        },
+        {
+            "id": "image",
+            "type": "image",
+            "label": "Cover image (featured)",
+            "group": "Media",
+            "default": "/_theme/default/assets/images/picture-blog-01-2x.webp"
+        },
+        {
+            "id": "category",
+            "type": "text",
+            "label": "Category",
+            "group": "Content",
+            "default": "Client Guide"
+        },
+        {
+            "id": "date",
+            "type": "text",
+            "label": "Published date",
+            "group": "Content",
+            "default": "September 16, 2025"
+        },
+        {
+            "id": "title",
+            "type": "text",
+            "label": "Article title",
+            "group": "Content",
+            "required": true,
+            "inline": true,
+            "default": "Choosing the Right Contractor for Your Project"
+        },
+        {
+            "id": "author",
+            "type": "text",
+            "label": "Author",
+            "group": "Content",
+            "default": "Albert Sandy"
+        },
+        {
+            "id": "read_time",
+            "type": "text",
+            "label": "Read time",
+            "group": "Content",
+            "default": "10 minutes reading"
+        },
+        {
+            "id": "url",
+            "type": "url",
+            "label": "Article URL",
+            "group": "Content",
+            "default": "/project-details"
+        },
+        { "$include": "fragments/block-spacing" }
+    ]
+}

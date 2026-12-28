@@ -1,15 +1,13 @@
-<section class="yp-section yp-columns" {{ section.editor_attributes }} {% if section.inline_style != blank %}style="{{ section.inline_style }}"{% endif %}>
-  <div class="yp-container">
-    {% if section.settings.heading != blank %}
-      <h2 class="yp-columns__heading">{{ section.settings.heading }}</h2>
-    {% endif %}
-    <div class="yp-columns__grid" style="--yp-cols: {{ section.settings.column_count | default: 3 }};">
-      {% for block in section.blocks %}
-        <div class="yp-columns__item" {{ block.editor_attributes }}>
-          <h3>{{ block.settings.title }}</h3>
-          <p>{{ block.settings.body }}</p>
-        </div>
-      {% endfor %}
-    </div>
+{%- assign tpl = 'minmax(0, 1fr) minmax(0, 1fr)' -%}
+{%- case section.settings.ratio -%}
+  {%- when '1-2' -%}{%- assign tpl = 'minmax(0, 1fr) minmax(0, 2fr)' -%}
+  {%- when '2-1' -%}{%- assign tpl = 'minmax(0, 2fr) minmax(0, 1fr)' -%}
+  {%- when '1-3' -%}{%- assign tpl = 'minmax(0, 260px) minmax(0, 1fr)' -%}
+  {%- when '42-58' -%}{%- assign tpl = 'minmax(0, 0.85fr) minmax(0, 1.15fr)' -%}
+{%- endcase -%}
+{%- capture children -%}
+  <div class="pk-columns" style="--columns-template:{{ tpl }};--columns-gap:{{ section.settings.column_gap | default: 80 }}px;--columns-align:{{ section.settings.vertical_align | default: 'start' }};">
+    {%- blocks -%}
   </div>
-</section>
+{%- endcapture -%}
+{% render 'section-shell', section: section, theme: theme, children: children %}

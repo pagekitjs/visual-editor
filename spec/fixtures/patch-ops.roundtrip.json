@@ -9,13 +9,21 @@
     {
       "op": "add_section",
       "id": "hero_1",
-      "type": "section:hero",
+      "type": "hero",
       "settings": { "heading": "Initial" },
       "index": 0
     },
     {
       "op": "add_block",
       "section": "hero_1",
+      "id": "group_1",
+      "type": "group",
+      "settings": { "direction": "row" }
+    },
+    {
+      "op": "add_block",
+      "section": "hero_1",
+      "parent_path": ["group_1"],
       "id": "cta_1",
       "type": "button",
       "settings": { "label": "Click" }
@@ -26,25 +34,31 @@
       "value": "Updated"
     },
     {
+      "op": "set",
+      "path": "/sections/hero_1/blocks/group_1/blocks/cta_1/settings/label",
+      "value": "Get started"
+    },
+    {
       "op": "toggle_disabled",
       "section": "hero_1",
+      "parent_path": ["group_1"],
       "block": "cta_1",
       "disabled": true
     },
     {
       "op": "add_section",
-      "id": "footer_1",
-      "type": "section:footer",
+      "id": "cta_2",
+      "type": "cta_banner",
       "settings": {}
     },
     {
       "op": "move",
-      "section": "footer_1",
+      "section": "cta_2",
       "index": 0
     },
     {
       "op": "remove",
-      "section": "footer_1"
+      "section": "cta_2"
     }
   ],
   "expected_order": ["hero_1"],

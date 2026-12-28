@@ -1,0 +1,16 @@
+{%- assign lines = block.settings.value | split: '
+' -%}
+<div
+  class="bn-contact-info bn-contact-info--{{ block.settings.variant | default: 'stacked' }}"
+  {{ block.editor_attributes }}
+>
+  <h3 class="bn-contact-info__label">{{ block.settings.label }}</h3>
+  <div style="display:flex;flex-direction:column;gap:8px;">
+    {%- for line in lines -%}
+      {%- assign clean = line | strip -%}
+      {%- if clean != blank -%}
+        <p class="bn-contact-info__value">{{ clean }}</p>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</div>

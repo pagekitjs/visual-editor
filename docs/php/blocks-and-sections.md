@@ -1,67 +1,96 @@
-# Blocks & Sections
+# Blocks, Sections, Regions & Dynamic Sources
 
-The package enforces themes **Section vs Block** separation cleanly via `BlockManifest` and Pagekit's `blockFilterFunction`:
+Pagekit Studio enforces a clean **Layout → Regions & Templates → Sections → Reusable / Nested / Static Blocks** architecture powered by **sandboxed Shopify Liquid** and `spec/` JSON Schemas.
 
 | Kind | Where It Lives | Where It Can Be Added |
 |---|---|---|
-| **Section** (`section:<type>`) | `sections/<type>/` | Root of a region (`main`) only; cannot nest inside other sections/blocks (`rejects: ['section:*']`) |
-| **Public Block** (`<type>`) | `blocks/<type>/` | Inside any section that declares `{ "type": "@theme" }` (or lists it explicitly) |
-| **Private Block** (`_<type>`) | `blocks/_<type>/` | Only inside sections that explicitly list `{ "type": "_<type>" }` |
-| **Static Chrome** (`header`, `footer`) | `sections/header/`, `sections/footer/` | Dedicated chrome regions outside `main`; cannot be duplicated or deleted |
+| **Region** (`regions/<id>.json`) | `regions/<id>.json` | Rendered in layouts via `{% region '<id>' %}`; holds multiple user-managed sections (e.g., `announcement_bar` + `header`) |
+| **Section** (`section:<type>`) | `sections/<type>/` | Root of any matching region (`main`, `header`, `footer`, etc., governed by `enabled_on` / `disabled_on`); cannot nest inside sections/blocks (`rejects: ['section:*']`) |
+| **Public Block** (`<type>`) | `blocks/<type>/` | Inside any section or container block declaring `{ "type": "@theme" }` (or listing it explicitly) |
+| **Container Block** (`<type>`) | `blocks/<type>/` | A block that declares `blocks` / `accepts` and renders child blocks via `{% content_for 'blocks' %}` (or `{% blocks %}`), up to 8 levels deep |
+| **Private Block** (`_<type>`) | `blocks/_<type>/` | Only inside sections or container blocks that explicitly list `{ "type": "_<type>" }` |
+| **Static Block** | Any `blocks/<type>/` | Placed by the theme developer via `{% content_for 'block', type: '<type>', id: '<id>' %}` — fixed position, settings remain editable in the studio |
 
-## Registering Blocks Programmatically
+## Schema-Driven Icons & Previews
 
-In addition to theme files, host apps can register blocks via PHP or config.
+Icons, descriptions, categories, `preview_image`, and `preview` settings are declared directly in `schema.json` (and on `presets[]`) — nothing is hardcoded in `@pagekitjs/visual-studio`:
 
-### Via `BlockDefinition` Builder
+```json
+{
+  "type": "button",
+  "name": "Button",
+  "description": "Call-to-action button",
+  "icon": "<svg viewBox=\"0 0 24 24\">...</svg>",
+  "category": "Content",
+  "preview_image": "assets/previews/button.png",
+  "preview": {
+    "settings": { "label": "Get Started", "style": "primary" }
+  },
+  "settings": [ ... ]
+}
+```
+
+## Nested Container Blocks
+
+Any block in `blocks/<type>/` becomes a container block by declaring `blocks` (or `accepts`) in `schema.json` and rendering `{% content_for 'blocks' %}` in `web.liquid`:
+
+```liquid
+<div class="yp-group" {{ block.editor_attributes }}>
+  {% content_for 'blocks' %}
+</div>
+```
+
+## Static Blocks (Shopify-Idiomatic)
+
+Any block can be placed statically in a section or container template without creating a separate block class:
+
+```liquid
+{% content_for 'block', type: 'heading', id: 'hero_title' %}
+```
+
+Users can edit the block's settings and toggle visibility, but cannot move or delete it.
+
+## Dynamic Sources (`@path.to.value`)
+
+Settings can bind declaratively to whitelisted `DropRegistry` drops, `theme`, or parent-shared `provides` context:
+
+```json
+{
+  "text": "@page.title",
+  "handle": "@@pagekit"
+}
+```
+
+Leading `@@` unescapes to a literal `@`. Host apps and themes can scope drops to specific themes or templates:
+
+```php
+$dropRegistry->define(
+    name: 'course',
+    dropClass: CourseDrop::class,
+    resolver: fn (RenderRequest $req) => $req->context['course'] ?? null,
+    description: 'Active course details',
+    fields: ['title', 'price'],
+    themes: ['academy'],
+    templates: ['course-sales'],
+);
+```
+
+## Fluent PHP Block Registration (Optional)
+
+In addition to declarative Liquid theme files, host apps and plugins can register blocks fluently in PHP:
 
 ```php
 use PagekitStudio\Blocks\BlockDefinition;
-use PagekitStudio\Blocks\BlockRegistry;
 
-$definition = BlockDefinition::section('announcement')
+$definition = BlockDefinition::section('announcement_bar')
     ->name('Announcement Bar')
+    ->description('Top promotional banner')
+    ->icon('<svg viewBox="0 0 24 24">...</svg>')
     ->category('Marketing')
+    ->previewSettings(['message' => 'Free shipping today!'])
     ->settings([
         ['id' => 'message', 'type' => 'text', 'label' => 'Message', 'default' => 'Free shipping today!'],
-        ['id' => 'url', 'type' => 'url', 'label' => 'Link', 'default' => '#'],
     ])
     ->accepts(['button', 'badge'])
     ->build();
-```
-
-### Custom `BlockSource`
-
-Implement `PagekitStudio\Blocks\Contracts\BlockSource` and register it with `BlockRegistry`:
-
-```php
-final class MyPluginBlockSource implements BlockSource
-{
-    public function id(): string { return 'my_plugin'; }
-    public function fingerprint(BlockContext $context): string { return 'v1'; }
-    public function definitions(BlockContext $context): iterable { /* ... */ }
-}
-
-app(BlockRegistry::class)->register(new MyPluginBlockSource);
-```
-
-### Platform-Owned Dynamic Blocks
-
-Implement `PagekitStudio\Contracts\PlatformBlockRenderer` and register it with `PlatformBlockRegistry` to render server-owned fragments (e.g., checkout forms, lead forms, live feeds) while keeping them styled via theme CSS custom properties.
-
-## Presets
-
-Sections **must** include `presets` to appear in the editor's **+ Add section** picker:
-
-```json
-"presets": [
-  {
-    "name": "Hero",
-    "settings": { "section_width": "page", "layout_direction": "column" },
-    "blocks": [
-      { "type": "heading", "settings": { "text": "Headline", "heading_tag": "h1" } },
-      { "type": "button", "settings": { "label": "Get started", "url": "#" } }
-    ]
-  }
-]
 ```

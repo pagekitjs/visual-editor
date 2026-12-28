@@ -1,0 +1,7 @@
+<div
+  class="pk-grid"
+  {{ block.editor_attributes }}
+  style="--grid-cols:{{ block.settings.columns | default: 2 }};--grid-col-gap:{{ block.settings.column_gap | default: 40 }}px;--grid-row-gap:{{ block.settings.row_gap | default: 40 }}px;{% render 'block-appearance-style', settings: block.settings %}{% render 'spacing-style', spacing: block.settings.spacing %}"
+>
+  {%- content_for 'blocks' -%}
+</div>

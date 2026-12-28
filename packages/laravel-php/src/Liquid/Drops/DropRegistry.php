@@ -39,12 +39,14 @@ final class DropRegistry
     }
 
     /**
-     * Register a single custom Liquid drop via a closure resolver.
+     * Register a single custom Liquid drop / dynamic source via a closure resolver.
      *
      * @param  class-string<Drop>  $dropClass
      * @param  Closure(RenderRequest): mixed  $resolver
      * @param  list<string>  $fields
      * @param  list<class-string<Drop>>  $extraAllowedClasses
+     * @param  list<string>  $themes  Optional theme IDs this dynamic source is scoped to (empty = global).
+     * @param  list<string>  $templates  Optional template/layout names this dynamic source is scoped to (empty = all).
      */
     public function define(
         string $name,
@@ -53,6 +55,8 @@ final class DropRegistry
         string $description = '',
         array $fields = [],
         array $extraAllowedClasses = [],
+        array $themes = [],
+        array $templates = [],
     ): self {
         if ($name === '' || in_array($name, self::RESERVED_KEYS, true)) {
             throw new InvalidArgumentException("Drop name [{$name}] is empty or reserved by the core engine.");
@@ -75,6 +79,8 @@ final class DropRegistry
             description: $description,
             fields: $fields,
             extraAllowedClasses: $extraAllowedClasses,
+            themes: $themes,
+            templates: $templates,
         ));
     }
 

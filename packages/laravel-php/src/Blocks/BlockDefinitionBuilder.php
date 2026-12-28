@@ -36,6 +36,14 @@ final class BlockDefinitionBuilder
 
     private ?string $previewImage = null;
 
+    private ?string $description = null;
+
+    /** @var array<string, mixed>|null */
+    private ?array $preview = null;
+
+    /** @var array<string, string> */
+    private array $provides = [];
+
     /** @var array<string, mixed> */
     private array $meta = [];
 
@@ -170,6 +178,43 @@ final class BlockDefinitionBuilder
         return $this;
     }
 
+    public function description(?string $description): self
+    {
+        $this->description = $description;
+
+        return $this;
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $preview
+     */
+    public function preview(?array $preview): self
+    {
+        $this->preview = $preview;
+
+        return $this;
+    }
+
+    /**
+     * @param  array<string, mixed>  $settings
+     */
+    public function previewSettings(array $settings): self
+    {
+        $this->preview = array_merge($this->preview ?? [], ['settings' => $settings]);
+
+        return $this;
+    }
+
+    /**
+     * @param  array<string, string>  $provides
+     */
+    public function provides(array $provides): self
+    {
+        $this->provides = array_merge($this->provides, $provides);
+
+        return $this;
+    }
+
     /**
      * @param  array<string, mixed>  $meta
      */
@@ -200,6 +245,9 @@ final class BlockDefinitionBuilder
             category: $this->category,
             previewImage: $this->previewImage,
             meta: $this->meta,
+            description: $this->description,
+            preview: $this->preview,
+            provides: $this->provides,
         );
     }
 }

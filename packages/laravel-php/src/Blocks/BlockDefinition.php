@@ -9,6 +9,8 @@ final readonly class BlockDefinition
      * @param  array<int, string>  $accepts  Exact block types or glob patterns (e.g. ['*', '@theme/*'])
      * @param  array<int, string>  $rejects  Exact block types or glob patterns excluded from accepts
      * @param  array<int, array<string, mixed>>  $presets
+     * @param  array<string, mixed>|null  $preview
+     * @param  array<string, string>  $provides
      * @param  array<string, mixed>  $meta
      */
     public function __construct(
@@ -29,6 +31,9 @@ final readonly class BlockDefinition
         public ?string $category = null,
         public ?string $previewImage = null,
         public array $meta = [],
+        public ?string $description = null,
+        public ?array $preview = null,
+        public array $provides = [],
     ) {}
 
     public static function section(string $type): BlockDefinitionBuilder
@@ -61,6 +66,7 @@ final readonly class BlockDefinition
             'type' => $this->type,
             'kind' => $this->kind->value,
             'name' => $this->name,
+            'description' => $this->description,
             'settings' => array_map(
                 static fn (SettingDefinition $setting): array => $setting->toArray(),
                 $this->settings,
@@ -77,6 +83,8 @@ final readonly class BlockDefinition
             'icon' => $this->icon,
             'category' => $this->category,
             'preview_image' => $this->previewImage,
+            'preview' => $this->preview,
+            'provides' => $this->provides,
             'meta' => $this->meta,
         ];
     }

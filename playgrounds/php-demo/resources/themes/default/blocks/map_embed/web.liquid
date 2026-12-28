@@ -1,0 +1,13 @@
+<div
+  class="bn-map"
+  {{ block.editor_attributes }}
+  style="--map-height:{{ block.settings.height | default: 620 }}px;{% render 'spacing-style', spacing: block.settings.spacing %}"
+>
+  <iframe
+    src="{{ block.settings.embed_url }}"
+    title="{{ block.settings.title | default: 'Location map' }}"
+    loading="lazy"
+    referrerpolicy="no-referrer-when-downgrade"
+    allowfullscreen
+  ></iframe>
+</div>

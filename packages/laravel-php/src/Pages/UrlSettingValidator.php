@@ -13,7 +13,8 @@ class UrlSettingValidator
 
     /**
      * Determine whether a URL string is safe for page settings.
-     * Allows relative paths (/...), anchors (#...), and allowlisted schemes.
+     * Allows relative paths (/..., ./..., about, ?query), anchors (#...), and allowlisted schemes.
+     * Blocks control chars, protocol-relative URLs (//...), and dangerous schemes (javascript:, data:, vbscript:, file:).
      */
     public function isValid(string $url): bool
     {
@@ -28,21 +29,27 @@ class UrlSettingValidator
             return false;
         }
 
-        // Allow same-origin relative paths and hash anchors (but not protocol-relative //)
-        if (str_starts_with($trimmed, '#')) {
-            return true;
-        }
-
-        if (str_starts_with($trimmed, '/') && ! str_starts_with($trimmed, '//')) {
-            return true;
-        }
-
-        $scheme = parse_url($trimmed, PHP_URL_SCHEME);
-
-        if (! is_string($scheme) || $scheme === '') {
+        // Reject protocol-relative URLs (//evil.example)
+        if (str_starts_with($trimmed, '//')) {
             return false;
         }
 
-        return in_array(strtolower($scheme), self::ALLOWED_SCHEMES, true);
+        // Allow same-origin anchors, queries, and root-relative paths
+        if (str_starts_with($trimmed, '#') || str_starts_with($trimmed, '?') || str_starts_with($trimmed, '/')) {
+            return true;
+        }
+
+        // Check for an explicit scheme (any RFC 3986 scheme or colon before first /, ?, or #)
+        $beforeDelimiter = strcspn($trimmed, '/?#');
+        $prefix = substr($trimmed, 0, $beforeDelimiter);
+
+        if (str_contains($prefix, ':')) {
+            $scheme = strtolower(strstr($prefix, ':', true) ?: '');
+
+            return $scheme !== '' && in_array($scheme, self::ALLOWED_SCHEMES, true);
+        }
+
+        // Clean relative path without a scheme (e.g. "about", "images/hero.webp", "./contact")
+        return true;
     }
 }

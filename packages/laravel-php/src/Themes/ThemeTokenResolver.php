@@ -5,15 +5,19 @@ namespace PagekitStudio\Themes;
 class ThemeTokenResolver
 {
     /**
-     * Resolve flat setting values and canonical --yp-* CSS custom properties
-     * by merging settings.schema.json defaults with per-workspace overrides.
+     * Resolve flat setting values and theme-namespaced CSS custom properties
+     * by merging `settings.schema.json` defaults with per-workspace overrides.
      *
      * @param  array<string, mixed>  $settingsSchema
      * @param  array<string, mixed>  $workspaceOverrides
      * @return array{values: array<string, mixed>, css_vars: array<string, string>}
      */
-    public function resolve(array $settingsSchema, array $workspaceOverrides = []): array
-    {
+    public function resolve(
+        array $settingsSchema,
+        array $workspaceOverrides = [],
+        ?TokenNamespace $tokens = null,
+    ): array {
+        $namespace = $tokens ?? TokenNamespace::default();
         $values = [];
         $cssVars = [];
 
@@ -44,11 +48,8 @@ class ThemeTokenResolver
                 $values[$id] = $rawValue;
 
                 $cssVar = $setting['css_var'] ?? null;
-                $prefix = (function_exists('app') && app()->bound('config') && is_string(config('pagekit-studio.css_var_prefix')))
-                    ? (string) config('pagekit-studio.css_var_prefix')
-                    : '--yp-';
 
-                if (is_string($cssVar) && str_starts_with($cssVar, $prefix)) {
+                if (is_string($cssVar) && $namespace->matches($cssVar)) {
                     $unit = is_string($setting['unit'] ?? null) ? $setting['unit'] : '';
                     $formatted = $this->formatCssValue($rawValue, $unit);
 
@@ -66,7 +67,7 @@ class ThemeTokenResolver
     }
 
     /**
-     * Resolve a single token value with fallback (handy for MJML email rendering).
+     * Resolve a single scalar setting value with a fallback.
      *
      * @param  array<string, mixed>  $settingsSchema
      * @param  array<string, mixed>  $workspaceOverrides
@@ -76,8 +77,9 @@ class ThemeTokenResolver
         array $workspaceOverrides,
         string $id,
         string $fallback = '',
+        ?TokenNamespace $tokens = null,
     ): string {
-        $resolved = $this->resolve($settingsSchema, $workspaceOverrides)['values'];
+        $resolved = $this->resolve($settingsSchema, $workspaceOverrides, $tokens)['values'];
 
         if (! array_key_exists($id, $resolved) || ! is_scalar($resolved[$id])) {
             return $fallback;

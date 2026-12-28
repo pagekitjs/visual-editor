@@ -1,5 +1,5 @@
 import type { Page, UpdatesEvent } from '@pagekitjs/types';
-import type { StudioPage, StudioPatchOp } from '../types';
+import type { StudioBlock, StudioPage, StudioPatchOp } from '../types';
 import { editorPageToStudioPage } from './toStudioPage';
 
 function cloneJson<T>(value: T): T {
@@ -10,8 +10,185 @@ function deepEqual(a: unknown, b: unknown): boolean {
     return JSON.stringify(a) === JSON.stringify(b);
 }
 
+function buildBlockPointerPrefix(
+    sectionId: string,
+    parentPath: string[],
+    blockId: string,
+): string {
+    const segments = ['sections', sectionId];
+
+    for (const ancestor of parentPath) {
+        segments.push('blocks', ancestor);
+    }
+
+    segments.push('blocks', blockId);
+
+    return `/${segments.join('/')}`;
+}
+
+function diffBlocksRecursive(
+    sectionId: string,
+    parentPath: string[],
+    prevBlocks: Record<string, StudioBlock>,
+    prevBlockOrder: string[],
+    nextBlocks: Record<string, StudioBlock>,
+    nextBlockOrder: string[],
+    ops: StudioPatchOp[],
+): void {
+    const simulatedOrder = [...prevBlockOrder];
+    const pathProp =
+        parentPath.length > 0 ? { parent_path: [...parentPath] } : {};
+
+    // 1. Removed blocks
+    for (const blockId of prevBlockOrder) {
+        if (!nextBlocks[blockId]) {
+            ops.push({
+                op: 'remove',
+                section: sectionId,
+                ...pathProp,
+                block: blockId,
+            });
+            const rmIdx = simulatedOrder.indexOf(blockId);
+
+            if (rmIdx !== -1) {
+                simulatedOrder.splice(rmIdx, 1);
+            }
+        }
+    }
+
+    // 2. Added blocks
+    for (let i = 0; i < nextBlockOrder.length; i++) {
+        const blockId = nextBlockOrder[i];
+
+        if (!blockId || prevBlocks[blockId]) {
+            continue;
+        }
+
+        const nextBlock = nextBlocks[blockId];
+
+        if (!nextBlock) {
+            continue;
+        }
+
+        const prevNeighbor = i > 0 ? nextBlockOrder[i - 1] : undefined;
+        const baseAdd = {
+            op: 'add_block' as const,
+            section: sectionId,
+            ...pathProp,
+            id: blockId,
+            type: nextBlock.type,
+            settings: cloneJson(nextBlock.settings ?? {}),
+            ...(nextBlock.blocks
+                ? { blocks: cloneJson(nextBlock.blocks) }
+                : {}),
+            ...(nextBlock.block_order
+                ? { block_order: [...nextBlock.block_order] }
+                : {}),
+            ...(nextBlock.disabled ? { disabled: true } : {}),
+            ...(nextBlock.static ? { static: true } : {}),
+        };
+
+        if (prevNeighbor && simulatedOrder.includes(prevNeighbor)) {
+            ops.push({ ...baseAdd, after: prevNeighbor });
+            const neighborIdx = simulatedOrder.indexOf(prevNeighbor);
+            simulatedOrder.splice(neighborIdx + 1, 0, blockId);
+        } else {
+            ops.push({ ...baseAdd, index: 0 });
+            simulatedOrder.unshift(blockId);
+        }
+    }
+
+    // 3. Reordered blocks
+    if (!deepEqual(simulatedOrder, nextBlockOrder)) {
+        for (let i = 0; i < nextBlockOrder.length; i++) {
+            const blockId = nextBlockOrder[i];
+
+            if (!blockId || simulatedOrder[i] === blockId) {
+                continue;
+            }
+
+            ops.push({
+                op: 'move',
+                section: sectionId,
+                ...pathProp,
+                block: blockId,
+                index: i,
+            });
+            const currentIdx = simulatedOrder.indexOf(blockId);
+
+            if (currentIdx !== -1) {
+                simulatedOrder.splice(currentIdx, 1);
+            }
+
+            simulatedOrder.splice(i, 0, blockId);
+        }
+    }
+
+    // 4. Surviving block disabled flags, settings, and nested children
+    for (const blockId of nextBlockOrder) {
+        const prevBlock = prevBlocks[blockId];
+        const nextBlock = nextBlocks[blockId];
+
+        if (!prevBlock || !nextBlock) {
+            continue;
+        }
+
+        if (Boolean(prevBlock.disabled) !== Boolean(nextBlock.disabled)) {
+            ops.push({
+                op: 'toggle_disabled',
+                section: sectionId,
+                ...pathProp,
+                block: blockId,
+                disabled: Boolean(nextBlock.disabled),
+            });
+        }
+
+        const blockKeys = new Set([
+            ...Object.keys(prevBlock.settings ?? {}),
+            ...Object.keys(nextBlock.settings ?? {}),
+        ]);
+        const pointerPrefix = buildBlockPointerPrefix(
+            sectionId,
+            parentPath,
+            blockId,
+        );
+
+        for (const key of blockKeys) {
+            const oldVal = prevBlock.settings?.[key];
+            const newVal = nextBlock.settings?.[key];
+
+            if (!deepEqual(oldVal, newVal)) {
+                ops.push({
+                    op: 'set',
+                    path: `${pointerPrefix}/settings/${key}`,
+                    value: newVal ?? null,
+                    ...(newVal === undefined ? { unset_on_null: true } : {}),
+                });
+            }
+        }
+
+        if (
+            prevBlock.blocks ||
+            nextBlock.blocks ||
+            prevBlock.block_order ||
+            nextBlock.block_order
+        ) {
+            diffBlocksRecursive(
+                sectionId,
+                [...parentPath, blockId],
+                prevBlock.blocks ?? {},
+                prevBlock.block_order ?? [],
+                nextBlock.blocks ?? {},
+                nextBlock.block_order ?? [],
+                ops,
+            );
+        }
+    }
+}
+
 /**
- * Compute minimal, valid `StudioPatchOp[]` between `prev` and `next` Pagekit `Page` states.
+ * Compute minimal, valid `StudioPatchOp[]` between `prev` and `next` Pagekit `Page` states,
+ * supporting arbitrary nested container blocks via `parent_path`.
  */
 export function pageDiffToOps(
     _updates: UpdatesEvent | null,
@@ -111,7 +288,7 @@ export function pageDiffToOps(
         }
     }
 
-    // 4. Per-surviving-section settings, disabled flag, and child blocks
+    // 4. Per-surviving-section settings, disabled flag, and recursive child blocks
     for (const secId of nextOrder) {
         const prevSec = prevDoc.sections[secId];
         const nextSec = nextDoc.sections[secId];
@@ -147,126 +324,15 @@ export function pageDiffToOps(
             }
         }
 
-        const prevBlocks = prevSec.blocks ?? {};
-        const nextBlocks = nextSec.blocks ?? {};
-        const prevBlockOrder = [...(prevSec.block_order ?? [])];
-        const nextBlockOrder = [...(nextSec.block_order ?? [])];
-        const simulatedBlockOrder = [...prevBlockOrder];
-
-        for (const blockId of prevBlockOrder) {
-            if (!nextBlocks[blockId]) {
-                ops.push({ op: 'remove', section: secId, block: blockId });
-                const rmIdx = simulatedBlockOrder.indexOf(blockId);
-
-                if (rmIdx !== -1) {
-                    simulatedBlockOrder.splice(rmIdx, 1);
-                }
-            }
-        }
-
-        for (let i = 0; i < nextBlockOrder.length; i++) {
-            const blockId = nextBlockOrder[i];
-
-            if (!blockId || prevBlocks[blockId]) {
-                continue;
-            }
-
-            const nextBlock = nextBlocks[blockId];
-
-            if (!nextBlock) {
-                continue;
-            }
-
-            const prevNeighbor = i > 0 ? nextBlockOrder[i - 1] : undefined;
-
-            if (prevNeighbor && simulatedBlockOrder.includes(prevNeighbor)) {
-                ops.push({
-                    op: 'add_block',
-                    section: secId,
-                    id: blockId,
-                    type: nextBlock.type,
-                    settings: cloneJson(nextBlock.settings ?? {}),
-                    ...(nextBlock.disabled ? { disabled: true } : {}),
-                    after: prevNeighbor,
-                });
-                const neighborIdx = simulatedBlockOrder.indexOf(prevNeighbor);
-                simulatedBlockOrder.splice(neighborIdx + 1, 0, blockId);
-            } else {
-                ops.push({
-                    op: 'add_block',
-                    section: secId,
-                    id: blockId,
-                    type: nextBlock.type,
-                    settings: cloneJson(nextBlock.settings ?? {}),
-                    ...(nextBlock.disabled ? { disabled: true } : {}),
-                    index: 0,
-                });
-                simulatedBlockOrder.unshift(blockId);
-            }
-        }
-
-        if (!deepEqual(simulatedBlockOrder, nextBlockOrder)) {
-            for (let i = 0; i < nextBlockOrder.length; i++) {
-                const blockId = nextBlockOrder[i];
-
-                if (!blockId || simulatedBlockOrder[i] === blockId) {
-                    continue;
-                }
-
-                ops.push({
-                    op: 'move',
-                    section: secId,
-                    block: blockId,
-                    index: i,
-                });
-                const currentIdx = simulatedBlockOrder.indexOf(blockId);
-
-                if (currentIdx !== -1) {
-                    simulatedBlockOrder.splice(currentIdx, 1);
-                }
-
-                simulatedBlockOrder.splice(i, 0, blockId);
-            }
-        }
-
-        for (const blockId of nextBlockOrder) {
-            const prevBlock = prevBlocks[blockId];
-            const nextBlock = nextBlocks[blockId];
-
-            if (!prevBlock || !nextBlock) {
-                continue;
-            }
-
-            if (Boolean(prevBlock.disabled) !== Boolean(nextBlock.disabled)) {
-                ops.push({
-                    op: 'toggle_disabled',
-                    section: secId,
-                    block: blockId,
-                    disabled: Boolean(nextBlock.disabled),
-                });
-            }
-
-            const blockKeys = new Set([
-                ...Object.keys(prevBlock.settings ?? {}),
-                ...Object.keys(nextBlock.settings ?? {}),
-            ]);
-
-            for (const key of blockKeys) {
-                const oldVal = prevBlock.settings?.[key];
-                const newVal = nextBlock.settings?.[key];
-
-                if (!deepEqual(oldVal, newVal)) {
-                    ops.push({
-                        op: 'set',
-                        path: `/sections/${secId}/blocks/${blockId}/settings/${key}`,
-                        value: newVal ?? null,
-                        ...(newVal === undefined
-                            ? { unset_on_null: true }
-                            : {}),
-                    });
-                }
-            }
-        }
+        diffBlocksRecursive(
+            secId,
+            [],
+            prevSec.blocks ?? {},
+            prevSec.block_order ?? [],
+            nextSec.blocks ?? {},
+            nextSec.block_order ?? [],
+            ops,
+        );
     }
 
     return ops;

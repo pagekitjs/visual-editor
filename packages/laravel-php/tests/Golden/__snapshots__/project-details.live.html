@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pagekit Studio</title>
+    
+      <link rel="icon" type="image/svg+xml" href="/_theme/default/__DIGEST__/assets/images/favicon.svg">
+    
+    <link rel="stylesheet" href="/_theme/default/__DIGEST__/assets/base.css">
+<style id="studio-theme-tokens" nonce="__NONCE__">
+:root {
+  --theme-logo-height: 32px;
+  --theme-logo-height-mobile: 28px;
+  --theme-page-width: 1440px;
+  --theme-radius-card: 0px;
+  --theme-radius-button: 0px;
+  --theme-button-border-width: 1px;
+  --theme-button-py: 14px;
+  --theme-button-px: 24px;
+  --theme-radius-badge: 999px;
+  --theme-radius-input: 0px;
+  --theme-icon-stroke: 1.75;
+  --theme-motion-duration: 240ms;
+}
+:root {--theme-palette-background: #ffffff;
+    --theme-palette-background-rgb: 255, 255, 255;--theme-palette-foreground: #222e3c;
+    --theme-palette-foreground-rgb: 34, 46, 60;--theme-palette-color1: #fb4d17;
+    --theme-palette-color1-rgb: 251, 77, 23;--theme-palette-color2: #698996;
+    --theme-palette-color2-rgb: 105, 137, 150;--theme-palette-surface: #ffe1d5;
+    --theme-palette-surface-rgb: 255, 225, 213;--theme-palette-surface_subtle: #fff6f2;
+    --theme-palette-surface_subtle-rgb: 255, 246, 242;--theme-palette-muted: #616161;
+    --theme-palette-muted-rgb: 97, 97, 97;--theme-palette-border: #c8c8c8;
+    --theme-palette-border-rgb: 200, 200, 200;--theme-palette-lightest: #ffffff;
+    --theme-palette-lightest-rgb: 255, 255, 255;--theme-palette-darkest: #222e3c;
+    --theme-palette-darkest-rgb: 34, 46, 60;--theme-palette-lightest: #ffffff;
+  --theme-palette-darkest: #222e3c;
+  --theme-page-bg: var(--theme-palette-background, #ffffff);--theme-text: var(--theme-palette-foreground, #222e3c);--theme-btn-primary-bg: var(--theme-palette-foreground, #222e3c);
+  --theme-btn-primary-text: var(--theme-palette-background, #ffffff);
+  --theme-btn-primary-border: var(--theme-palette-foreground, #222e3c);
+  --theme-btn-accent-bg: var(--theme-palette-color1, #fb4d17);
+  --theme-btn-accent-text: var(--theme-palette-background, #ffffff);
+  --theme-btn-secondary-bg: transparent;
+  --theme-btn-secondary-text: var(--theme-palette-foreground, #222e3c);
+  --theme-btn-secondary-border: var(--theme-palette-foreground, #222e3c);
+  --theme-badge-bg: var(--theme-palette-surface_subtle, #fff6f2);
+  --theme-badge-text: var(--theme-palette-color1, #fb4d17);
+  --theme-input-bg: var(--theme-palette-background, #ffffff);
+  --theme-input-border: var(--theme-palette-border, #c8c8c8);
+  --theme-drawer-bg: var(--theme-palette-background, #ffffff);
+  --theme-drawer-text: var(--theme-palette-foreground, #222e3c);
+  --theme-drawer-border: var(--theme-palette-border, #c8c8c8);
+  --theme-type-p-size: clamp(1.0125rem, 1.406vw, 1.125rem);
+  --theme-type-p-lh: 1.625;
+  --theme-type-h1-size: clamp(2.5rem, 6.25vw, 5rem);
+  --theme-type-h1-lh: 1.1;
+  --theme-type-h1-ls: -0.02em;
+  --theme-type-h1-case: none;
+  --theme-type-h2-size: clamp(2.275rem, 4.375vw, 3.5rem);
+  --theme-type-h2-lh: 1.2;
+  --theme-type-h2-ls: -0.015em;
+  --theme-type-h2-case: none;
+  --theme-type-h3-size: clamp(1.56rem, 2.5vw, 2rem);
+  --theme-type-h3-lh: 1.25;
+  --theme-type-h4-size: clamp(1.275rem, 1.875vw, 1.5rem);
+  --theme-type-h4-lh: 1.3;
+  --theme-type-h5-size: clamp(1.125rem, 1.563vw, 1.25rem);
+  --theme-type-h5-lh: 1.35;
+  --theme-type-h6-size: 0.875rem;
+  --theme-type-h6-lh: 1.4;
+  --theme-type-h6-ls: 0.04em;
+  --theme-type-h6-case: none;--theme-card-shadow: none;}
+</style>
+  </head>
+  <body class="bn-body">
+    <header
+  id="pk-main_header"
+  class="bn-header"
+  data-bn-header
+  data-sticky="true"
+  aria-label="Site header"
+  
+>
+  <div class="bn-header__inner"><a
+  href="/"
+  class="bn-logo"
+  aria-label="Bricknet"
+  
+  style=""
+><img src="/_theme/default/__DIGEST__/assets/images/logo-white.svg" alt="Bricknet" class="bn-logo__white" width="164" height="32">
+      <img src="/_theme/default/__DIGEST__/assets/images/logo-color.svg" alt="Bricknet" class="bn-logo__color" width="164" height="32"></a>
+<nav
+  class="bn-menu bn-menu--pill-glass"
+  aria-label="Primary navigation"
+  
+  style=""
+><ul class="bn-menu__list"><li class="bn-menu__item">
+            <a href="/" class="bn-menu__link">Home</a>
+          </li><li class="bn-menu__item">
+            <a href="/about" class="bn-menu__link">About</a>
+          </li><li class="bn-menu__item">
+            <a href="/projects" class="bn-menu__link">Projects</a>
+          </li><li class="bn-menu__item">
+            <a href="/contact" class="bn-menu__link">Contact Us</a>
+          </li></ul></nav>
+<a
+  href="/contact"
+  class="bn-btn bn-btn--header-cta bn-btn--4"
+  
+  
+  style=""
+>
+  <span>Let's Talk!</span></a>
+<button
+      type="button"
+      class="bn-header__mobile-toggle"
+      data-bn-drawer-open
+      aria-label="Open mobile menu"
+      aria-expanded="false"
+      aria-controls="drawer-main_header"
+    >
+      <svg class="bn-icon " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+<div id="drawer-main_header" class="bn-drawer" data-bn-drawer aria-hidden="true" aria-label="Mobile navigation">
+  <div class="bn-drawer__backdrop" data-bn-drawer-close></div>
+  <div class="bn-drawer__panel">
+    <div class="bn-drawer__top">
+      <a href="/" class="bn-logo"><img src="/_theme/default/__DIGEST__/assets/images/logo-color.svg" alt="Bricknet" width="164" height="32"></a>
+      <button type="button" class="bn-drawer__close" data-bn-drawer-close aria-label="Close mobile menu">
+        <svg class="bn-icon " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <nav class="bn-drawer__nav" aria-label="Mobile navigation links">
+      <ul class="bn-menu__list">
+        <li class="bn-menu__item"><a href="/" class="bn-menu__link">Home</a></li>
+        <li class="bn-menu__item"><a href="/about" class="bn-menu__link">About</a></li>
+        <li class="bn-menu__item"><a href="/projects" class="bn-menu__link">Projects</a></li>
+        <li class="bn-menu__item"><a href="/contact" class="bn-menu__link">Contact Us</a></li>
+      </ul>
+    </nav><div class="bn-drawer__bottom">
+        <a href="/contact" class="bn-btn bn-btn--outline-dark bn-btn--full">Let's Talk!</a>
+      </div></div>
+</div>
+
+    <main id="main-content" class="bn-main">
+      <section
+  id="pk-project_hero"
+  class="pk-section pk-section--page bn-hero bn-hero--light"
+  
+  style="--section-bg: var(--theme-palette-background, #ffffff);--section-text: var(--theme-text);"
+><div
+    class="pk-section__content"
+    style="--layout-align-x: stretch;--layout-gap: 36px;"
+  ><div
+  class="pk-grid"
+  
+  style="--grid-cols:2;--grid-col-gap:40px;--grid-row-gap:24px;"
+><h1
+  class="pk-type-h2"
+  
+  style="text-align:left;max-width:980px;width:100%;"
+>Oakridge Smart Home</h1>
+<div
+  class="pk-type-p"
+  
+  style="text-align:left;max-width:840px;width:100%;"
+>
+  <p>Oakridge Smart Home in San Diego combines smart and clean technology, sustainable materials, and redefining modern living.</p>
+</div>
+</div>
+<figure
+  class="bn-image"
+  
+  style="margin:0;width:100%;"
+><img
+    src="/_theme/default/assets/images/hero-05-2x.webp"
+    alt="Oakridge Smart Home exterior"
+    loading="lazy"
+    decoding="async"
+    style="width:100%;height:auto;aspect-ratio:64 / 25;object-fit:cover;"
+  ></figure>
+<div
+  class="pk-grid"
+  
+  style="--grid-cols:4;--grid-col-gap:32px;--grid-row-gap:24px;"
+><article
+  class="bn-meta-item"
+  
+>
+  <h3 class="bn-meta-item__label">Service</h3>
+  <p class="bn-meta-item__value">Residential Construction</p>
+</article>
+<article
+  class="bn-meta-item"
+  
+>
+  <h3 class="bn-meta-item__label">Date</h3>
+  <p class="bn-meta-item__value">June 2025</p>
+</article>
+<article
+  class="bn-meta-item"
+  
+>
+  <h3 class="bn-meta-item__label">Location</h3>
+  <p class="bn-meta-item__value">San Diego, CA</p>
+</article>
+<article
+  class="bn-meta-item"
+  
+>
+  <h3 class="bn-meta-item__label">Client</h3>
+  <p class="bn-meta-item__value">Kevin & Marissa Lake</p>
+</article>
+</div>
+<hr
+  class="pk-divider"
+  
+  style="border-top-width:1px;border-top-color:;"
+>
+</div>
+</section>
+
+
+<section
+  id="pk-project_body"
+  class="pk-section pk-section--page"
+  
+  style=""
+><div
+    class="pk-section__content"
+    style=""
+  ><div class="pk-columns" style="--columns-template:minmax(0, 260px) minmax(0, 1fr);--columns-gap:64px;--columns-align:start;"><article
+  class="bn-meta-item bn-meta-item--accent"
+  
+>
+  <h3 class="bn-meta-item__label">Project Value</h3>
+  <p class="bn-meta-item__value">$1.2 Million</p>
+</article>
+<div
+  class="pk-group"
+  
+  style="--group-direction:column;--group-align:stretch;--group-justify:flex-start;--group-gap:32px;--group-wrap:nowrap;"
+><div
+  class="pk-type-p bn-prose"
+  
+  style="text-align:left;max-width:840px;width:100%;"
+>
+  <h2>About Project</h2><p>The Oakridge Smart Home project began with a clear client vision: a tech-integrated, future-ready home that harmonizes comfort, design, and sustainability. Our team worked closely with the Lakes to create a custom build featuring solar panels, home automation, energy-efficient HVAC, and minimalist interiors.</p>
+</div>
+<figure
+  class="bn-image"
+  
+  style="margin:0;width:100%;"
+><img
+    src="/_theme/default/assets/images/hero-06-2x.webp"
+    alt="Oakridge Smart Home interior"
+    loading="lazy"
+    decoding="async"
+    style="width:100%;height:auto;aspect-ratio:16 / 9;object-fit:cover;"
+  ></figure>
+<h3
+  class="pk-type-h3"
+  
+  style="text-align:left;max-width:980px;width:100%;"
+>Work Process</h3>
+<ul
+  class="bn-pricing-tier__features"
+  
+  style=""
+><li class="bn-pricing-tier__feature"><span class="bn-dot-sep" aria-hidden="true"></span><span>Client Consultation & Concept Development</span>
+      </li><li class="bn-pricing-tier__feature"><span class="bn-dot-sep" aria-hidden="true"></span><span>Architectural Design & Smart Planning</span>
+      </li><li class="bn-pricing-tier__feature"><span class="bn-dot-sep" aria-hidden="true"></span><span>Construction & Systems Integration</span>
+      </li><li class="bn-pricing-tier__feature"><span class="bn-dot-sep" aria-hidden="true"></span><span>Final Walkthrough & Training</span>
+      </li></ul>
+<h3
+  class="pk-type-h3"
+  
+  style="text-align:left;max-width:980px;width:100%;"
+>Completed Highlights</h3>
+<div
+  class="pk-grid"
+  
+  style="--grid-cols:2;--grid-col-gap:24px;--grid-row-gap:24px;"
+><figure
+  class="bn-image"
+  
+  style="margin:0;width:100%;"
+><img
+    src="/_theme/default/assets/images/highlights-01-2x.webp"
+    alt="Highlight 01"
+    loading="lazy"
+    decoding="async"
+    style="width:100%;height:auto;aspect-ratio:492 / 240;object-fit:cover;"
+  ></figure>
+<figure
+  class="bn-image"
+  
+  style="margin:0;width:100%;"
+><img
+    src="/_theme/default/assets/images/highlights-02-2x.webp"
+    alt="Highlight 02"
+    loading="lazy"
+    decoding="async"
+    style="width:100%;height:auto;aspect-ratio:492 / 240;object-fit:cover;"
+  ></figure>
+<figure
+  class="bn-image"
+  
+  style="margin:0;width:100%;"
+><img
+    src="/_theme/default/assets/images/highlights-03-2x.webp"
+    alt="Highlight 03"
+    loading="lazy"
+    decoding="async"
+    style="width:100%;height:auto;aspect-ratio:492 / 240;object-fit:cover;"
+  ></figure>
+<figure
+  class="bn-image"
+  
+  style="margin:0;width:100%;"
+><img
+    src="/_theme/default/assets/images/highlights-04-2x.webp"
+    alt="Highlight 04"
+    loading="lazy"
+    decoding="async"
+    style="width:100%;height:auto;aspect-ratio:492 / 240;object-fit:cover;"
+  ></figure>
+</div>
+<blockquote
+  class="bn-quote--card"
+  
+  style=""
+><p class="bn-quote__body">Working with Bricknet was an outstanding experience. From design to final handover, they delivered everything we imagined, if not more. The smart features are seamless, and the finishes are top-notch. It truly feels like home.</p>
+  <footer class="bn-quote__footer">
+    <cite>
+      <span class="bn-quote__author">Kevin Lake, </span><span class="bn-quote__role">Homeowner</span></cite>
+  </footer>
+</blockquote>
+</div>
+</div></div>
+</section>
+
+
+<section
+  id="pk-related_projects"
+  class="pk-section pk-section--page"
+  
+  style=""
+><div
+    class="pk-section__content"
+    style=""
+  ><header class="bn-section-head bn-section-head--center"><h2 class="pk-type-h2">Related Projects</h2></header><div class="pk-grid" style="--grid-cols:3;--grid-col-gap:40px;--grid-row-gap:40px;"><article
+    class="bn-project-card bn-portfolio__item"
+    data-bn-portfolio-item
+    data-groups="all,all"
+    data-title="Skyline Residence"
+    
+    style=""
+  >
+    <a href="/project-details" class="bn-project-card__media">
+      <img src="/_theme/default/assets/images/picture-blog-00-2x.webp" alt="Skyline Residence" loading="lazy" decoding="async">
+    </a>
+    <h3 class="pk-type-h4">Skyline Residence</h3>
+    <div class="bn-project-card__footer"><span class="bn-label bn-label--outline-dark">Residential Construction</span><a href="/project-details" class="bn-btn bn-btn--link bn-project-card__link">
+          <span>See Details</span>
+          <svg class="bn-icon bn-btn__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a></div>
+  </article><article
+    class="bn-project-card bn-portfolio__item"
+    data-bn-portfolio-item
+    data-groups="all,all"
+    data-title="Elm Street Renovation"
+    
+    style=""
+  >
+    <a href="/project-details" class="bn-project-card__media">
+      <img src="/_theme/default/assets/images/picture-fp-01-2x.webp" alt="Elm Street Renovation" loading="lazy" decoding="async">
+    </a>
+    <h3 class="pk-type-h4">Elm Street Renovation</h3>
+    <div class="bn-project-card__footer"><span class="bn-label bn-label--outline-dark">Renovation & Remodeling</span><a href="/project-details" class="bn-btn bn-btn--link bn-project-card__link">
+          <span>See Details</span>
+          <svg class="bn-icon bn-btn__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a></div>
+  </article><article
+    class="bn-project-card bn-portfolio__item"
+    data-bn-portfolio-item
+    data-groups="all,all"
+    data-title="Eastpoint Family Home"
+    
+    style=""
+  >
+    <a href="/project-details" class="bn-project-card__media">
+      <img src="/_theme/default/assets/images/picture-portfolio-05-2x.webp" alt="Eastpoint Family Home" loading="lazy" decoding="async">
+    </a>
+    <h3 class="pk-type-h4">Eastpoint Family Home</h3>
+    <div class="bn-project-card__footer"><span class="bn-label bn-label--outline-dark">Residential Construction</span><a href="/project-details" class="bn-btn bn-btn--link bn-project-card__link">
+          <span>See Details</span>
+          <svg class="bn-icon bn-btn__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a></div>
+  </article></div></div>
+</section>
+
+
+<section
+  id="pk-cta_dual"
+  class="pk-section pk-section--page"
+  
+  style="--section-bg: var(--theme-palette-color2, #698996);--section-text: var(--theme-palette-lightest);"
+><div
+    class="pk-section__content"
+    style=""
+  ><div class="bn-cta-banner__head"><h2 class="pk-type-h1">Let's Build What's Next</h2><p style="margin:0;max-width:760px;">Ready to start your own project or curious about what else we've built? Explore more of our work or connect with the Bricknet team.</p></div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:24px;"><a
+  href="/projects"
+  class="bn-btn bn-btn--solid-white bn-btn--3"
+  
+  
+  style=""
+>
+  <span>View More Project</span></a>
+<a
+  href="/contact"
+  class="bn-btn bn-btn--outline-white bn-btn--3"
+  
+  
+  style=""
+>
+  <span>Contact Our Team</span></a>
+</div></div>
+</section>
+
+
+    </main>
+    <footer
+  id="pk-main_footer"
+  class="pk-section pk-section--page bn-footer"
+  
+  style="--section-bg: var(--theme-palette-foreground, #222e3c);--section-text: var(--theme-palette-lightest);"
+><div
+    class="pk-section__content"
+    style=""
+  ><div class="bn-footer__top"><div
+  class="pk-group"
+  
+  style="--group-direction:column;--group-align:stretch;--group-justify:flex-start;--group-gap:36px;--group-wrap:nowrap;"
+><a
+  href="/"
+  class="bn-logo"
+  aria-label="Bricknet"
+  
+  style=""
+><img src="/_theme/default/__DIGEST__/assets/images/logo-multi-color.svg" alt="Bricknet" width="208" height="40"></a>
+<div
+  class="bn-newsletter"
+  
+  style=""
+><div><h3 class="bn-newsletter__title">Subscribe for Updates</h3><p class="bn-newsletter__desc">Get updates, tips, and industry news delivered to your inbox</p></div><form
+    action="#"
+    method="post"
+    data-bn-form
+    data-success-message="Thank you for subscribing!"
+    aria-label="Newsletter subscription"
+  >
+    <div class="bn-newsletter__box">
+      <label for="nl-f_nl" class="sr-only">Email address</label>
+      <input
+        id="nl-f_nl"
+        type="email"
+        name="email"
+        required
+        class="bn-newsletter__input"
+        placeholder="Enter your email address"
+      >
+      <button type="submit" class="bn-btn bn-btn--solid-orange bn-btn--sm">
+        Subscribe
+      </button>
+    </div>
+    <p class="bn-form-status" data-bn-form-status hidden role="status"></p>
+  </form>
+</div>
+</div>
+<div
+  class="pk-group"
+  
+  style="--group-direction:row;--group-align:flex-start;--group-justify:flex-start;--group-gap:64px;--group-wrap:nowrap;"
+><nav
+  class="bn-menu bn-menu--footer-column"
+  aria-label="Company"
+  
+  style=""
+><h3 class="bn-menu__heading">Company</h3><ul class="bn-menu__list"><li class="bn-menu__item">
+            <a href="/" class="bn-menu__link">Home</a>
+          </li><li class="bn-menu__item">
+            <a href="/about" class="bn-menu__link">About</a>
+          </li><li class="bn-menu__item">
+            <a href="/projects" class="bn-menu__link">Projects</a>
+          </li><li class="bn-menu__item">
+            <a href="/project-details" class="bn-menu__link">Blog</a>
+          </li></ul></nav>
+<nav
+  class="bn-menu bn-menu--footer-column"
+  aria-label="Social Media"
+  
+  style=""
+><h3 class="bn-menu__heading">Social Media</h3><ul class="bn-menu__list">
+    <li class="bn-menu__item"><a href="https://x.com" target="_blank" rel="noopener noreferrer" class="bn-menu__link">Twitter/X</a></li>
+    <li class="bn-menu__item"><a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="bn-menu__link">Instagram</a></li>
+    <li class="bn-menu__item"><a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="bn-menu__link">Facebook</a></li>
+    <li class="bn-menu__item"><a href="https://pinterest.com" target="_blank" rel="noopener noreferrer" class="bn-menu__link">Pinterest</a></li>
+    <li class="bn-menu__item"><a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="bn-menu__link">LinkedIn</a></li>
+  </ul>
+</nav>
+<nav
+  class="bn-menu bn-menu--footer-column"
+  aria-label="Support"
+  
+  style=""
+><h3 class="bn-menu__heading">Support</h3><ul class="bn-menu__list"><li class="bn-menu__item">
+            <a href="/contact" class="bn-menu__link">Contact Us</a>
+          </li><li class="bn-menu__item">
+            <a href="/contact#faq" class="bn-menu__link">FAQ</a>
+          </li><li class="bn-menu__item">
+            <a href="/contact" class="bn-menu__link">Help Center</a>
+          </li></ul></nav>
+</div>
+</div>
+  <div class="bn-footer__bottom">
+    <p style="margin:0;">© 2025 Bricknet. All Rights Reserved</p><a href="#">Privacy Policy & Terms of Use</a></div></div>
+</footer>
+
+
+    <script nonce="__NONCE__" src="/_theme/default/__DIGEST__/assets/theme.js" defer></script>
+  </body>
+</html>

@@ -2,10 +2,16 @@
   @reads section_background_image, section_overlay_opacity
 {%- enddoc -%}
 {%- if settings.section_background_image != blank -%}
-<div class="yp-section__bg" aria-hidden="true">
-  <img src="{{ settings.section_background_image | image_url: 1920 }}" alt="" loading="lazy">
-  {%- if settings.section_overlay_opacity and settings.section_overlay_opacity > 0 -%}
-    <div class="yp-section__overlay" style="--section-overlay-opacity: {{ settings.section_overlay_opacity | divided_by: 100.0 }};"></div>
-  {%- endif -%}
-</div>
+  {%- assign bg_img = settings.section_background_image -%}
+  {%- assign bg_src = bg_img -%}
+  {%- unless bg_img contains '://' or bg_img contains '/' -%}
+    {%- assign bg_src = 'images/' | append: bg_img | asset_url -%}
+  {%- endunless -%}
+  <div class="pk-section__bg" aria-hidden="true">
+    <img src="{{ bg_src }}" alt="" loading="eager" decoding="async">
+    {%- assign ov = settings.section_overlay_opacity | default: 0 | times: 0.01 -%}
+    {%- if ov > 0 -%}
+      <div class="pk-section__overlay" style="--section-overlay-opacity: {{ ov }};"></div>
+    {%- endif -%}
+  </div>
 {%- endif -%}

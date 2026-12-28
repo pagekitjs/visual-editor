@@ -1,0 +1,82 @@
+{
+    "type": "stats_bar",
+    "name": "About & Stats Bar",
+    "description": "Bricknet statement header with badge, accented headline, optional CTA, and KPI stat items row.",
+    "category": "Sections",
+    "ai": {
+        "purpose": "Editorial intro statement paired with key company metrics (e.g. Home About Us or About Lucky Numbers)",
+        "use_when": "Highlighting experience, projects delivered, and satisfaction metrics"
+    },
+    "settings": [
+        {
+            "id": "badge",
+            "type": "text",
+            "label": "Badge text",
+            "group": "Content",
+            "default": "About Us"
+        },
+        {
+            "id": "heading",
+            "type": "text",
+            "label": "Statement heading",
+            "group": "Content",
+            "default": "With decades of experience, we specialize in turning ideas into well-designed structures that stand the test of time."
+        },
+        {
+            "id": "accent_text",
+            "type": "text",
+            "label": "Highlighted phrase",
+            "group": "Content",
+            "default": "well-designed structures"
+        },
+        {
+            "id": "header_layout",
+            "type": "select",
+            "label": "Header layout",
+            "group": "Layout",
+            "default": "split",
+            "options": [
+                { "label": "Split with CTA", "value": "split" },
+                { "label": "Centered", "value": "center" }
+            ]
+        },
+        {
+            "id": "cta_label",
+            "type": "text",
+            "label": "CTA label (optional)",
+            "group": "Content",
+            "default": "Get to Know Us"
+        },
+        {
+            "id": "cta_url",
+            "type": "url",
+            "label": "CTA URL",
+            "group": "Content",
+            "default": "/about"
+        },
+        {
+            "id": "columns",
+            "type": "range",
+            "label": "Stat columns",
+            "group": "Layout",
+            "min": 2,
+            "max": 4,
+            "step": 1,
+            "default": 4
+        },
+        { "$include": "fragments/section-appearance" }
+    ],
+    "blocks": [{ "type": "stat_item" }, { "type": "@theme" }],
+    "presets": [
+        {
+            "name": "Home About & Stats",
+            "settings": { "header_layout": "split", "columns": 4 },
+            "blocks": [
+                { "type": "stat_item", "settings": { "value": "10+", "label": "Years of Experience", "variant": "top-border" } },
+                { "type": "stat_item", "settings": { "value": "1500+", "label": "Projects Completed", "variant": "top-border" } },
+                { "type": "stat_item", "settings": { "value": "4.8/5", "label": "Customer Satisfaction Score", "variant": "top-border" } },
+                { "type": "stat_item", "settings": { "value": "98%", "label": "Project Success Rate", "variant": "top-border" } }
+            ]
+        }
+    ]
+}

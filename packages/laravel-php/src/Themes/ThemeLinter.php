@@ -4,7 +4,6 @@ namespace PagekitStudio\Themes;
 
 use PagekitStudio\Data\ThemeLintIssue;
 use PagekitStudio\Data\ThemePackage;
-use PagekitStudio\Pages\PageSchema;
 use PagekitStudio\Settings\SettingTypeRegistry;
 use PagekitStudio\Themes\Compiler\CompiledTheme;
 use PagekitStudio\Themes\Compiler\ThemeCompileException;
@@ -21,7 +20,7 @@ class ThemeLinter
 
     /**
      * Lint a theme package for manifest validity, compilation rules, security rules,
-     * Liquid restrictions, schema/template parity, and CSS Variables (--yp-*) compatibility.
+     * Liquid restrictions, schema/template parity, and opt-in token-prefix rules.
      *
      * @return array<int, ThemeLintIssue>
      */
@@ -76,37 +75,8 @@ class ThemeLinter
      */
     private function lintManifest(ThemePackage $package, array &$issues): void
     {
-        $required = ['name', 'slug', 'semver', 'schema_version', 'min_platform_version'];
-
-        foreach ($required as $field) {
-            if (! array_key_exists($field, $package->manifest) || $package->manifest[$field] === '' || $package->manifest[$field] === []) {
-                $issues[] = new ThemeLintIssue(
-                    severity: 'error',
-                    file: 'theme.json',
-                    rule: 'manifest_required',
-                    message: "Missing required manifest field '{$field}'.",
-                );
-            }
-        }
-
-        $semver = $package->manifest['semver'] ?? null;
-
-        if (is_string($semver) && preg_match('/^\d+\.\d+\.\d+(-[a-zA-Z0-9.-]+)?$/', $semver) !== 1) {
-            $issues[] = new ThemeLintIssue(
-                severity: 'error',
-                file: 'theme.json',
-                rule: 'invalid_semver',
-                message: "Theme semver '{$semver}' is not valid semantic versioning.",
-            );
-        }
-
-        if (($package->manifest['schema_version'] ?? null) !== PageSchema::VERSION) {
-            $issues[] = new ThemeLintIssue(
-                severity: 'error',
-                file: 'theme.json',
-                rule: 'schema_version',
-                message: 'Theme schema_version must equal "'.PageSchema::VERSION.'".',
-            );
+        foreach (ThemeManifest::validate($package->manifest) as $issue) {
+            $issues[] = $issue;
         }
     }
 
@@ -115,6 +85,20 @@ class ThemeLinter
      */
     private function lintFiles(ThemePackage $package, bool $allowLayoutScripts, array &$issues): void
     {
+        $manifest = $package->themeManifest();
+        $tokens = $manifest->tokens;
+
+        foreach ($package->assetIndex as $path => $meta) {
+            if ($meta['size'] > self::MAX_FILE_BYTES) {
+                $issues[] = new ThemeLintIssue(
+                    severity: 'error',
+                    file: $path,
+                    rule: 'file_size_limit',
+                    message: 'File exceeds maximum allowed size of '.self::MAX_FILE_BYTES.' bytes.',
+                );
+            }
+        }
+
         foreach ($package->files as $path => $contents) {
             if (strlen($contents) > self::MAX_FILE_BYTES) {
                 $issues[] = new ThemeLintIssue(
@@ -144,28 +128,37 @@ class ThemeLinter
                     );
                 }
 
-                // Inline <script> tags are disallowed in section/block Liquid (and in layouts unless explicitly allowed)
+                // Inline event handlers are always disallowed; <script> tags are disallowed unless explicitly opted in
                 $isLayout = str_starts_with($path, 'layouts/');
+                $scriptsAllowed = $manifest->lintInlineScripts || ($isLayout && $allowLayoutScripts);
 
-                if ((! $isLayout || ! $allowLayoutScripts) && preg_match('/<\s*script\b|\bon[a-z]+\s*=/i', $contents) === 1) {
+                if (preg_match('/\bon[a-z]+\s*=/i', $contents) === 1) {
                     $issues[] = new ThemeLintIssue(
                         severity: 'error',
                         file: $path,
                         rule: 'disallowed_script',
-                        message: 'Inline <script> tags and event handlers are disallowed in Liquid templates. Use first-party assets/theme.js with a CSP nonce.',
+                        message: 'Inline event handler attributes (on*=) are disallowed in Liquid templates.',
+                    );
+                } elseif (! $scriptsAllowed && preg_match('/<\s*script\b/i', $contents) === 1) {
+                    $issues[] = new ThemeLintIssue(
+                        severity: 'error',
+                        file: $path,
+                        rule: 'disallowed_script',
+                        message: 'Inline <script> tags are disallowed in Liquid templates unless opted in via manifest lint.inline_scripts.',
                     );
                 }
             }
 
-            if (str_ends_with($path, '.css')) {
-                $strippedVarFallbacks = (string) preg_replace('/var\(\s*--yp-[a-z0-9-]+\s*,\s*[^)]+\)/i', '', $contents);
+            if ($manifest->lintTokenPrefix && str_ends_with($path, '.css')) {
+                $strippedVarFallbacks = (string) preg_replace($tokens->varFallbackRegex(), '', $contents);
 
                 if (preg_match('/#[0-9a-fA-F]{3,8}\b/', $strippedVarFallbacks) === 1) {
+                    $prefix = $tokens->prefix();
                     $issues[] = new ThemeLintIssue(
                         severity: 'warning',
                         file: $path,
                         rule: 'css_var_tokens',
-                        message: 'Hardcoded hex color detected outside var(--yp-*). Use CSS custom property design tokens for easy theme overrides.',
+                        message: "Hardcoded hex color detected outside var({$prefix}*). Use CSS custom property design tokens or disable lint.token_prefix.",
                     );
                 }
             }

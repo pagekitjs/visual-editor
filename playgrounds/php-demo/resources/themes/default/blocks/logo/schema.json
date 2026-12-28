@@ -1,40 +1,35 @@
 {
     "type": "logo",
     "name": "Logo",
-    "category": "Navigation",
+    "description": "Brand logo with automatic light/dark switching for transparent headers and footers.",
+    "category": "Media",
     "settings": [
         {
-            "id": "use_inverse",
-            "type": "checkbox",
-            "label": "Use inverse logo",
-            "group": "Content",
-            "default": false
+            "id": "variant",
+            "type": "select",
+            "label": "Logo variant",
+            "group": "Appearance",
+            "default": "adaptive",
+            "options": [
+                { "label": "Adaptive (White over hero, Color when scrolled)", "value": "adaptive" },
+                { "label": "Color", "value": "color" },
+                { "label": "White", "value": "white" },
+                { "label": "Footer Multi-Color", "value": "footer" }
+            ]
         },
         {
-            "id": "link_url",
+            "id": "url",
             "type": "url",
             "label": "Link URL",
             "group": "Content",
             "default": "/"
         },
         {
-            "id": "height",
-            "type": "range",
-            "label": "Logo height",
-            "group": "Layout",
-            "min": 16,
-            "max": 96,
-            "step": 2,
-            "unit": "px",
-            "default": 32
-        },
-        {
-            "id": "alignment",
-            "type": "text_alignment",
-            "variant": "text",
-            "label": "Alignment",
-            "group": "Layout",
-            "default": "left"
+            "id": "alt",
+            "type": "text",
+            "label": "Alt text",
+            "group": "Content",
+            "default": "Bricknet"
         },
         { "$include": "fragments/block-spacing" }
     ]

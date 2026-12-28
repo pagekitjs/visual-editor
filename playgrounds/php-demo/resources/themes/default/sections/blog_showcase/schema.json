@@ -1,0 +1,47 @@
+{
+    "type": "blog_showcase",
+    "name": "Blog Showcase",
+    "description": "Bricknet Insights & Updates section with centered header and 2-column layout for featured and compact blog_card blocks.",
+    "category": "Sections",
+    "ai": {
+        "purpose": "Blog and editorial updates showcase pairing a featured article column with compact article rows",
+        "use_when": "Highlighting blog articles, insights, or news updates on a landing page"
+    },
+    "settings": [
+        {
+            "id": "badge",
+            "type": "text",
+            "label": "Badge",
+            "group": "Content",
+            "default": "Blog"
+        },
+        {
+            "id": "heading",
+            "type": "text",
+            "label": "Heading",
+            "group": "Content",
+            "default": "Insights & Updates"
+        },
+        {
+            "id": "subtitle",
+            "type": "text",
+            "label": "Subtitle",
+            "group": "Content",
+            "default": "Explore trends, tips, and inspiration in construction"
+        },
+        { "$include": "fragments/section-appearance" }
+    ],
+    "blocks": [{ "type": "blog_card" }, { "type": "group" }, { "type": "@theme" }],
+    "presets": [
+        {
+            "name": "Insights & Updates",
+            "blocks": [
+                { "type": "blog_card", "settings": { "variant": "featured", "title": "Choosing the Right Contractor for Your Project", "category": "Client Guide", "image": "/_theme/default/assets/images/picture-blog-01-2x.webp" } },
+                { "type": "group", "settings": { "gap": 24 }, "blocks": [
+                    { "type": "blog_card", "settings": { "variant": "compact", "title": "How to Plan Your Commercial Build Effectively and Efficiently", "category": "Construction Tips", "read_time": "5 minutes reading" } },
+                    { "type": "blog_card", "settings": { "variant": "compact", "title": "Why Sustainable and Efficient Building Matters in 2025", "category": "Green Building", "author": "Jordy Alba", "read_time": "7 minutes reading" } }
+                ] }
+            ]
+        }
+    ]
+}

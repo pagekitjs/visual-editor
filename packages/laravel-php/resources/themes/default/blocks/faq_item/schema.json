@@ -1,0 +1,39 @@
+{
+    "type": "faq_item",
+    "name": "FAQ Item",
+    "description": "Bricknet numbered collapsible FAQ accordion item with rotating caret icon.",
+    "category": "Content",
+    "settings": [
+        {
+            "id": "number",
+            "type": "text",
+            "label": "Index number",
+            "group": "Content",
+            "default": "01"
+        },
+        {
+            "id": "question",
+            "type": "text",
+            "label": "Question",
+            "group": "Content",
+            "required": true,
+            "inline": true,
+            "default": "What areas do you serve?"
+        },
+        {
+            "id": "answer",
+            "type": "richtext",
+            "label": "Answer",
+            "group": "Content",
+            "required": true,
+            "default": "<p>We primarily serve clients across California, and we are open to select projects in neighboring states based on scope and timeline.</p>"
+        },
+        {
+            "id": "open_by_default",
+            "type": "checkbox",
+            "label": "Expanded by default",
+            "group": "Appearance",
+            "default": false
+        }
+    ]
+}

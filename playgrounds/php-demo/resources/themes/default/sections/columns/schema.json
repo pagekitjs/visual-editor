@@ -1,62 +1,62 @@
 {
     "type": "columns",
-    "name": "Columns",
-    "channels": ["web"],
-    "max_blocks": 12,
+    "name": "Columns Split",
+    "description": "Responsive two-column split section with configurable ratios for Why Bricknet, Work Process, Our Story, Contact, and Project Details.",
+    "category": "Layout",
     "ai": {
-        "purpose": "Responsive multi-column feature or benefit grid",
-        "use_when": "Highlighting 2 to 4 features, steps, or outcomes side by side"
+        "purpose": "Two-column split layout accepting nested group/grid/card/form blocks with configurable column proportions",
+        "use_when": "Side-by-side content such as Why Bricknet, Our Work Process, Our Story, Contact Details + Form, or Project Details sidebar + prose"
     },
     "settings": [
         {
-            "id": "heading",
-            "type": "text",
-            "label": "Heading",
-            "max_length": 90,
-            "default": ""
-        },
-        {
-            "id": "column_count",
-            "type": "range",
-            "label": "Columns",
-            "min": 2,
-            "max": 4,
-            "default": 3
-        },
-        {
-            "id": "background_color",
-            "type": "color",
-            "label": "Background Color"
-        }
-    ],
-    "blocks": [
-        {
-            "type": "column",
-            "name": "Column",
-            "settings": [
-                {
-                    "id": "title",
-                    "type": "text",
-                    "label": "Title",
-                    "required": true,
-                    "max_length": 80,
-                    "default": "Title"
-                },
-                {
-                    "id": "body",
-                    "type": "textarea",
-                    "label": "Body",
-                    "max_length": 300
-                }
+            "id": "ratio",
+            "type": "select",
+            "label": "Column proportion",
+            "group": "Layout",
+            "default": "1-1",
+            "options": [
+                { "label": "50 / 50 (Equal)", "value": "1-1" },
+                { "label": "33 / 67 (Sidebar Left)", "value": "1-2" },
+                { "label": "67 / 33 (Sidebar Right)", "value": "2-1" },
+                { "label": "25 / 75 (Narrow Left)", "value": "1-3" },
+                { "label": "42 / 58 (Story Split)", "value": "42-58" }
             ]
-        }
+        },
+        {
+            "id": "column_gap",
+            "type": "range",
+            "label": "Column gap",
+            "group": "Layout",
+            "min": 16,
+            "max": 120,
+            "step": 8,
+            "unit": "px",
+            "default": 80
+        },
+        {
+            "id": "vertical_align",
+            "type": "select",
+            "variant": "segment",
+            "label": "Vertical align",
+            "group": "Layout",
+            "default": "start",
+            "options": [
+                { "label": "Top", "value": "start" },
+                { "label": "Center", "value": "center" },
+                { "label": "Stretch", "value": "stretch" }
+            ]
+        },
+        { "$include": "fragments/section-appearance" }
     ],
+    "blocks": [{ "type": "@theme" }],
     "presets": [
         {
-            "name": "3-Column Features",
-            "settings": {
-                "column_count": 3
-            }
+            "name": "Two-Column Split",
+            "settings": { "ratio": "1-1", "column_gap": 80 },
+            "blocks": [
+                { "type": "group", "settings": { "gap": 24 }, "blocks": [{ "type": "badge", "settings": { "text": "How We Work" } }, { "type": "heading", "settings": { "text": "Our Work Process" } }] },
+                { "type": "group", "settings": { "gap": 0 }, "blocks": [{ "type": "process_step", "settings": { "step_number": "01", "total_steps": "(03)", "title": "Consultation & Planning" } }] }
+            ]
         }
     ]
 }

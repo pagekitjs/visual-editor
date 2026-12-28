@@ -4,6 +4,8 @@ namespace PagekitStudio\Pages;
 
 final class PageSchema
 {
+    public const DEFAULT_SCHEMA_ID = 'https://pagekit-studio.dev/spec/page.schema.json';
+
     public const VERSION = '2.0';
 
     public const MAX_SECTIONS = 25;
@@ -11,6 +13,8 @@ final class PageSchema
     public const MAX_BLOCKS_PER_SECTION = 50;
 
     public const MAX_BLOCKS_HARD_CAP = 500;
+
+    public const MAX_BLOCK_DEPTH = 8;
 
     public const MAX_PAGE_BYTES = 524288;
 
@@ -69,17 +73,15 @@ final class PageSchema
      * @param  array<string, array<string, mixed>>|null  $sectionSchemas
      * @return array<string, mixed>
      */
-    public static function toJsonSchema(?array $sectionSchemas = null): array
-    {
+    public static function toJsonSchema(
+        ?array $sectionSchemas = null,
+        string $schemaId = self::DEFAULT_SCHEMA_ID,
+    ): array {
         $sectionTypeProperty = ['type' => 'string', 'minLength' => 1, 'maxLength' => 64];
 
         if ($sectionSchemas !== null && $sectionSchemas !== []) {
             $sectionTypeProperty['enum'] = array_keys($sectionSchemas);
         }
-
-        $schemaId = (function_exists('app') && app()->bound('config') && is_string(config('pagekit-studio.page_schema_id')))
-            ? (string) config('pagekit-studio.page_schema_id')
-            : 'https://pagekit-studio.dev/spec/page.schema.json';
 
         $schema = [
             '$schema' => 'https://json-schema.org/draft/2020-12/schema',
@@ -162,9 +164,29 @@ final class PageSchema
                             'maxLength' => 64,
                         ],
                         'disabled' => ['type' => 'boolean'],
+                        'static' => ['type' => 'boolean'],
                         'settings' => [
                             'type' => 'object',
                             'additionalProperties' => true,
+                        ],
+                        'blocks' => [
+                            'type' => 'object',
+                            'maxProperties' => self::MAX_BLOCKS_HARD_CAP,
+                            'propertyNames' => [
+                                'pattern' => '^[a-zA-Z0-9_-]{1,64}$',
+                            ],
+                            'additionalProperties' => [
+                                '$ref' => '#/$defs/block',
+                            ],
+                        ],
+                        'block_order' => [
+                            'type' => 'array',
+                            'maxItems' => self::MAX_BLOCKS_HARD_CAP,
+                            'uniqueItems' => true,
+                            'items' => [
+                                'type' => 'string',
+                                'pattern' => '^[a-zA-Z0-9_-]{1,64}$',
+                            ],
                         ],
                     ],
                 ],

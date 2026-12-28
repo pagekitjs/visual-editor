@@ -2,7 +2,7 @@ import type { PagekitEditor } from '@pagekitjs/editor';
 import type { Block, UpdatesEvent } from '@pagekitjs/types';
 import {
     editorPageToStudioPage,
-    extractChromeSectionFromPage,
+    extractRegionsFromPage,
     splitCompositeBlockId,
 } from '../../adapter';
 import {
@@ -13,6 +13,7 @@ import { sendPreviewMessage, toPlainData } from '../../protocol/messages';
 import type {
     StudioBridge,
     StudioPage,
+    StudioRegionsMap,
     StudioSection,
 } from '../../types';
 
@@ -20,9 +21,11 @@ export interface SectionRenderOptions {
     bridge: StudioBridge;
     pageId: string;
     getBasePage: () => StudioPage;
+    getBaseRegions?: () => StudioRegionsMap;
     getBaseVersion?: () => number;
     getThemeSettings?: () => Record<string, unknown>;
-    chromeRegionIds: readonly string[];
+    /** `<style id="...">` for canonical server-compiled theme tokens (default: 'studio-theme-tokens'). */
+    themeTokensStyleId?: string;
     onRenderError?: (error: unknown) => void;
     onRenderStateChange?: (isRendering: boolean) => void;
 }
@@ -98,12 +101,20 @@ export function collectAffectedSectionIds(
 export function wireSectionRenderUpdates(
     editor: PagekitEditor,
     options: SectionRenderOptions,
-): { dispose: () => void; renderNow: (sectionIds: string[]) => void } {
+): {
+    dispose: () => void;
+    renderNow: (sectionIds: string[]) => void;
+    renderThemeStyles: () => void;
+} {
     let latestRequestSeq = 0;
+    let latestThemeStylesSeq = 0;
     let inFlightCount = 0;
     let activeController: AbortController | null = null;
+    let activeThemeStylesController: AbortController | null = null;
+    let themeStylesTimer: ReturnType<typeof setTimeout> | null = null;
     let lastErrorToastAt = 0;
     let pendingRetryIds: string[] | null = null;
+    const liveOverlayStyleId = `${options.themeTokensStyleId ?? 'studio-theme-tokens'}-live`;
 
     const setRendering = (delta: number): void => {
         inFlightCount = Math.max(0, inFlightCount + delta);
@@ -155,17 +166,16 @@ export function wireSectionRenderUpdates(
             }
         }
 
+        const liveRegions = extractRegionsFromPage(
+            currentPage,
+            options.getBaseRegions?.(),
+        );
         const liveSettings: Record<string, unknown> = {
             ...options.getThemeSettings?.(),
+            ...(Object.keys(liveRegions).length > 0
+                ? { regions: liveRegions }
+                : {}),
         };
-
-        for (const regionId of options.chromeRegionIds) {
-            const section = extractChromeSectionFromPage(currentPage, regionId);
-
-            if (section) {
-                liveSettings[`${regionId}_section`] = section;
-            }
-        }
 
         void options.bridge
             .renderSections(
@@ -178,6 +188,7 @@ export function wireSectionRenderUpdates(
                         order: currentStudioPage.order,
                         sections: partialSections,
                     },
+                    regions: liveRegions,
                     baseVersion: options.getBaseVersion?.(),
                     settings: liveSettings,
                     mode: 'editor',
@@ -288,8 +299,95 @@ export function wireSectionRenderUpdates(
         document.addEventListener('visibilitychange', handleVisibilityChange);
     }
 
+    const executeThemeStylesRender = (): void => {
+        activeThemeStylesController?.abort();
+        const controller = new AbortController();
+        activeThemeStylesController = controller;
+
+        const seq = ++latestThemeStylesSeq;
+        setRendering(1);
+
+        const currentPage = editor.engine.getPage();
+        const liveRegions = extractRegionsFromPage(
+            currentPage,
+            options.getBaseRegions?.(),
+        );
+        const liveSettings: Record<string, unknown> = {
+            ...options.getThemeSettings?.(),
+            ...(Object.keys(liveRegions).length > 0
+                ? { regions: liveRegions }
+                : {}),
+        };
+
+        void options.bridge
+            .renderSections(
+                {
+                    pageId: options.pageId,
+                    sectionIds: [],
+                    baseVersion: options.getBaseVersion?.(),
+                    settings: liveSettings,
+                    mode: 'editor',
+                },
+                { signal: controller.signal },
+            )
+            .then((effects) => {
+                if (!effects || seq !== latestThemeStylesSeq) {
+                    return;
+                }
+
+                // Clear temporary client-side `-live` overlay once canonical server ThemeStyles arrives
+                const css = [
+                    ...(effects.css ?? []),
+                    `<style id="${liveOverlayStyleId}"></style>`,
+                ];
+
+                sendPreviewMessage(editor, 'updates.effects', {
+                    blocks: {},
+                    regions: currentPage.regions,
+                    changes: {
+                        added: [],
+                        updated: [],
+                        removed: [],
+                        moved: {},
+                        positions: {},
+                    },
+                    effects: {
+                        html: {},
+                        css,
+                        js: [],
+                    },
+                });
+            })
+            .catch((error: unknown) => {
+                if (
+                    controller.signal.aborted ||
+                    (error instanceof DOMException &&
+                        error.name === 'AbortError')
+                ) {
+                    return;
+                }
+
+                notifyError(error);
+            })
+            .finally(() => {
+                setRendering(-1);
+            });
+    };
+
+    const scheduleThemeStylesRender = (): void => {
+        if (themeStylesTimer !== null) {
+            clearTimeout(themeStylesTimer);
+        }
+
+        themeStylesTimer = setTimeout(() => {
+            themeStylesTimer = null;
+            executeThemeStylesRender();
+        }, 120);
+    };
+
     return {
         renderNow: (sectionIds: string[]) => executeRender(sectionIds),
+        renderThemeStyles: scheduleThemeStylesRender,
         dispose: () => {
             if (typeof document !== 'undefined') {
                 document.removeEventListener(
@@ -297,6 +395,12 @@ export function wireSectionRenderUpdates(
                     handleVisibilityChange,
                 );
             }
+            if (themeStylesTimer !== null) {
+                clearTimeout(themeStylesTimer);
+                themeStylesTimer = null;
+            }
+            activeThemeStylesController?.abort();
+            activeThemeStylesController = null;
             activeController?.abort();
             activeController = null;
             unsubscribe();

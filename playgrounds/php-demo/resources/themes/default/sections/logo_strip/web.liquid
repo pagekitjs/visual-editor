@@ -1,0 +1,9 @@
+{%- capture children -%}
+  {%- if section.settings.heading != blank -%}
+    <h2 class="pk-type-h2" style="text-align:center;">{{ section.settings.heading }}</h2>
+  {%- endif -%}
+  <div class="bn-logo-strip__row">
+    {%- blocks -%}
+  </div>
+{%- endcapture -%}
+{% render 'section-shell', section: section, theme: theme, children: children %}

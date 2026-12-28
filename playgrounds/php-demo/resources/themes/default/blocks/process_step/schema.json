@@ -1,0 +1,54 @@
+{
+    "type": "process_step",
+    "name": "Process Step",
+    "description": "Bricknet work-process step with numbered ratio (01/(03)), arrow, staggered alignment, and orange hover border.",
+    "category": "Cards",
+    "settings": [
+        {
+            "id": "step_number",
+            "type": "text",
+            "label": "Step number",
+            "group": "Content",
+            "required": true,
+            "default": "01"
+        },
+        {
+            "id": "total_steps",
+            "type": "text",
+            "label": "Total steps",
+            "group": "Content",
+            "default": "(03)"
+        },
+        {
+            "id": "title",
+            "type": "text",
+            "label": "Step title",
+            "group": "Content",
+            "required": true,
+            "inline": true,
+            "default": "Consultation & Planning"
+        },
+        {
+            "id": "description",
+            "type": "textarea",
+            "label": "Description",
+            "group": "Content",
+            "required": true,
+            "default": "Understanding your needs, budget, and vision ensures your project aligns with your goals."
+        },
+        {
+            "id": "header_align",
+            "type": "select",
+            "variant": "segment",
+            "label": "Step indicator alignment",
+            "group": "Layout",
+            "default": "start",
+            "options": [
+                { "label": "Start", "value": "start" },
+                { "label": "Center", "value": "center" },
+                { "label": "End", "value": "end" }
+            ]
+        },
+        { "$include": "fragments/block-spacing" }
+    ]
+}

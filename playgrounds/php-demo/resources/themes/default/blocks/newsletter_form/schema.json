@@ -1,0 +1,52 @@
+{
+    "type": "newsletter_form",
+    "name": "Newsletter Form",
+    "description": "Bricknet inline email subscription box with embedded orange submit button.",
+    "category": "Forms",
+    "settings": [
+        {
+            "id": "heading",
+            "type": "text",
+            "label": "Heading",
+            "group": "Content",
+            "default": "Subscribe for Updates"
+        },
+        {
+            "id": "description",
+            "type": "text",
+            "label": "Description",
+            "group": "Content",
+            "default": "Get updates, tips, and industry news delivered to your inbox"
+        },
+        {
+            "id": "placeholder",
+            "type": "text",
+            "label": "Email placeholder",
+            "group": "Content",
+            "default": "Enter your email address"
+        },
+        {
+            "id": "button_label",
+            "type": "text",
+            "label": "Button label",
+            "group": "Content",
+            "required": true,
+            "default": "Subscribe"
+        },
+        {
+            "id": "action_url",
+            "type": "url",
+            "label": "Form action URL",
+            "group": "Content",
+            "default": "#"
+        },
+        {
+            "id": "success_message",
+            "type": "text",
+            "label": "Success message",
+            "group": "Content",
+            "default": "Thank you for subscribing!"
+        },
+        { "$include": "fragments/block-spacing" }
+    ]
+}

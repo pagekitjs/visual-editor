@@ -5,10 +5,12 @@ namespace PagekitStudio\Liquid;
 use Keepsuit\Liquid\Extensions\Extension;
 use PagekitStudio\Liquid\Filters\ThemeFilters;
 use PagekitStudio\Liquid\Tags\BlocksTag;
+use PagekitStudio\Liquid\Tags\ContentForFooterTag;
+use PagekitStudio\Liquid\Tags\ContentForHeaderTag;
 use PagekitStudio\Liquid\Tags\ContentForSectionsTag;
-use PagekitStudio\Liquid\Tags\PlatformBlockTag;
-use PagekitStudio\Liquid\Tags\PlatformSlotTag;
-use PagekitStudio\Liquid\Tags\SectionTag;
+use PagekitStudio\Liquid\Tags\ContentForTag;
+use PagekitStudio\Liquid\Tags\HostBlockTag;
+use PagekitStudio\Liquid\Tags\RegionTag;
 
 class ThemeLiquidExtension extends Extension
 {
@@ -16,10 +18,12 @@ class ThemeLiquidExtension extends Extension
     {
         return [
             BlocksTag::class,
+            ContentForHeaderTag::class,
             ContentForSectionsTag::class,
-            SectionTag::class,
-            PlatformBlockTag::class,
-            PlatformSlotTag::class,
+            ContentForFooterTag::class,
+            ContentForTag::class,
+            RegionTag::class,
+            HostBlockTag::class,
         ];
     }
 

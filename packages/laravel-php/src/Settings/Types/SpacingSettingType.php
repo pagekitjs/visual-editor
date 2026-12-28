@@ -44,7 +44,17 @@ final class SpacingSettingType extends AbstractSettingType
             }
 
             foreach (['top', 'right', 'bottom', 'left'] as $side) {
-                if (array_key_exists($side, $value[$boxKey]) && ! is_numeric($value[$boxKey][$side])) {
+                if (! array_key_exists($side, $value[$boxKey])) {
+                    continue;
+                }
+
+                $sideVal = $value[$boxKey][$side];
+
+                if ($sideVal === null || $sideVal === '') {
+                    continue;
+                }
+
+                if (! is_numeric($sideVal)) {
                     $issues[] = new ValidationIssue("{$path}/{$boxKey}/{$side}", 'type', "Spacing {$boxKey}.{$side} must be numeric.");
                 }
             }

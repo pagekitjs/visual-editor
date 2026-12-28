@@ -1,0 +1,16 @@
+<details
+  class="bn-faq-item"
+  {% if block.settings.open_by_default %}open{% endif %}
+  {{ block.editor_attributes }}
+>
+  <summary>
+    <div class="bn-faq-item__head">
+      {%- if block.settings.number != blank -%}<span class="bn-faq-item__num">{{ block.settings.number }}</span>{%- endif -%}
+      <span class="bn-faq-item__q">{{ block.settings.question }}</span>
+    </div>
+    <span class="bn-faq-item__caret">
+      {% render 'icon-svg', name: 'caret-up', size: 24 %}
+    </span>
+  </summary>
+  <div class="bn-faq-item__answer">{{ block.settings.answer }}</div>
+</details>

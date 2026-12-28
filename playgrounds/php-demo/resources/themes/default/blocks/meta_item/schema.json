@@ -1,0 +1,32 @@
+{
+    "type": "meta_item",
+    "name": "Metadata Item",
+    "description": "Key-value metadata pair for project specs (Service, Date, Location, Client, or accented Project Value).",
+    "category": "Data",
+    "settings": [
+        {
+            "id": "label",
+            "type": "text",
+            "label": "Label",
+            "group": "Content",
+            "required": true,
+            "default": "Service"
+        },
+        {
+            "id": "value",
+            "type": "text",
+            "label": "Value",
+            "group": "Content",
+            "required": true,
+            "inline": true,
+            "default": "Residential Construction"
+        },
+        {
+            "id": "accent",
+            "type": "checkbox",
+            "label": "Highlight value in brand accent",
+            "group": "Appearance",
+            "default": false
+        }
+    ]
+}

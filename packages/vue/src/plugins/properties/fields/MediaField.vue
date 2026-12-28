@@ -98,14 +98,24 @@ function openModal(): void {
                 v-if="fieldKind === 'image'"
                 :src="current"
                 alt=""
-                class="h-28 w-full object-cover"
+                style="
+                    display: block;
+                    width: 100%;
+                    height: 96px;
+                    object-fit: cover;
+                "
             />
             <video
                 v-else-if="fieldKind === 'video'"
                 :src="current"
                 preload="metadata"
                 muted
-                class="h-28 w-full object-cover"
+                style="
+                    display: block;
+                    width: 100%;
+                    height: 96px;
+                    object-fit: cover;
+                "
             />
             <div
                 v-else

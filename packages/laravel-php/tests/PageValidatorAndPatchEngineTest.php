@@ -2,7 +2,6 @@
 
 namespace PagekitStudio\Tests;
 
-use PagekitStudio\Pages\InMemorySectionSchemaRepository;
 use PagekitStudio\Pages\PageSchema;
 use PagekitStudio\Pages\PageValidator;
 use PagekitStudio\Pages\PatchEngine;
@@ -29,7 +28,6 @@ class PageValidatorAndPatchEngineTest extends TestCase
 
         $urlValidator = new UrlSettingValidator;
         $this->sanitizer = new RichTextSanitizer($urlValidator);
-        $repo = new InMemorySectionSchemaRepository;
 
         $this->sampleThemeSchemas = [
             'hero' => [
@@ -66,8 +64,7 @@ class PageValidatorAndPatchEngineTest extends TestCase
             ],
         ];
 
-        $repo->register('tv_1', $this->sampleThemeSchemas);
-        $this->validator = new PageValidator($repo, $this->sanitizer, $urlValidator);
+        $this->validator = new PageValidator($this->sanitizer, $urlValidator);
         $this->patchEngine = new PatchEngine;
     }
 
@@ -111,7 +108,7 @@ class PageValidatorAndPatchEngineTest extends TestCase
             'order' => ['hero1'],
         ];
 
-        $issues = $this->validator->validate($page, 'tv_1');
+        $issues = $this->validator->strict()->validate($page, $this->sampleThemeSchemas);
 
         $this->assertSame([], $issues);
     }
@@ -128,7 +125,7 @@ class PageValidatorAndPatchEngineTest extends TestCase
                         'headline' => str_repeat('a', 95),
                         'body' => '<p onclick="alert(1)">Hello</p><script>evil()</script>',
                         'cta_url' => 'javascript:alert(1)',
-                        'bg_color' => 'rgb(0,0,0)',
+                        'bg_color' => 'not-a-color',
                         'align' => 'right',
                     ],
                 ],
@@ -142,7 +139,7 @@ class PageValidatorAndPatchEngineTest extends TestCase
             'order' => ['hero1', 'hero2'],
         ];
 
-        $issues = $this->validator->validate($page, 'tv_1');
+        $issues = $this->validator->strict()->validate($page, $this->sampleThemeSchemas);
         $byPathAndRule = array_map(
             static fn ($issue): string => "{$issue->path}:{$issue->rule}",
             $issues,
@@ -154,6 +151,118 @@ class PageValidatorAndPatchEngineTest extends TestCase
         $this->assertContains('/sections/hero1/settings/bg_color:color_format', $byPathAndRule);
         $this->assertContains('/sections/hero1/settings/align:enum', $byPathAndRule);
         $this->assertContains('/sections/hero2:section_limit', $byPathAndRule);
+    }
+
+    public function test_draft_mode_never_blocks_save_on_authoring_rules_but_always_blocks_security_and_corruption(): void
+    {
+        // Duplicated block exceeding limit, cleared required field, extra key, stringified number, relative URL, rgba color
+        $draftPage = [
+            'schema_version' => '2.0',
+            'layout' => 'page',
+            'sections' => [
+                'hero1' => [
+                    'type' => 'hero',
+                    'settings' => [
+                        'headline' => '',
+                        'cta_url' => 'about',
+                        'bg_color' => 'rgba(15, 23, 42, 0.8)',
+                        'padding_y' => '48',
+                        'legacy_extra_key' => 'kept safely',
+                    ],
+                    'blocks' => [
+                        'b1' => ['type' => 'badge', 'settings' => ['text' => 'First']],
+                        'b2' => ['type' => 'badge', 'settings' => ['text' => 'Duplicated']],
+                    ],
+                    'block_order' => ['b1', 'b2'],
+                ],
+                'hero2' => [
+                    'type' => 'hero',
+                    'settings' => ['headline' => 'Duplicated hero'],
+                ],
+            ],
+            'order' => ['hero1', 'hero2'],
+        ];
+
+        $draftResult = $this->validator->forDraft()->check($draftPage, $this->sampleThemeSchemas);
+
+        $this->assertTrue($draftResult->passes(), 'Draft saves must not be blocked by authoring/schema rules.');
+        $this->assertNotEmpty($draftResult->warnings());
+
+        $warningRules = array_map(static fn ($w): string => $w->rule, $draftResult->warnings());
+        $this->assertContains('required', $warningRules);
+        $this->assertContains('unknown_setting', $warningRules);
+        $this->assertContains('block_limit', $warningRules);
+        $this->assertContains('section_limit', $warningRules);
+
+        // Security violations STILL fail hard in Draft mode
+        $unsafePage = [
+            'schema_version' => '2.0',
+            'layout' => 'page',
+            'sections' => [
+                'hero1' => [
+                    'type' => 'hero',
+                    'settings' => [
+                        'headline' => 'Safe',
+                        'body' => '<script>alert(1)</script>',
+                        'cta_url' => 'javascript:alert(1)',
+                        'bg_color' => '#000; }</style><script>alert(1)</script>',
+                    ],
+                ],
+            ],
+            'order' => ['hero1'],
+        ];
+
+        $unsafeResult = $this->validator->forDraft()->check($unsafePage, $this->sampleThemeSchemas);
+        $this->assertTrue($unsafeResult->fails());
+
+        $errorRules = array_map(static fn ($e): string => $e->rule, $unsafeResult->errors());
+        $this->assertContains('disallowed_markup', $errorRules);
+        $this->assertContains('unsafe_url', $errorRules);
+        $this->assertContains('unsafe_css', $errorRules);
+    }
+
+    public function test_omitted_required_setting_with_schema_default_passes_strict_validation(): void
+    {
+        $sectionSchemas = [
+            'cards' => [
+                'type' => 'cards',
+                'name' => 'Cards',
+                'settings' => [],
+                'blocks' => [
+                    [
+                        'type' => 'card',
+                        'name' => 'Card',
+                        'settings' => [
+                            ['id' => 'title', 'type' => 'text', 'required' => true, 'default' => 'Card title'],
+                            ['id' => 'spacing', 'type' => 'spacing'],
+                        ],
+                    ],
+                ],
+            ],
+        ];
+
+        $page = [
+            'schema_version' => '2.0',
+            'layout' => 'page',
+            'sections' => [
+                'c1' => [
+                    'type' => 'cards',
+                    'settings' => [],
+                    'blocks' => [
+                        'b1' => [
+                            'type' => 'card',
+                            'settings' => [
+                                'spacing' => ['margin' => ['top' => '', 'bottom' => 16], 'padding' => ['top' => null]],
+                            ],
+                        ],
+                    ],
+                    'block_order' => ['b1'],
+                ],
+            ],
+            'order' => ['c1'],
+        ];
+
+        $this->assertSame([], $this->validator->strict()->validate($page, $sectionSchemas));
     }
 
     public function test_enforces_order_integrity_and_max_sections(): void

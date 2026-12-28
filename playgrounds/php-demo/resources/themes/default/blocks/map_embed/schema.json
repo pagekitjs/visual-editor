@@ -1,0 +1,35 @@
+{
+    "type": "map_embed",
+    "name": "Map Embed",
+    "description": "Responsive interactive location map iframe embed.",
+    "category": "Media",
+    "settings": [
+        {
+            "id": "embed_url",
+            "type": "url",
+            "label": "Map Embed URL",
+            "group": "Content",
+            "required": true,
+            "default": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3224.779676193483!2d-79.78655032410002!3d36.074477672462876!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x88531f788d8b10f5%3A0xb752ae29e59d143b!2sPeter%20Draws!5e0!3m2!1sen!2sid!4v1757708841340!5m2!1sen!2sid"
+        },
+        {
+            "id": "title",
+            "type": "text",
+            "label": "Accessible map title",
+            "group": "Content",
+            "default": "Bricknet Office Location"
+        },
+        {
+            "id": "height",
+            "type": "range",
+            "label": "Map height",
+            "group": "Layout",
+            "min": 280,
+            "max": 800,
+            "step": 20,
+            "unit": "px",
+            "default": 620
+        },
+        { "$include": "fragments/block-spacing" }
+    ]
+}

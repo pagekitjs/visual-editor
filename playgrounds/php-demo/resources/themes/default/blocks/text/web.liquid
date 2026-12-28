@@ -1,6 +1,8 @@
+{%- assign preset = block.settings.typography_preset | default: 'p' -%}
 <div
-  class="yp-type-{{ block.settings.typography_preset | default: 'p' }}"
-  data-edit="content"
-  style="margin-inline: {% if block.settings.alignment == 'center' %}auto{% elsif block.settings.alignment == 'right' %}auto 0{% else %}0{% endif %}; text-align: {{ block.settings.alignment | default: 'center' }}; max-width: {{ block.settings.max_width | default: 680 }}px; {% render 'typography-style', settings: block.settings %}{% render 'spacing-style', spacing: block.settings.spacing %}"
+  class="pk-type-{{ preset }}{% if block.settings.prose %} bn-prose{% endif %}"
   {{ block.editor_attributes }}
->{{ block.settings.content }}</div>
+  style="text-align:{{ block.settings.alignment | default: 'left' }};max-width:{{ block.settings.max_width | default: 840 }}px;width:100%;{% if block.settings.alignment == 'center' %}margin-inline:auto;{% endif %}{% render 'typography-style', settings: block.settings %}{% render 'spacing-style', spacing: block.settings.spacing %}"
+>
+  {{ block.settings.content }}
+</div>

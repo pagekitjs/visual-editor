@@ -1,6 +1,7 @@
 {
     "type": "text",
     "name": "Text",
+    "description": "Rich text or body paragraph with optional architectural prose formatting.",
     "category": "Content",
     "settings": [
         {
@@ -10,17 +11,21 @@
             "group": "Content",
             "required": true,
             "inline": true,
-            "multiline": true,
-            "placeholder": "Write something...",
-            "default": "<p>Tell your audience why this matters.</p>"
+            "default": "<p>We offer reliable construction services with a focus on unmatched quality, ensuring projects are completed on time and within budget.</p>"
+        },
+        {
+            "id": "prose",
+            "type": "checkbox",
+            "label": "Use editorial prose styling",
+            "group": "Appearance",
+            "default": false
         },
         {
             "id": "alignment",
             "type": "text_alignment",
-            "variant": "text",
             "label": "Alignment",
             "group": "Layout",
-            "default": "center"
+            "default": "left"
         },
         {
             "id": "max_width",
@@ -28,15 +33,12 @@
             "label": "Max width",
             "group": "Layout",
             "min": 240,
-            "max": 1000,
+            "max": 1280,
             "step": 20,
             "unit": "px",
-            "default": 680
+            "default": 840
         },
-        {
-            "$include": "fragments/typography",
-            "defaults": { "typography_preset": "p" }
-        },
+        { "$include": "fragments/typography" },
         { "$include": "fragments/block-spacing" }
     ]
 }

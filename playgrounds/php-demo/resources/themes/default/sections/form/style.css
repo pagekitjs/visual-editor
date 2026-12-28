@@ -1,8 +1,0 @@
-.yp-form-section__inner {
-    max-width: 36rem;
-    margin-inline: auto;
-    background-color: var(--yp-color-surface, #f8fafc);
-    border: 1px solid var(--yp-color-border, #e2e8f0);
-    border-radius: var(--yp-radius-card, 12px);
-    padding: 2rem;
-}

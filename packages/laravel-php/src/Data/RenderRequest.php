@@ -11,6 +11,7 @@ readonly class RenderRequest
      * @param  array<string, mixed>  $page
      * @param  array<string, mixed>  $settings
      * @param  array<string, mixed>  $context
+     * @param  array<string, array<string, mixed>>  $regions
      */
     public function __construct(
         public RenderMode $mode,
@@ -23,5 +24,6 @@ readonly class RenderRequest
         public array $settings = [],
         public array $context = [],
         public ?string $cspNonce = null,
+        public array $regions = [],
     ) {}
 }

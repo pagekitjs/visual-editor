@@ -1,0 +1,65 @@
+{
+    "id": "footer",
+    "name": "Footer",
+    "sections": {
+        "main_footer": {
+            "type": "footer",
+            "settings": {
+                "copyright": "© 2025 Bricknet. All Rights Reserved",
+                "legal_label": "Privacy Policy & Terms of Use",
+                "legal_url": "#",
+                "section_background_color": { "palette": "foreground" }
+            },
+            "blocks": {
+                "brand_col": {
+                    "type": "group",
+                    "settings": { "direction": "column", "gap": 36 },
+                    "blocks": {
+                        "f_logo": { "type": "logo", "settings": { "variant": "footer", "url": "/", "alt": "Bricknet" } },
+                        "f_nl": {
+                            "type": "newsletter_form",
+                            "settings": {
+                                "heading": "Subscribe for Updates",
+                                "description": "Get updates, tips, and industry news delivered to your inbox",
+                                "placeholder": "Enter your email address",
+                                "button_label": "Subscribe"
+                            }
+                        }
+                    },
+                    "block_order": ["f_logo", "f_nl"]
+                },
+                "nav_cols": {
+                    "type": "group",
+                    "settings": { "direction": "row", "gap": 64, "align": "flex-start" },
+                    "blocks": {
+                        "col_company": {
+                            "type": "menu",
+                            "settings": {
+                                "heading": "Company",
+                                "menu": "footer-company",
+                                "layout": "footer-column",
+                                "fallback_links": "Home|/\nAbout|/about\nProjects|/projects\nBlog|/project-details"
+                            }
+                        },
+                        "col_social": {
+                            "type": "social_links",
+                            "settings": { "heading": "Social Media", "layout": "footer-column" }
+                        },
+                        "col_support": {
+                            "type": "menu",
+                            "settings": {
+                                "heading": "Support",
+                                "menu": "footer-support",
+                                "layout": "footer-column",
+                                "fallback_links": "Contact Us|/contact\nFAQ|/contact#faq\nHelp Center|/contact"
+                            }
+                        }
+                    },
+                    "block_order": ["col_company", "col_social", "col_support"]
+                }
+            },
+            "block_order": ["brand_col", "nav_cols"]
+        }
+    },
+    "order": ["main_footer"]
+}

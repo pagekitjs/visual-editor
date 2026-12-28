@@ -1,0 +1,45 @@
+<?php
+
+namespace PagekitStudio\Liquid\Tags;
+
+use Closure;
+use Keepsuit\Liquid\Exceptions\SyntaxException;
+use Keepsuit\Liquid\Parse\TagParseContext;
+use Keepsuit\Liquid\Render\RenderContext;
+use Keepsuit\Liquid\Tag;
+
+class HostBlockTag extends Tag
+{
+    protected string $blockType = '';
+
+    public static function tagName(): string
+    {
+        return 'host_block';
+    }
+
+    public function parse(TagParseContext $context): static
+    {
+        $type = $context->params->expression();
+
+        if (! is_string($type) || trim($type) === '') {
+            throw new SyntaxException("The 'host_block' tag requires a quoted block type string.");
+        }
+
+        $this->blockType = trim($type);
+
+        return $this;
+    }
+
+    public function render(RenderContext $context): string
+    {
+        $renderer = $context->getRegister('render_host_block');
+
+        if (! $renderer instanceof Closure) {
+            return '';
+        }
+
+        $result = $renderer($this->blockType, $context);
+
+        return is_string($result) ? $result : '';
+    }
+}

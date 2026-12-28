@@ -1,12 +1,12 @@
-<div
-  style="text-align: {{ block.settings.alignment | default: 'center' }}; {% if block.settings.full_width %}width: 100%;{% endif %}{% render 'spacing-style', spacing: block.settings.spacing %}"
+<a
+  href="{{ block.settings.url | default: '#' }}"
+  class="bn-btn bn-btn--{{ block.settings.variant | default: 'solid-dark' }} bn-btn--{{ block.settings.size | default: 'md' }}{% if block.settings.full_width %} bn-btn--full{% endif %}"
+  {% if block.settings.new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
   {{ block.editor_attributes }}
+  style="{% render 'spacing-style', spacing: block.settings.spacing %}"
 >
-  <a
-    class="yp-btn{% if block.settings.style == 'secondary' %} yp-btn--secondary{% elsif block.settings.style == 'outline' %} yp-btn--outline{% elsif block.settings.style == 'link' %} yp-btn--link{% endif %} yp-btn--{{ block.settings.size | default: 'md' }}"
-    href="{{ block.settings.url | default: '#' }}"
-    data-edit="label"
-    {% if block.settings.new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
-    style="{% if block.settings.full_width %}display: inline-flex; width: 100%; justify-content: center;{% endif %}{% if block.settings.background_color != blank %}background-color: {{ block.settings.background_color }}; border-color: {{ block.settings.background_color }};{% endif %}{% if block.settings.text_color != blank %}color: {{ block.settings.text_color }};{% endif %}{% if block.settings.border_radius != nil %}border-radius: {{ block.settings.border_radius }}px;{% endif %}"
-  >{{ block.settings.label | escape }}</a>
-</div>
+  <span>{{ block.settings.label }}</span>
+  {%- if block.settings.show_arrow -%}
+    {% render 'icon-svg', name: 'arrow-right', size: 20, class: 'bn-btn__icon' %}
+  {%- endif -%}
+</a>

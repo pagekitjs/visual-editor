@@ -1,0 +1,42 @@
+{
+    "type": "logo_strip",
+    "name": "Partner Logo Strip",
+    "description": "Horizontal trust bar displaying partner or client logos with optional heading.",
+    "category": "Sections",
+    "ai": {
+        "purpose": "Partner or client logo bar with optional centered heading",
+        "use_when": "Social proof strip below hero or above CTA"
+    },
+    "settings": [
+        {
+            "id": "heading",
+            "type": "text",
+            "label": "Heading (optional)",
+            "group": "Content",
+            "default": ""
+        },
+        {
+            "$include": "fragments/section-appearance",
+            "defaults": {
+                "spacing": {
+                    "margin": { "top": 0, "right": 0, "bottom": 0, "left": 0 },
+                    "padding": { "top": 64, "right": 20, "bottom": 80, "left": 20 },
+                    "unit": "px"
+                }
+            }
+        }
+    ],
+    "blocks": [{ "type": "partner_logo" }, { "type": "@theme" }],
+    "presets": [
+        {
+            "name": "Bricknet Partner Logos",
+            "blocks": [
+                { "type": "partner_logo", "settings": { "image": "/_theme/default/assets/images/logo-01-2x.webp", "alt": "Partner 01" } },
+                { "type": "partner_logo", "settings": { "image": "/_theme/default/assets/images/logo-02-2x.webp", "alt": "Partner 02" } },
+                { "type": "partner_logo", "settings": { "image": "/_theme/default/assets/images/logo-03-2x.webp", "alt": "Partner 03" } },
+                { "type": "partner_logo", "settings": { "image": "/_theme/default/assets/images/logo-04-2x.webp", "alt": "Partner 04" } },
+                { "type": "partner_logo", "settings": { "image": "/_theme/default/assets/images/logo-05-2x.webp", "alt": "Partner 05" } }
+            ]
+        }
+    ]
+}

@@ -18,11 +18,12 @@
             "variant": "segment",
             "label": "Horizontal alignment",
             "group": "Layout",
-            "default": "center",
+            "default": "stretch",
             "options": [
                 { "label": "Start", "value": "flex-start" },
                 { "label": "Center", "value": "center" },
-                { "label": "End", "value": "flex-end" }
+                { "label": "End", "value": "flex-end" },
+                { "label": "Stretch", "value": "stretch" }
             ]
         },
         {
@@ -31,7 +32,7 @@
             "variant": "segment",
             "label": "Vertical alignment",
             "group": "Layout",
-            "default": "center",
+            "default": "flex-start",
             "options": [
                 { "label": "Top", "value": "flex-start" },
                 { "label": "Center", "value": "center" },
@@ -44,10 +45,10 @@
             "label": "Gap",
             "group": "Layout",
             "min": 0,
-            "max": 64,
+            "max": 96,
             "step": 4,
             "unit": "px",
-            "default": 20
+            "default": 40
         },
         {
             "id": "layout_vertical_on_mobile",

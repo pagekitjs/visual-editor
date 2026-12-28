@@ -4,6 +4,8 @@ namespace PagekitStudio\Data;
 
 use PagekitStudio\Settings\SettingTypeRegistry;
 use PagekitStudio\Themes\Compiler\ThemeCompiler;
+use PagekitStudio\Themes\ThemeManifest;
+use PagekitStudio\Themes\TokenNamespace;
 
 readonly class ThemePackage
 {
@@ -16,6 +18,8 @@ readonly class ThemePackage
      * @param  array<string, array<string, mixed>>  $bundles
      * @param  array<int, array<string, mixed>>  $migrations
      * @param  array<string, string>  $files
+     * @param  array<string, array<string, mixed>>  $regions
+     * @param  array<string, array{size: int, mtime: int}>  $assetIndex
      */
     public function __construct(
         public string $filesPath,
@@ -28,6 +32,8 @@ readonly class ThemePackage
         public array $bundles,
         public array $migrations,
         public array $files,
+        public array $regions = [],
+        public array $assetIndex = [],
     ) {}
 
     public function name(): string
@@ -43,6 +49,16 @@ readonly class ThemePackage
     public function semver(): string
     {
         return is_string($this->manifest['semver'] ?? null) ? $this->manifest['semver'] : '1.0.0';
+    }
+
+    public function themeManifest(): ThemeManifest
+    {
+        return ThemeManifest::fromArray($this->manifest);
+    }
+
+    public function tokens(): TokenNamespace
+    {
+        return $this->themeManifest()->tokens;
     }
 
     /**
@@ -61,6 +77,7 @@ readonly class ThemePackage
             'sections' => $compiled->sectionSchemas(),
             'blocks' => $compiled->blockSchemas(),
             'templates' => array_keys($this->templates),
+            'regions' => array_keys($this->regions),
             'bundles' => array_keys($this->bundles),
         ];
     }

@@ -1,6 +1,6 @@
 {%- doc -%}
   Emits derived theme CSS custom properties (color palette, fluid typography presets,
-  button/badge/input/drawer/popover tokens, card shadow, and @font-face rules).
+  button/badge/input/drawer tokens, card shadow, and @font-face rules) using `--theme-*`.
 {%- enddoc -%}
 {%- assign s = theme.settings -%}
 {{ s.font_body | font_face }}
@@ -9,36 +9,56 @@
 {%- if s.font_accent != s.font_body and s.font_accent != s.font_subheading and s.font_accent != s.font_heading -%}{{ s.font_accent | font_face }}{%- endif -%}
 :root {
   {%- for entry in theme.palette_entries -%}
-    --yp-palette-{{ entry.key }}: {{ entry.hex }};
-    --yp-palette-{{ entry.key }}-rgb: {{ entry.rgb }};
+    --theme-palette-{{ entry.key }}: {{ entry.hex }};
+    --theme-palette-{{ entry.key }}-rgb: {{ entry.rgb }};
   {%- endfor -%}
+  --theme-palette-lightest: {{ theme.palette.lightest | default: '#ffffff' }};
+  --theme-palette-darkest: {{ theme.palette.darkest | default: '#111111' }};
+  --theme-page-bg: {{ s.page_background_color }};
   {%- if theme.text_color -%}
-    --yp-text: {{ theme.text_color }};
+    --theme-text: {{ theme.text_color }};
+  {%- else -%}
+    --theme-text: var(--theme-palette-foreground);
   {%- endif -%}
-  --yp-type-p-size: {{ s.type_p_size | default: 16 | font_size_fluid: 0.92 }};
-  --yp-type-p-lh: {{ s.type_p_line_height | default: '1.6' }};
-  --yp-type-h1-size: {{ s.type_h1_size | default: 56 | font_size_fluid: 0.65 }};
-  --yp-type-h1-lh: {{ s.type_h1_line_height | default: '1.1' }};
-  --yp-type-h1-ls: {{ s.type_h1_letter_spacing | default: '-0.02em' }};
-  --yp-type-h1-case: {{ s.type_h1_case | default: 'none' }};
-  --yp-type-h2-size: {{ s.type_h2_size | default: 40 | font_size_fluid: 0.7 }};
-  --yp-type-h2-lh: {{ s.type_h2_line_height | default: '1.15' }};
-  --yp-type-h2-ls: {{ s.type_h2_letter_spacing | default: '-0.015em' }};
-  --yp-type-h2-case: {{ s.type_h2_case | default: 'none' }};
-  --yp-type-h3-size: {{ s.type_h3_size | default: 28 | font_size_fluid: 0.78 }};
-  --yp-type-h3-lh: {{ s.type_h3_line_height | default: '1.2' }};
-  --yp-type-h4-size: {{ s.type_h4_size | default: 22 | font_size_fluid: 0.85 }};
-  --yp-type-h4-lh: {{ s.type_h4_line_height | default: '1.25' }};
-  --yp-type-h5-size: {{ s.type_h5_size | default: 18 | font_size_fluid: 0.9 }};
-  --yp-type-h5-lh: {{ s.type_h5_line_height | default: '1.3' }};
-  --yp-type-h6-size: {{ s.type_h6_size | default: 14 | font_size_fluid: 0.95 }};
-  --yp-type-h6-lh: {{ s.type_h6_line_height | default: '1.35' }};
-  --yp-type-h6-ls: {{ s.type_h6_letter_spacing | default: '0.06em' }};
-  --yp-type-h6-case: {{ s.type_h6_case | default: 'uppercase' }};
+  --theme-btn-primary-bg: {{ s.palette_primary_button_background }};
+  --theme-btn-primary-text: {{ s.palette_primary_button_text }};
+  --theme-btn-primary-border: {{ s.palette_primary_button_border }};
+  --theme-btn-accent-bg: {{ s.palette_accent_button_background }};
+  --theme-btn-accent-text: {{ s.palette_accent_button_text }};
+  --theme-btn-secondary-bg: {{ s.palette_secondary_button_background }};
+  --theme-btn-secondary-text: {{ s.palette_secondary_button_text }};
+  --theme-btn-secondary-border: {{ s.palette_secondary_button_border }};
+  --theme-badge-bg: {{ s.badge_background }};
+  --theme-badge-text: {{ s.badge_text }};
+  --theme-input-bg: {{ s.input_background }};
+  --theme-input-border: {{ s.input_border }};
+  --theme-drawer-bg: {{ s.drawer_background }};
+  --theme-drawer-text: {{ s.drawer_text }};
+  --theme-drawer-border: {{ s.drawer_border }};
+  --theme-type-p-size: {{ s.type_p_size | default: 18 | font_size_fluid: 0.9 }};
+  --theme-type-p-lh: {{ s.type_p_line_height | default: '1.625' }};
+  --theme-type-h1-size: {{ s.type_h1_size | default: 80 | font_size_fluid: 0.5 }};
+  --theme-type-h1-lh: {{ s.type_h1_line_height | default: '1.1' }};
+  --theme-type-h1-ls: {{ s.type_h1_letter_spacing | default: '-0.02em' }};
+  --theme-type-h1-case: {{ s.type_h1_case | default: 'none' }};
+  --theme-type-h2-size: {{ s.type_h2_size | default: 56 | font_size_fluid: 0.65 }};
+  --theme-type-h2-lh: {{ s.type_h2_line_height | default: '1.2' }};
+  --theme-type-h2-ls: {{ s.type_h2_letter_spacing | default: '-0.015em' }};
+  --theme-type-h2-case: {{ s.type_h2_case | default: 'none' }};
+  --theme-type-h3-size: {{ s.type_h3_size | default: 32 | font_size_fluid: 0.78 }};
+  --theme-type-h3-lh: {{ s.type_h3_line_height | default: '1.25' }};
+  --theme-type-h4-size: {{ s.type_h4_size | default: 24 | font_size_fluid: 0.85 }};
+  --theme-type-h4-lh: {{ s.type_h4_line_height | default: '1.3' }};
+  --theme-type-h5-size: {{ s.type_h5_size | default: 20 | font_size_fluid: 0.9 }};
+  --theme-type-h5-lh: {{ s.type_h5_line_height | default: '1.35' }};
+  --theme-type-h6-size: {{ s.type_h6_size | default: 14 | font_size_fluid: 0.95 }};
+  --theme-type-h6-lh: {{ s.type_h6_line_height | default: '1.4' }};
+  --theme-type-h6-ls: {{ s.type_h6_letter_spacing | default: '0.04em' }};
+  --theme-type-h6-case: {{ s.type_h6_case | default: 'none' }};
   {%- case s.card_shadow -%}
-    {%- when 'subtle' -%}--yp-card-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
-    {%- when 'soft' -%}--yp-card-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
-    {%- when 'elevated' -%}--yp-card-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
-    {%- else -%}--yp-card-shadow: none;
+    {%- when 'subtle' -%}--theme-card-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    {%- when 'soft' -%}--theme-card-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    {%- when 'elevated' -%}--theme-card-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
+    {%- else -%}--theme-card-shadow: none;
   {%- endcase -%}
 }

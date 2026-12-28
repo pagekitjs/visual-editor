@@ -1,42 +1,70 @@
 {
     "type": "footer",
     "name": "Footer",
-    "channels": ["web"],
-    "limit": 1,
-    "max_blocks": 10,
+    "description": "Bricknet dark navy multi-column footer with brand/newsletter column, navigation columns, and legal bar.",
+    "category": "Chrome",
     "ai": {
-        "purpose": "Site footer with multi-column menu blocks, logo, social links, and copyright line",
-        "use_when": "Included automatically by the page layout"
+        "purpose": "Bottom site footer with logo, newsletter signup, multi-column links, and copyright bar",
+        "use_when": "Footer region of every web page"
     },
     "settings": [
         {
             "id": "copyright",
             "type": "text",
             "label": "Copyright notice",
-            "default": "© {{ year }} All rights reserved."
+            "group": "Content",
+            "default": "© 2025 Bricknet. All Rights Reserved"
+        },
+        {
+            "id": "legal_label",
+            "type": "text",
+            "label": "Legal link label",
+            "group": "Content",
+            "default": "Privacy Policy & Terms of Use"
+        },
+        {
+            "id": "legal_url",
+            "type": "url",
+            "label": "Legal link URL",
+            "group": "Content",
+            "default": "#"
         },
         {
             "$include": "fragments/section-appearance",
-            "defaults": { "section_background_color": { "palette": "surface" } }
+            "defaults": {
+                "section_background_color": {
+                    "palette": "foreground"
+                },
+                "spacing": {
+                    "margin": {
+                        "top": 0,
+                        "right": 0,
+                        "bottom": 0,
+                        "left": 0
+                    },
+                    "padding": {
+                        "top": 96,
+                        "right": 20,
+                        "bottom": 48,
+                        "left": 20
+                    },
+                    "unit": "px"
+                }
+            }
         }
     ],
     "blocks": [
-        { "type": "logo", "limit": 1 },
-        { "type": "menu" },
-        { "type": "text" },
-        { "type": "social_links", "limit": 1 }
+        {
+            "type": "@theme"
+        }
     ],
     "presets": [
         {
-            "name": "Default Footer",
-            "blocks": [
-                { "type": "logo" },
-                {
-                    "type": "menu",
-                    "settings": { "menu": "footer-menu", "layout": "inline" }
-                },
-                { "type": "social_links" }
-            ]
+            "name": "Pagekit Studio Footer",
+            "settings": {
+                "copyright": "© 2025 Pagekit Studio. All Rights Reserved",
+                "legal_label": "Privacy Policy & Terms of Use"
+            }
         }
     ]
 }

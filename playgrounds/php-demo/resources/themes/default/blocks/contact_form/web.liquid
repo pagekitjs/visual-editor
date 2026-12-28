@@ -1,0 +1,51 @@
+{%- assign type_options = block.settings.project_types | split: '
+' -%}
+<form
+  action="{{ block.settings.action_url | default: '#' }}"
+  method="post"
+  class="bn-contact-form"
+  data-bn-form
+  data-success-message="{{ block.settings.success_message | default: 'Thank you! Your message has been sent successfully.' }}"
+  aria-label="{{ block.settings.heading | default: 'Contact form' }}"
+  {{ block.editor_attributes }}
+  style="{% render 'spacing-style', spacing: block.settings.spacing %}"
+>
+  <h2 class="bn-contact-form__title">{{ block.settings.heading }}</h2>
+  <div class="bn-input-group">
+    <label for="cf-name-{{ block.id }}">Full Name*</label>
+    <input id="cf-name-{{ block.id }}" type="text" name="fullName" required placeholder="Your name">
+  </div>
+  <div class="bn-input-group">
+    <label for="cf-email-{{ block.id }}">Email Address*</label>
+    <input id="cf-email-{{ block.id }}" type="email" name="email" required placeholder="Your email">
+  </div>
+  <div class="bn-form-row">
+    <div class="bn-input-group">
+      <label for="cf-phone-{{ block.id }}">Phone Number*</label>
+      <input id="cf-phone-{{ block.id }}" type="tel" name="phone" required placeholder="Your phone number">
+    </div>
+    <div class="bn-input-group">
+      <label for="cf-type-{{ block.id }}">Project Type*</label>
+      <select id="cf-type-{{ block.id }}" name="projectType" required>
+        <option value="" disabled selected>Select project type</option>
+        {%- for opt in type_options -%}
+          {%- assign clean = opt | strip -%}
+          {%- if clean != blank -%}
+            <option value="{{ clean | downcase | replace: ' ', '-' }}">{{ clean }}</option>
+          {%- endif -%}
+        {%- endfor -%}
+      </select>
+    </div>
+  </div>
+  <div class="bn-input-group">
+    <label for="cf-msg-{{ block.id }}">Message*</label>
+    <textarea id="cf-msg-{{ block.id }}" name="message" rows="5" required placeholder="Tell us about your project..."></textarea>
+  </div>
+  <p class="bn-form-status" data-bn-form-status hidden role="status"></p>
+  <div>
+    <button type="submit" class="bn-btn bn-btn--solid-orange">
+      <span>{{ block.settings.submit_label | default: 'Send Message' }}</span>
+      {% render 'icon-svg', name: 'arrow-right', size: 20, class: 'bn-btn__icon' %}
+    </button>
+  </div>
+</form>

@@ -1,0 +1,30 @@
+{%- capture rendered_h -%}
+  {%- if section.settings.accent_text != blank -%}
+    {%- assign accent_html = '<span class="bn-accent">' | append: section.settings.accent_text | append: '</span>' -%}
+    {{ section.settings.heading | replace: section.settings.accent_text, accent_html }}
+  {%- else -%}
+    {{ section.settings.heading }}
+  {%- endif -%}
+{%- endcapture -%}
+{%- capture children -%}
+  <div class="bn-section-head bn-section-head--{% if section.settings.header_layout == 'center' %}center{% else %}left{% endif %}">
+    {%- if section.settings.badge != blank -%}<span class="bn-label bn-label--solid-orange">{{ section.settings.badge }}</span>{%- endif -%}
+    {%- if section.settings.header_layout == 'split' -%}
+      <div class="bn-section-head--split" style="width:100%;">
+        <h2 class="pk-type-h3" style="max-width:800px;">{{ rendered_h }}</h2>
+        {%- if section.settings.cta_label != blank -%}
+          <a href="{{ section.settings.cta_url | default: '#' }}" class="bn-btn bn-btn--outline-dark">
+            <span>{{ section.settings.cta_label }}</span>
+            {% render 'icon-svg', name: 'arrow-right', size: 20, class: 'bn-btn__icon' %}
+          </a>
+        {%- endif -%}
+      </div>
+    {%- else -%}
+      <h2 class="pk-type-h2" style="max-width:960px;">{{ rendered_h }}</h2>
+    {%- endif -%}
+  </div>
+  <div class="pk-grid" style="--grid-cols:{{ section.settings.columns | default: 4 }};--grid-col-gap:40px;--grid-row-gap:40px;">
+    {%- blocks -%}
+  </div>
+{%- endcapture -%}
+{% render 'section-shell', section: section, theme: theme, children: children %}

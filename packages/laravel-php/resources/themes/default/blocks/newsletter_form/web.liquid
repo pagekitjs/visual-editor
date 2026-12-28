@@ -1,0 +1,35 @@
+<div
+  class="bn-newsletter"
+  {{ block.editor_attributes }}
+  style="{% render 'spacing-style', spacing: block.settings.spacing %}"
+>
+  {%- if block.settings.heading != blank or block.settings.description != blank -%}
+    <div>
+      {%- if block.settings.heading != blank -%}<h3 class="bn-newsletter__title">{{ block.settings.heading }}</h3>{%- endif -%}
+      {%- if block.settings.description != blank -%}<p class="bn-newsletter__desc">{{ block.settings.description }}</p>{%- endif -%}
+    </div>
+  {%- endif -%}
+  <form
+    action="{{ block.settings.action_url | default: '#' }}"
+    method="post"
+    data-bn-form
+    data-success-message="{{ block.settings.success_message | default: 'Thank you for subscribing!' }}"
+    aria-label="Newsletter subscription"
+  >
+    <div class="bn-newsletter__box">
+      <label for="nl-{{ block.id }}" class="sr-only">Email address</label>
+      <input
+        id="nl-{{ block.id }}"
+        type="email"
+        name="email"
+        required
+        class="bn-newsletter__input"
+        placeholder="{{ block.settings.placeholder | default: 'Enter your email address' }}"
+      >
+      <button type="submit" class="bn-btn bn-btn--solid-orange bn-btn--sm">
+        {{ block.settings.button_label | default: 'Subscribe' }}
+      </button>
+    </div>
+    <p class="bn-form-status" data-bn-form-status hidden role="status"></p>
+  </form>
+</div>

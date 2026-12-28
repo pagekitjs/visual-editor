@@ -34,10 +34,13 @@ class BlocksTag extends Tag
             return '';
         }
 
+        $currentBlock = $context->get('block');
+        $children = $currentBlock instanceof BlockDrop ? $currentBlock->blocks : $section->blocks;
+
         $output = '';
 
-        foreach ($section->blocks as $block) {
-            if (! $block instanceof BlockDrop || $block->disabled) {
+        foreach ($children as $block) {
+            if (! $block instanceof BlockDrop || $block->disabled || $block->static) {
                 continue;
             }
 

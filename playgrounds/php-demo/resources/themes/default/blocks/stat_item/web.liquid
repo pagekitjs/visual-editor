@@ -1,0 +1,8 @@
+<div
+  class="bn-stat bn-stat--{{ block.settings.variant | default: 'top-border' }}"
+  {{ block.editor_attributes }}
+  style="{% render 'spacing-style', spacing: block.settings.spacing %}"
+>
+  <strong class="bn-stat__value">{{ block.settings.value }}</strong>
+  <span class="bn-stat__label">{{ block.settings.label }}</span>
+</div>

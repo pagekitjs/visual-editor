@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pagekit Studio</title>
+    
+      <link rel="icon" type="image/svg+xml" href="/_theme/default/__DIGEST__/assets/images/favicon.svg">
+    
+    <link rel="stylesheet" href="/_theme/default/__DIGEST__/assets/base.css">
+<style id="studio-theme-tokens" nonce="__NONCE__">
+:root {
+  --theme-logo-height: 32px;
+  --theme-logo-height-mobile: 28px;
+  --theme-page-width: 1440px;
+  --theme-radius-card: 0px;
+  --theme-radius-button: 0px;
+  --theme-button-border-width: 1px;
+  --theme-button-py: 14px;
+  --theme-button-px: 24px;
+  --theme-radius-badge: 999px;
+  --theme-radius-input: 0px;
+  --theme-icon-stroke: 1.75;
+  --theme-motion-duration: 240ms;
+}
+:root {--theme-palette-background: #ffffff;
+    --theme-palette-background-rgb: 255, 255, 255;--theme-palette-foreground: #222e3c;
+    --theme-palette-foreground-rgb: 34, 46, 60;--theme-palette-color1: #fb4d17;
+    --theme-palette-color1-rgb: 251, 77, 23;--theme-palette-color2: #698996;
+    --theme-palette-color2-rgb: 105, 137, 150;--theme-palette-surface: #ffe1d5;
+    --theme-palette-surface-rgb: 255, 225, 213;--theme-palette-surface_subtle: #fff6f2;
+    --theme-palette-surface_subtle-rgb: 255, 246, 242;--theme-palette-muted: #616161;
+    --theme-palette-muted-rgb: 97, 97, 97;--theme-palette-border: #c8c8c8;
+    --theme-palette-border-rgb: 200, 200, 200;--theme-palette-lightest: #ffffff;
+    --theme-palette-lightest-rgb: 255, 255, 255;--theme-palette-darkest: #222e3c;
+    --theme-palette-darkest-rgb: 34, 46, 60;--theme-palette-lightest: #ffffff;
+  --theme-palette-darkest: #222e3c;
+  --theme-page-bg: var(--theme-palette-background, #ffffff);--theme-text: var(--theme-palette-foreground, #222e3c);--theme-btn-primary-bg: var(--theme-palette-foreground, #222e3c);
+  --theme-btn-primary-text: var(--theme-palette-background, #ffffff);
+  --theme-btn-primary-border: var(--theme-palette-foreground, #222e3c);
+  --theme-btn-accent-bg: var(--theme-palette-color1, #fb4d17);
+  --theme-btn-accent-text: var(--theme-palette-background, #ffffff);
+  --theme-btn-secondary-bg: transparent;
+  --theme-btn-secondary-text: var(--theme-palette-foreground, #222e3c);
+  --theme-btn-secondary-border: var(--theme-palette-foreground, #222e3c);
+  --theme-badge-bg: var(--theme-palette-surface_subtle, #fff6f2);
+  --theme-badge-text: var(--theme-palette-color1, #fb4d17);
+  --theme-input-bg: var(--theme-palette-background, #ffffff);
+  --theme-input-border: var(--theme-palette-border, #c8c8c8);
+  --theme-drawer-bg: var(--theme-palette-background, #ffffff);
+  --theme-drawer-text: var(--theme-palette-foreground, #222e3c);
+  --theme-drawer-border: var(--theme-palette-border, #c8c8c8);
+  --theme-type-p-size: clamp(1.0125rem, 1.406vw, 1.125rem);
+  --theme-type-p-lh: 1.625;
+  --theme-type-h1-size: clamp(2.5rem, 6.25vw, 5rem);
+  --theme-type-h1-lh: 1.1;
+  --theme-type-h1-ls: -0.02em;
+  --theme-type-h1-case: none;
+  --theme-type-h2-size: clamp(2.275rem, 4.375vw, 3.5rem);
+  --theme-type-h2-lh: 1.2;
+  --theme-type-h2-ls: -0.015em;
+  --theme-type-h2-case: none;
+  --theme-type-h3-size: clamp(1.56rem, 2.5vw, 2rem);
+  --theme-type-h3-lh: 1.25;
+  --theme-type-h4-size: clamp(1.275rem, 1.875vw, 1.5rem);
+  --theme-type-h4-lh: 1.3;
+  --theme-type-h5-size: clamp(1.125rem, 1.563vw, 1.25rem);
+  --theme-type-h5-lh: 1.35;
+  --theme-type-h6-size: 0.875rem;
+  --theme-type-h6-lh: 1.4;
+  --theme-type-h6-ls: 0.04em;
+  --theme-type-h6-case: none;--theme-card-shadow: none;}
+</style>
+  </head>
+  <body class="bn-body">
+    <header
+  id="pk-main_header"
+  class="bn-header"
+  data-bn-header
+  data-sticky="true"
+  aria-label="Site header"
+  
+>
+  <div class="bn-header__inner"><a
+  href="/"
+  class="bn-logo"
+  aria-label="Bricknet"
+  
+  style=""
+><img src="/_theme/default/__DIGEST__/assets/images/logo-white.svg" alt="Bricknet" class="bn-logo__white" width="164" height="32">
+      <img src="/_theme/default/__DIGEST__/assets/images/logo-color.svg" alt="Bricknet" class="bn-logo__color" width="164" height="32"></a>
+<nav
+  class="bn-menu bn-menu--pill-glass"
+  aria-label="Primary navigation"
+  
+  style=""
+><ul class="bn-menu__list"><li class="bn-menu__item">
+            <a href="/" class="bn-menu__link">Home</a>
+          </li><li class="bn-menu__item">
+            <a href="/about" class="bn-menu__link">About</a>
+          </li><li class="bn-menu__item">
+            <a href="/projects" class="bn-menu__link">Projects</a>
+          </li><li class="bn-menu__item">
+            <a href="/contact" class="bn-menu__link">Contact Us</a>
+          </li></ul></nav>
+<a
+  href="/contact"
+  class="bn-btn bn-btn--header-cta bn-btn--4"
+  
+  
+  style=""
+>
+  <span>Let's Talk!</span></a>
+<button
+      type="button"
+      class="bn-header__mobile-toggle"
+      data-bn-drawer-open
+      aria-label="Open mobile menu"
+      aria-expanded="false"
+      aria-controls="drawer-main_header"
+    >
+      <svg class="bn-icon " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+<div id="drawer-main_header" class="bn-drawer" data-bn-drawer aria-hidden="true" aria-label="Mobile navigation">
+  <div class="bn-drawer__backdrop" data-bn-drawer-close></div>
+  <div class="bn-drawer__panel">
+    <div class="bn-drawer__top">
+      <a href="/" class="bn-logo"><img src="/_theme/default/__DIGEST__/assets/images/logo-color.svg" alt="Bricknet" width="164" height="32"></a>
+      <button type="button" class="bn-drawer__close" data-bn-drawer-close aria-label="Close mobile menu">
+        <svg class="bn-icon " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <nav class="bn-drawer__nav" aria-label="Mobile navigation links">
+      <ul class="bn-menu__list">
+        <li class="bn-menu__item"><a href="/" class="bn-menu__link">Home</a></li>
+        <li class="bn-menu__item"><a href="/about" class="bn-menu__link">About</a></li>
+        <li class="bn-menu__item"><a href="/projects" class="bn-menu__link">Projects</a></li>
+        <li class="bn-menu__item"><a href="/contact" class="bn-menu__link">Contact Us</a></li>
+      </ul>
+    </nav><div class="bn-drawer__bottom">
+        <a href="/contact" class="bn-btn bn-btn--outline-dark bn-btn--full">Let's Talk!</a>
+      </div></div>
+</div>
+
+    <main id="main-content" class="bn-main">
+      <section
+  id="pk-hero"
+  class="pk-section pk-section--page bn-hero"
+  
+  style="--section-text: var(--theme-palette-lightest);"
+><div class="pk-section__bg" aria-hidden="true">
+    <img src="/_theme/default/assets/images/hero-01-2x.webp" alt="" loading="eager" decoding="async"><div class="pk-section__overlay" style="--section-overlay-opacity: 0.4;"></div></div><div
+    class="pk-section__content"
+    style="--layout-align-x: center;--layout-gap: 32px;"
+  ><span
+  class="bn-label bn-label--hero-dot-light"
+  
+  style=""
+><span class="bn-label__dot" aria-hidden="true"></span><span>Your Best-Construction Partner</span>
+</span>
+<h1
+  class="pk-type-h1"
+  
+  style="text-align:center;max-width:1120px;width:100%;margin-inline:auto;"
+>Building Your Vision from the Ground Up</h1>
+<div
+  class="pk-type-p"
+  
+  style="text-align:center;max-width:750px;width:100%;margin-inline:auto;"
+>
+  <p>We offer reliable construction services with a focus on unmatched quality, ensuring projects are completed on time and within budget.</p>
+</div>
+<a
+  href="/contact"
+  class="bn-btn bn-btn--solid-white bn-btn--4"
+  
+  
+  style=""
+>
+  <span>Get a Free Quote</span><svg class="bn-icon bn-btn__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+</div>
+</section>
+
+
+<section
+  id="pk-partners"
+  class="pk-section pk-section--page"
+  
+  style=""
+><div
+    class="pk-section__content"
+    style=""
+  ><div class="bn-logo-strip__row"><div
+  class="bn-partner-logo"
+  
+  style="height:36px;"
+><img src="/_theme/default/assets/images/logo-01-2x.webp" alt="Partner 01" loading="lazy" decoding="async"></div>
+<div
+  class="bn-partner-logo"
+  
+  style="height:36px;"
+><img src="/_theme/default/assets/images/logo-02-2x.webp" alt="Partner 02" loading="lazy" decoding="async"></div>
+<div
+  class="bn-partner-logo"
+  
+  style="height:36px;"
+><img src="/_theme/default/assets/images/logo-03-2x.webp" alt="Partner 03" loading="lazy" decoding="async"></div>
+<div
+  class="bn-partner-logo"
+  
+  style="height:36px;"
+><img src="/_theme/default/assets/images/logo-04-2x.webp" alt="Partner 04" loading="lazy" decoding="async"></div>
+<div
+  class="bn-partner-logo"
+  
+  style="height:36px;"
+><img src="/_theme/default/assets/images/logo-05-2x.webp" alt="Partner 05" loading="lazy" decoding="async"></div>
+</div></div>
+</section>
+
+
+<section
+  id="pk-about_stats"
+  class="pk-section pk-section--page"
+  
+  style=""
+><div
+    class="pk-section__content"
+    style=""
+  ><div class="bn-section-head bn-section-head--left"><span class="bn-label bn-label--solid-orange">About Us</span><div class="bn-section-head--split" style="width:100%;">
+        <h2 class="pk-type-h3" style="max-width:800px;">With decades of experience, we specialize in turning ideas into <span class="bn-accent">well-designed structures</span> that stand the test of time.</h2><a href="/about" class="bn-btn bn-btn--outline-dark">
+            <span>Get to Know Us</span>
+            <svg class="bn-icon bn-btn__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </a></div></div>
+  <div class="pk-grid" style="--grid-cols:4;--grid-col-gap:40px;--grid-row-gap:40px;"><div
+  class="bn-stat bn-stat--top-border"
+  
+  style=""
+>
+  <strong class="bn-stat__value">10+</strong>
+  <span class="bn-stat__label">Years of Experience</span>
+</div>
+<div
+  class="bn-stat bn-stat--top-border"
+  
+  style=""
+>
+  <strong class="bn-stat__value">1500+</strong>
+  <span class="bn-stat__label">Projects Completed</span>
+</div>
+<div
+  class="bn-stat bn-stat--top-border"
+  
+  style=""
+>
+  <strong class="bn-stat__value">4.8/5</strong>
+  <span class="bn-stat__label">Customer Satisfaction Score</span>
+</div>
+<div
+  class="bn-stat bn-stat--top-border"
+  
+  style=""
+>
+  <strong class="bn-stat__value">98%</strong>
+  <span class="bn-stat__label">Project Success Rate</span>
+</div>
+</div></div>
+</section>
+
+
+<section
+  id="pk-services"
+  class="pk-section pk-section--page"
+  
+  style=""
+><div
+    class="pk-section__content"
+    style=""
+  ><header class="bn-section-head bn-section-head--center"><span class="bn-label bn-label--solid-orange">Our Services</span><h2 class="pk-type-h2">We Build Everything You Need</h2><p class="bn-muted" style="max-width:820px;margin:0;">We provide tailored construction solutions, designed to meet your needs and executed with precision and expertise.</p></header><div class="pk-grid" style="--grid-cols:3;--grid-col-gap:40px;--grid-row-gap:40px;"><article
+  class="bn-service-card"
+  
+  style=""
+><div class="bn-service-card__num">01</div><div style="display:flex;flex-direction:column;gap:16px;">
+    <h3 class="bn-service-card__title">General Contracting</h3>
+    <p class="bn-service-card__desc">End-to-end management for seamless project execution, ensuring timely delivery and high-quality.</p>
+  </div><div class="bn-service-card__media">
+      <img src="/_theme/default/assets/images/picture-01-2x.webp" alt="General Contracting" loading="lazy" decoding="async">
+    </div></article>
+<article
+  class="bn-service-card"
+  
+  style=""
+><div class="bn-service-card__num">02</div><div style="display:flex;flex-direction:column;gap:16px;">
+    <h3 class="bn-service-card__title">Residential Construction</h3>
+    <p class="bn-service-card__desc">Homes that stand the test of time, built with precision, comfort, and durability in mind.</p>
+  </div><div class="bn-service-card__media">
+      <img src="/_theme/default/assets/images/picture-02-2x.webp" alt="Residential Construction" loading="lazy" decoding="async">
+    </div></article>
+<article
+  class="bn-service-card"
+  
+  style=""
+><div class="bn-service-card__num">03</div><div style="display:flex;flex-direction:column;gap:16px;">
+    <h3 class="bn-service-card__title">Commercial Construction</h3>
+    <p class="bn-service-card__desc">Scalable infrastructure built for business, designed to meet operational and growth needs.</p>
+  </div><div class="bn-service-card__media">
+      <img src="/_theme/default/assets/images/picture-03-2x.webp" alt="Commercial Construction" loading="lazy" decoding="async">
+    </div></article>
+<article
+  class="bn-service-card"
+  
+  style=""
+><div class="bn-service-card__num">04</div><div style="display:flex;flex-direction:column;gap:16px;">
+    <h3 class="bn-service-card__title">Renovation & Remodeling</h3>
+    <p class="bn-service-card__desc">Modernize spaces with expert craftsmanship, transforming interiors into functional and stylish.</p>
+  </div><div class="bn-service-card__media">
+      <img src="/_theme/default/assets/images/picture-04-2x.webp" alt="Renovation & Remodeling" loading="lazy" decoding="async">
+    </div></article>
+<article
+  class="bn-service-card"
+  
+  style=""
+><div class="bn-service-card__num">05</div><div style="display:flex;flex-direction:column;gap:16px;">
+    <h3 class="bn-service-card__title">Architectural Planning</h3>
+    <p class="bn-service-card__desc">Smart, functional, and aesthetic design planning that maximizes space and enhances the experience.</p>
+  </div><div class="bn-service-card__media">
+      <img src="/_theme/default/assets/images/picture-05-2x.webp" alt="Architectural Planning" loading="lazy" decoding="async">
+    </div></article>
+<article
+  class="bn-service-card"
+  
+  style=""
+><div class="bn-service-card__num">06</div><div style="display:flex;flex-direction:column;gap:16px;">
+    <h3 class="bn-service-card__title">Site Management</h3>
+    <p class="bn-service-card__desc">Safe and efficient oversight from start to finish, ensuring smooth adherence to project goals.</p>
+  </div><div class="bn-service-card__media">
+      <img src="/_theme/default/assets/images/picture-06-2x.webp" alt="Site Management" loading="lazy" decoding="async">
+    </div></article>
+</div></div>
+</section>
+
+
+<section
+  id="pk-values"
+  class="pk-section pk-section--page"
+  
+  style=""
+><div
+    class="pk-section__content"
+    style=""
+  ><div class="pk-columns" style="--columns-template:minmax(0, 1fr) minmax(0, 2fr);--columns-gap:80px;--columns-align:start;"><div
+  class="pk-group"
+  
+  style="--group-direction:column;--group-align:flex-start;--group-justify:space-between;--group-gap:32px;--group-wrap:nowrap;"
+><span
+  class="bn-label bn-label--solid-orange"
+  
+  style=""
+><span>Our Great Values</span>
+</span>
+<h2
+  class="pk-type-h2"
+  
+  style="text-align:left;max-width:980px;width:100%;"
+>Why Bricknet?</h2>
+<a
+  href="/about"
+  class="bn-btn bn-btn--outline-dark bn-btn--3"
+  
+  
+  style=""
+>
+  <span>Get to Know Us</span></a>
+</div>
+<div
+  class="pk-group"
+  
+  style="--group-direction:column;--group-align:stretch;--group-justify:flex-start;--group-gap:48px;--group-wrap:nowrap;"
+><div
+  class="pk-type-h4"
+  
+  style="text-align:left;max-width:840px;width:100%;"
+>
+  <p>Trusted by industry leaders, built for long-lasting results, and designed to deliver reliable, enduring success.</p>
+</div>
+<div
+  class="pk-grid"
+  
+  style="--grid-cols:2;--grid-col-gap:40px;--grid-row-gap:40px;"
+><article
+  class="bn-value-card bn-value-card--boxed-vertical"
+  
+  style=""
+><div class="bn-value-card__icon" aria-hidden="true">
+      <img src="/_theme/default/assets/images/icon-jackhammer.svg" alt="" width="40" height="40" loading="lazy">
+    </div><div class="bn-value-card__body">
+    <h3 class="bn-value-card__title">Quality Craftsmanship</h3>
+    <p class="bn-value-card__desc">We prioritize attention to detail and use high-quality materials for lasting, exceptional results.</p>
+  </div>
+</article>
+<article
+  class="bn-value-card bn-value-card--boxed-vertical"
+  
+  style=""
+><div class="bn-value-card__icon" aria-hidden="true">
+      <img src="/_theme/default/assets/images/icon-clock-seven.svg" alt="" width="40" height="40" loading="lazy">
+    </div><div class="bn-value-card__body">
+    <h3 class="bn-value-card__title">Timely Delivery</h3>
+    <p class="bn-value-card__desc">We value your time and ensure projects are completed on schedule.</p>
+  </div>
+</article>
+<article
+  class="bn-value-card bn-value-card--boxed-vertical"
+  
+  style=""
+><div class="bn-value-card__icon" aria-hidden="true">
+      <img src="/_theme/default/assets/images/icon-constructor.svg" alt="" width="40" height="40" loading="lazy">
+    </div><div class="bn-value-card__body">
+    <h3 class="bn-value-card__title">Safety First</h3>
+    <p class="bn-value-card__desc">We maintain top safety standards to protect both our team and your property.</p>
+  </div>
+</article>
+<article
+  class="bn-value-card bn-value-card--boxed-vertical"
+  
+  style=""
+><div class="bn-value-card__icon" aria-hidden="true">
+      <img src="/_theme/default/assets/images/icon-rainbow.svg" alt="" width="40" height="40" loading="lazy">
+    </div><div class="bn-value-card__body">
+    <h3 class="bn-value-card__title">Innovative Solutions</h3>
+    <p class="bn-value-card__desc">We prioritize attention to detail and use high-quality materials for lasting results.</p>
+  </div>
+</article>
+</div>
+</div>
+</div></div>
+</section>
+
+
+<section
+  id="pk-featured_projects"
+  class="pk-section pk-section--page"
+  
+  style="--section-bg: var(--theme-palette-foreground, #222e3c);--section-text: var(--theme-palette-lightest);"
+><div
+    class="pk-section__content"
+    style=""
+  ><div
+    class="bn-carousel bn-carousel--fade"
+    data-bn-carousel
+    data-mode="fade"
+    data-autoplay="0"
+  ><header class="bn-section-head bn-section-head--left" style="margin-bottom:48px;"><div class="bn-section-head--split" style="width:100%;">
+          <div style="display:flex;flex-direction:column;gap:16px;flex:1;"><h2 class="pk-type-h2">Featured Projects</h2><p style="margin:0;opacity:0.85;max-width:680px;">A closer look at our craftsmanship, showcasing quality in every project.</p></div></div>
+      </header><div class="bn-carousel__viewport">
+      <div class="bn-carousel__track" data-bn-track><article class="bn-project-featured"  style="">
+    <div class="bn-project-featured__media">
+      <img src="/_theme/default/assets/images/gallery-01-2x.webp" alt="Skyline Residence" loading="lazy" decoding="async"><div class="bn-project-featured__caption">A modern hillside home designed for luxury living, incorporating eco-efficient features and offering breathtaking panoramic views.</div></div>
+    <div class="bn-project-featured__aside"><span class="bn-label bn-label--outline-white">Residential Construction</span><div style="display:flex;flex-direction:column;gap:8px;">
+        <h3 class="bn-project-featured__title"><a href="/project-details">Skyline Residence</a></h3><p class="bn-project-featured__meta">2025</p><p class="bn-project-featured__meta">Harrison Family</p></div></div>
+  </article><article class="bn-project-featured"  style="">
+    <div class="bn-project-featured__media">
+      <img src="/_theme/default/assets/images/hero-03-2x.webp" alt="Quantum Business Park" loading="lazy" decoding="async"><div class="bn-project-featured__caption">A state-of-the-art business park with sustainable infrastructure and cutting-edge facilities, designed to foster innovation and collaboration.</div></div>
+    <div class="bn-project-featured__aside"><span class="bn-label bn-label--outline-white">Commercial Construction</span><div style="display:flex;flex-direction:column;gap:8px;">
+        <h3 class="bn-project-featured__title"><a href="/project-details">Quantum Business Park</a></h3><p class="bn-project-featured__meta">2025</p><p class="bn-project-featured__meta">Innovate Corp.</p></div></div>
+  </article><article class="bn-project-featured"  style="">
+    <div class="bn-project-featured__media">
+      <img src="/_theme/default/assets/images/hero-04-2x.webp" alt="The Grand Oak Mansion" loading="lazy" decoding="async"><div class="bn-project-featured__caption">A meticulous restoration of a historic mansion, preserving its classic architecture while integrating modern amenities.</div></div>
+    <div class="bn-project-featured__aside"><span class="bn-label bn-label--outline-white">Renovation</span><div style="display:flex;flex-direction:column;gap:8px;">
+        <h3 class="bn-project-featured__title"><a href="/project-details">The Grand Oak Mansion</a></h3><p class="bn-project-featured__meta">2025</p><p class="bn-project-featured__meta">Miller Estate</p></div></div>
+  </article></div>
+    </div><nav class="bn-carousel__bars" aria-label="Slide navigation"><button type="button" class="bn-carousel__bar is-active" data-bn-indicator aria-label="Slide 1">
+            <span class="bn-carousel__bar-line"></span>
+            <span>01</span>
+          </button><button type="button" class="bn-carousel__bar" data-bn-indicator aria-label="Slide 2">
+            <span class="bn-carousel__bar-line"></span>
+            <span>02</span>
+          </button><button type="button" class="bn-carousel__bar" data-bn-indicator aria-label="Slide 3">
+            <span class="bn-carousel__bar-line"></span>
+            <span>03</span>
+          </button></nav></div></div>
+</section>
+
+
+<section
+  id="pk-work_process"
+  class="pk-section pk-section--page"
+  
+  style=""
+><div
+    class="pk-section__content"
+    style=""
+  ><div class="pk-columns" style="--columns-template:minmax(0, 1fr) minmax(0, 1fr);--columns-gap:80px;--columns-align:start;"><div
+  class="pk-group"
+  
+  style="--group-direction:column;--group-align:flex-start;--group-justify:flex-start;--group-gap:24px;--group-wrap:nowrap;"
+><span
+  class="bn-label bn-label--solid-orange"
+  
+  style=""
+><span>How We Work</span>
+</span>
+<h2
+  class="pk-type-h2"
+  
+  style="text-align:left;max-width:980px;width:100%;"
+>Our Work Process</h2>
+<div
+  class="pk-type-p"
+  
+  style="text-align:left;max-width:840px;width:100%;"
+>
+  <p>A proven process to bring your ideas to life turns concepts into reality through strategic planning and execution.</p>
+</div>
+</div>
+<div
+  class="pk-group"
+  
+  style="--group-direction:column;--group-align:stretch;--group-justify:flex-start;--group-gap:0px;--group-wrap:nowrap;"
+><article
+  class="bn-process-step"
+  
+  style=""
+>
+  <div class="bn-process-step__meta bn-process-step__meta--start">
+    <div>
+      <span class="bn-process-step__num">01</span><span>/</span><span class="bn-process-step__total">(03)</span>
+    </div>
+    <svg class="bn-icon " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+  </div>
+  <h3 class="bn-process-step__title">Consultation & Planning</h3>
+  <p class="bn-process-step__desc">Understanding your needs, budget, and vision ensures your project aligns with your goals, while staying within financial limits.</p>
+</article>
+<article
+  class="bn-process-step"
+  
+  style=""
+>
+  <div class="bn-process-step__meta bn-process-step__meta--center">
+    <div>
+      <span class="bn-process-step__num">02</span><span>/</span><span class="bn-process-step__total">(03)</span>
+    </div>
+    <svg class="bn-icon " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+  </div>
+  <h3 class="bn-process-step__title">Design & Architecture</h3>
+  <p class="bn-process-step__desc">Visualizing the project with practical designs brings your ideas to life, focusing on both functionality and aesthetics.</p>
+</article>
+<article
+  class="bn-process-step"
+  
+  style=""
+>
+  <div class="bn-process-step__meta bn-process-step__meta--end">
+    <div>
+      <span class="bn-process-step__num">03</span><span>/</span><span class="bn-process-step__total">(03)</span>
+    </div>
+    <svg class="bn-icon " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+  </div>
+  <h3 class="bn-process-step__title">Construction & Management</h3>
+  <p class="bn-process-step__desc">Building with precision and expert supervision ensures every detail is executed with accuracy and high quality.</p>
+</article>
+</div>
+</div></div>
+</section>
+
+
+<section
+  id="pk-testimonials"
+  class="pk-section pk-section--page"
+  
+  style="--section-bg: var(--theme-palette-background, #ffffff);--section-text: var(--theme-text);"
+><div
+    class="pk-section__content"
+    style=""
+  ><div
+    class="bn-carousel bn-carousel--slides"
+    data-bn-carousel
+    data-mode="slides"
+    data-autoplay="0"
+  ><header class="bn-section-head bn-section-head--left" style="margin-bottom:48px;"><span class="bn-label bn-label--solid-orange">Testimonials</span><div class="bn-section-head--split" style="width:100%;">
+          <div style="display:flex;flex-direction:column;gap:16px;flex:1;"><h2 class="pk-type-h2">What Our Clients Say</h2><p style="margin:0;opacity:0.85;max-width:680px;">Hear from those who've built with us and see how we brought their visions to life.</p></div><nav class="bn-carousel__arrows" aria-label="Carousel controls">
+              <button type="button" class="bn-carousel__arrow" data-bn-prev aria-label="Previous slide">
+                <svg class="bn-icon " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>
+              </button>
+              <button type="button" class="bn-carousel__arrow" data-bn-next aria-label="Next slide">
+                <svg class="bn-icon " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+              </button>
+            </nav></div>
+      </header><div class="bn-carousel__viewport">
+      <div class="bn-carousel__track" data-bn-track><blockquote
+  class="bn-quote--card"
+  
+  style=""
+><p class="bn-quote__headline">"Bricknet exceeded all expectations. Our home turned out better than we dreamed!"</p><p class="bn-quote__body">Their team was professional, skilled, and attentive, providing excellent support throughout. Highly recommended for building your forever home.</p>
+  <footer class="bn-quote__footer">
+    <cite>
+      <span class="bn-quote__author">Emily Santos, </span><span class="bn-quote__role">Residential Client</span></cite>
+  </footer>
+</blockquote>
+<blockquote
+  class="bn-quote--card"
+  
+  style=""
+><p class="bn-quote__headline">"From consultation to handover, their team was responsive, professional, and reliable."</p><p class="bn-quote__body">Bricknet expertly managed our office complex construction, meeting deadlines and maintaining high craftsmanship.</p>
+  <footer class="bn-quote__footer">
+    <cite>
+      <span class="bn-quote__author">Mark Li, </span><span class="bn-quote__role">Commercial Developer</span></cite>
+  </footer>
+</blockquote>
+<blockquote
+  class="bn-quote--card"
+  
+  style=""
+><p class="bn-quote__headline">"Transparent communication and remarkable precision from blueprint to handover."</p><p class="bn-quote__body">Every milestone was delivered on schedule with zero surprises. Their site supervision gave us total peace of mind.</p>
+  <footer class="bn-quote__footer">
+    <cite>
+      <span class="bn-quote__author">Kevin Lake, </span><span class="bn-quote__role">Homeowner</span></cite>
+  </footer>
+</blockquote>
+</div>
+    </div><nav class="bn-carousel__dots" aria-label="Slide navigation"><button type="button" class="bn-carousel__dot is-active" data-bn-indicator aria-label="Slide 1"></button><button type="button" class="bn-carousel__dot" data-bn-indicator aria-label="Slide 2"></button><button type="button" class="bn-carousel__dot" data-bn-indicator aria-label="Slide 3"></button></nav></div></div>
+</section>
+
+
+<section
+  id="pk-pricing"
+  class="pk-section pk-section--page"
+  
+  style=""
+><div
+    class="pk-section__content"
+    style=""
+  ><header class="bn-section-head bn-section-head--center"><span class="bn-label bn-label--solid-orange">Pricing</span><h2 class="pk-type-h2">Transparent Pricing for Every Project</h2><p class="bn-muted" style="max-width:820px;margin:0;">Choose a plan that fits your budget and scope</p></header><div class="pk-grid" style="--grid-cols:3;--grid-col-gap:40px;--grid-row-gap:40px;"><article
+  class="bn-pricing-tier"
+  
+  style=""
+>
+  <h3 class="bn-pricing-tier__title">Starter Package</h3>
+  <div>
+    <p class="bn-pricing-tier__prefix">Start from</p>
+    <div class="bn-pricing-tier__price">$1000/mo</div>
+  </div>
+  <a href="/contact" class="bn-pricing-tier__cta">Subscribe Package</a>
+  <div><ul class="bn-pricing-tier__features"><li class="bn-pricing-tier__feature">
+            <svg class="bn-icon " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>Ideal for small builds or renovations</span>
+          </li><li class="bn-pricing-tier__feature">
+            <svg class="bn-icon " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>Includes consultation and 2 revisions</span>
+          </li><li class="bn-pricing-tier__feature">
+            <svg class="bn-icon " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>Basic timeline and cost report</span>
+          </li><li class="bn-pricing-tier__feature">
+            <svg class="bn-icon " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>Site evaluation and permit assistance</span>
+          </li></ul>
+  </div>
+</article>
+<article
+  class="bn-pricing-tier"
+  
+  style=""
+>
+  <h3 class="bn-pricing-tier__title">Standard Package</h3>
+  <div>
+    <p class="bn-pricing-tier__prefix">Start from</p>
+    <div class="bn-pricing-tier__price">$2000/mo</div>
+  </div>
+  <a href="/contact" class="bn-pricing-tier__cta">Subscribe Package</a>
+  <div><ul class="bn-pricing-tier__features"><li class="bn-pricing-tier__feature">
+            <svg class="bn-icon " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>Mid-sized residential projects</span>
+          </li><li class="bn-pricing-tier__feature">
+            <svg class="bn-icon " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>Full project management</span>
+          </li><li class="bn-pricing-tier__feature">
+            <svg class="bn-icon " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>3D renderings and layout</span>
+          </li><li class="bn-pricing-tier__feature">
+            <svg class="bn-icon " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>Weekly progress updates</span>
+          </li></ul>
+  </div>
+</article>
+<article
+  class="bn-pricing-tier"
+  
+  style=""
+>
+  <h3 class="bn-pricing-tier__title">Premium Package</h3>
+  <div>
+    <p class="bn-pricing-tier__prefix"></p>
+    <div class="bn-pricing-tier__price">Custom Pricing</div>
+  </div>
+  <a href="/contact" class="bn-pricing-tier__cta">Subscribe Package</a>
+  <div><ul class="bn-pricing-tier__features"><li class="bn-pricing-tier__feature">
+            <svg class="bn-icon " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>Large-scale construction</span>
+          </li><li class="bn-pricing-tier__feature">
+            <svg class="bn-icon " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>Includes full lifecycle support</span>
+          </li><li class="bn-pricing-tier__feature">
+            <svg class="bn-icon " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>Comprehensive design-build service</span>
+          </li><li class="bn-pricing-tier__feature">
+            <svg class="bn-icon " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>Premium materials sourcing</span>
+          </li></ul>
+  </div>
+</article>
+</div></div>
+</section>
+
+
+<section
+  id="pk-blog"
+  class="pk-section pk-section--page"
+  
+  style=""
+><div
+    class="pk-section__content"
+    style=""
+  ><header class="bn-section-head bn-section-head--center"><span class="bn-label bn-label--solid-orange">Blog</span><h2 class="pk-type-h2">Insights & Updates</h2><p class="bn-muted" style="margin:0;">Explore trends, tips, and inspiration in construction</p></header>
+  <div class="bn-blog-showcase__grid"><article
+  class="bn-blog-card bn-blog-card--featured"
+  
+  style=""
+><a href="/project-details" class="bn-blog-card__media">
+      <img src="/_theme/default/assets/images/picture-blog-01-2x.webp" alt="Choosing the Right Contractor for Your Project" loading="lazy" decoding="async">
+    </a><div class="bn-blog-card__top"><span class="bn-label bn-label--outline-dark">Client Guide</span><time class="bn-muted">September 16, 2025</time></div>
+  <h3 class="bn-blog-card__title">
+    <a href="/project-details">Choosing the Right Contractor for Your Project</a>
+  </h3>
+  <div class="bn-blog-card__author-row"><strong>Albert Sandy</strong><span class="bn-dot-sep" aria-hidden="true"></span><span class="bn-muted">10 minutes reading</span></div>
+</article>
+<div
+  class="pk-group"
+  
+  style="--group-direction:column;--group-align:stretch;--group-justify:flex-start;--group-gap:24px;--group-wrap:nowrap;"
+><article
+  class="bn-blog-card bn-blog-card--compact"
+  
+  style=""
+><div class="bn-blog-card__top"><span class="bn-label bn-label--outline-dark">Construction Tips</span><time class="bn-muted">September 16, 2025</time></div>
+  <h3 class="bn-blog-card__title">
+    <a href="/project-details">How to Plan Your Commercial Build Effectively and Efficiently</a>
+  </h3>
+  <div class="bn-blog-card__author-row"><strong>Albert Sandy</strong><span class="bn-dot-sep" aria-hidden="true"></span><span class="bn-muted">5 minutes reading</span></div>
+</article>
+<article
+  class="bn-blog-card bn-blog-card--compact"
+  
+  style=""
+><div class="bn-blog-card__top"><span class="bn-label bn-label--outline-dark">Green Building</span><time class="bn-muted">September 16, 2025</time></div>
+  <h3 class="bn-blog-card__title">
+    <a href="/project-details">Why Sustainable and Efficient Building Matters in 2025</a>
+  </h3>
+  <div class="bn-blog-card__author-row"><strong>Jordy Alba</strong><span class="bn-dot-sep" aria-hidden="true"></span><span class="bn-muted">7 minutes reading</span></div>
+</article>
+</div>
+</div></div>
+</section>
+
+
+<section
+  id="pk-cta"
+  class="pk-section pk-section--page"
+  
+  style="--section-bg: var(--theme-palette-color2, #698996);--section-text: var(--theme-palette-lightest);"
+><div
+    class="pk-section__content"
+    style=""
+  ><div class="bn-cta-banner__head"><h2 class="pk-type-h1">Ready to Build Something Remarkable?</h2></div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:24px;"><a
+  href="/projects"
+  class="bn-btn bn-btn--solid-white bn-btn--4"
+  
+  
+  style=""
+>
+  <span>View More Project</span><svg class="bn-icon bn-btn__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="var(--theme-icon-stroke, 1.75)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+</div></div>
+</section>
+
+
+    </main>
+    <footer
+  id="pk-main_footer"
+  class="pk-section pk-section--page bn-footer"
+  
+  style="--section-bg: var(--theme-palette-foreground, #222e3c);--section-text: var(--theme-palette-lightest);"
+><div
+    class="pk-section__content"
+    style=""
+  ><div class="bn-footer__top"><div
+  class="pk-group"
+  
+  style="--group-direction:column;--group-align:stretch;--group-justify:flex-start;--group-gap:36px;--group-wrap:nowrap;"
+><a
+  href="/"
+  class="bn-logo"
+  aria-label="Bricknet"
+  
+  style=""
+><img src="/_theme/default/__DIGEST__/assets/images/logo-multi-color.svg" alt="Bricknet" width="208" height="40"></a>
+<div
+  class="bn-newsletter"
+  
+  style=""
+><div><h3 class="bn-newsletter__title">Subscribe for Updates</h3><p class="bn-newsletter__desc">Get updates, tips, and industry news delivered to your inbox</p></div><form
+    action="#"
+    method="post"
+    data-bn-form
+    data-success-message="Thank you for subscribing!"
+    aria-label="Newsletter subscription"
+  >
+    <div class="bn-newsletter__box">
+      <label for="nl-f_nl" class="sr-only">Email address</label>
+      <input
+        id="nl-f_nl"
+        type="email"
+        name="email"
+        required
+        class="bn-newsletter__input"
+        placeholder="Enter your email address"
+      >
+      <button type="submit" class="bn-btn bn-btn--solid-orange bn-btn--sm">
+        Subscribe
+      </button>
+    </div>
+    <p class="bn-form-status" data-bn-form-status hidden role="status"></p>
+  </form>
+</div>
+</div>
+<div
+  class="pk-group"
+  
+  style="--group-direction:row;--group-align:flex-start;--group-justify:flex-start;--group-gap:64px;--group-wrap:nowrap;"
+><nav
+  class="bn-menu bn-menu--footer-column"
+  aria-label="Company"
+  
+  style=""
+><h3 class="bn-menu__heading">Company</h3><ul class="bn-menu__list"><li class="bn-menu__item">
+            <a href="/" class="bn-menu__link">Home</a>
+          </li><li class="bn-menu__item">
+            <a href="/about" class="bn-menu__link">About</a>
+          </li><li class="bn-menu__item">
+            <a href="/projects" class="bn-menu__link">Projects</a>
+          </li><li class="bn-menu__item">
+            <a href="/project-details" class="bn-menu__link">Blog</a>
+          </li></ul></nav>
+<nav
+  class="bn-menu bn-menu--footer-column"
+  aria-label="Social Media"
+  
+  style=""
+><h3 class="bn-menu__heading">Social Media</h3><ul class="bn-menu__list">
+    <li class="bn-menu__item"><a href="https://x.com" target="_blank" rel="noopener noreferrer" class="bn-menu__link">Twitter/X</a></li>
+    <li class="bn-menu__item"><a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="bn-menu__link">Instagram</a></li>
+    <li class="bn-menu__item"><a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="bn-menu__link">Facebook</a></li>
+    <li class="bn-menu__item"><a href="https://pinterest.com" target="_blank" rel="noopener noreferrer" class="bn-menu__link">Pinterest</a></li>
+    <li class="bn-menu__item"><a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="bn-menu__link">LinkedIn</a></li>
+  </ul>
+</nav>
+<nav
+  class="bn-menu bn-menu--footer-column"
+  aria-label="Support"
+  
+  style=""
+><h3 class="bn-menu__heading">Support</h3><ul class="bn-menu__list"><li class="bn-menu__item">
+            <a href="/contact" class="bn-menu__link">Contact Us</a>
+          </li><li class="bn-menu__item">
+            <a href="/contact#faq" class="bn-menu__link">FAQ</a>
+          </li><li class="bn-menu__item">
+            <a href="/contact" class="bn-menu__link">Help Center</a>
+          </li></ul></nav>
+</div>
+</div>
+  <div class="bn-footer__bottom">
+    <p style="margin:0;">© 2025 Bricknet. All Rights Reserved</p><a href="#">Privacy Policy & Terms of Use</a></div></div>
+</footer>
+
+
+    <script nonce="__NONCE__" src="/_theme/default/__DIGEST__/assets/theme.js" defer></script>
+  </body>
+</html>

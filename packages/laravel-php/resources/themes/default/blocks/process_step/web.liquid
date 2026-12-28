@@ -1,0 +1,14 @@
+<article
+  class="bn-process-step"
+  {{ block.editor_attributes }}
+  style="{% render 'spacing-style', spacing: block.settings.spacing %}"
+>
+  <div class="bn-process-step__meta bn-process-step__meta--{{ block.settings.header_align | default: 'start' }}">
+    <div>
+      <span class="bn-process-step__num">{{ block.settings.step_number }}</span><span>/</span><span class="bn-process-step__total">{{ block.settings.total_steps }}</span>
+    </div>
+    {% render 'icon-svg', name: 'arrow-right', size: 20 %}
+  </div>
+  <h3 class="bn-process-step__title">{{ block.settings.title }}</h3>
+  <p class="bn-process-step__desc">{{ block.settings.description }}</p>
+</article>

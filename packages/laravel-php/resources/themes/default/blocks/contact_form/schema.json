@@ -1,0 +1,46 @@
+{
+    "type": "contact_form",
+    "name": "Contact Form",
+    "description": "Bricknet project inquiry form with customizable fields, project type options, and submit CTA.",
+    "category": "Forms",
+    "settings": [
+        {
+            "id": "heading",
+            "type": "text",
+            "label": "Form heading",
+            "group": "Content",
+            "required": true,
+            "default": "Send Us Message!"
+        },
+        {
+            "id": "project_types",
+            "type": "textarea",
+            "label": "Project type options (one per line)",
+            "group": "Content",
+            "default": "Residential Construction\nCommercial Construction\nRenovation\nConsultation\nOther"
+        },
+        {
+            "id": "submit_label",
+            "type": "text",
+            "label": "Submit button label",
+            "group": "Content",
+            "required": true,
+            "default": "Send Message"
+        },
+        {
+            "id": "action_url",
+            "type": "url",
+            "label": "Form action URL",
+            "group": "Content",
+            "default": "#"
+        },
+        {
+            "id": "success_message",
+            "type": "text",
+            "label": "Success message",
+            "group": "Content",
+            "default": "Thank you! Your message has been sent successfully."
+        },
+        { "$include": "fragments/block-spacing" }
+    ]
+}

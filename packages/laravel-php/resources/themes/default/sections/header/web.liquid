@@ -1,7 +1,48 @@
-{%- capture header_class -%}yp-header{% if section.settings.sticky %} yp-header--sticky{% endif %}{% if section.settings.transparent %} yp-header--transparent{% endif %}{%- endcapture -%}
-{%- capture children -%}
-  <div class="yp-container yp-header__inner">
+{%- assign logo_color = theme.settings.logo | default: '' -%}
+{%- if logo_color == blank -%}{%- assign logo_color = 'images/logo-color.svg' | asset_url -%}{%- endif -%}
+<header
+  id="pk-{{ section.id }}"
+  class="bn-header{% if section.settings.surface_style == 'white' %} bn-header--white{% endif %}"
+  data-bn-header
+  data-sticky="{% if section.settings.sticky %}true{% else %}false{% endif %}"
+  aria-label="Site header"
+  {{ section.editor_attributes }}
+>
+  <div class="bn-header__inner">
     {%- blocks -%}
+    <button
+      type="button"
+      class="bn-header__mobile-toggle"
+      data-bn-drawer-open
+      aria-label="Open mobile menu"
+      aria-expanded="false"
+      aria-controls="drawer-{{ section.id }}"
+    >
+      {% render 'icon-svg', name: 'menu', size: 24 %}
+    </button>
   </div>
-{%- endcapture -%}
-{% render 'section-shell', section: section, theme: theme, children: children, tag: 'header', extra_class: header_class %}
+</header>
+<div id="drawer-{{ section.id }}" class="bn-drawer" data-bn-drawer aria-hidden="true" aria-label="Mobile navigation">
+  <div class="bn-drawer__backdrop" data-bn-drawer-close></div>
+  <div class="bn-drawer__panel">
+    <div class="bn-drawer__top">
+      <a href="/" class="bn-logo"><img src="{{ logo_color }}" alt="{{ workspace.name | default: 'Bricknet' }}" width="164" height="32"></a>
+      <button type="button" class="bn-drawer__close" data-bn-drawer-close aria-label="Close mobile menu">
+        {% render 'icon-svg', name: 'close', size: 24 %}
+      </button>
+    </div>
+    <nav class="bn-drawer__nav" aria-label="Mobile navigation links">
+      <ul class="bn-menu__list">
+        <li class="bn-menu__item"><a href="/" class="bn-menu__link">Home</a></li>
+        <li class="bn-menu__item"><a href="/about" class="bn-menu__link">About</a></li>
+        <li class="bn-menu__item"><a href="/projects" class="bn-menu__link">Projects</a></li>
+        <li class="bn-menu__item"><a href="/contact" class="bn-menu__link">Contact Us</a></li>
+      </ul>
+    </nav>
+    {%- if section.settings.mobile_cta_label != blank -%}
+      <div class="bn-drawer__bottom">
+        <a href="{{ section.settings.mobile_cta_url | default: '/contact' }}" class="bn-btn bn-btn--outline-dark bn-btn--full">{{ section.settings.mobile_cta_label }}</a>
+      </div>
+    {%- endif -%}
+  </div>
+</div>

@@ -1,0 +1,42 @@
+{%- assign tab_rows = section.settings.categories | split: '
+' -%}
+{%- capture children -%}
+  <div data-bn-portfolio style="display:flex;flex-direction:column;gap:48px;width:100%;">
+    <header class="bn-section-head bn-section-head--left">
+      {%- if section.settings.badge != blank -%}<span class="bn-label bn-label--solid-orange">{{ section.settings.badge }}</span>{%- endif -%}
+      {%- if section.settings.heading != blank -%}<h2 class="pk-type-h2">{{ section.settings.heading }}</h2>{%- endif -%}
+    </header>
+    <div class="bn-portfolio__toolbar">
+      <div class="bn-portfolio__tabs" role="tablist" aria-label="Filter projects by category">
+        {%- for row in tab_rows -%}
+          {%- assign parts = row | split: '|' -%}
+          {%- assign lbl = parts[0] | strip -%}
+          {%- assign slug = parts[1] | default: 'all' | strip -%}
+          {%- if lbl != blank -%}
+            <button
+              type="button"
+              class="bn-portfolio__tab{% if forloop.first %} is-active{% endif %}"
+              data-bn-filter-tab
+              data-group="{{ slug }}"
+            >
+              {{ lbl }}
+            </button>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+      {%- if section.settings.show_search -%}
+        <div class="bn-portfolio__search">
+          <label for="pf-search-{{ section.id }}" class="sr-only">Search projects</label>
+          <input id="pf-search-{{ section.id }}" type="search" data-bn-search placeholder="{{ section.settings.search_placeholder | default: 'Search Project...' }}">
+          <button type="button" class="bn-portfolio__search-btn" data-bn-search-clear aria-label="Clear search">
+            {% render 'icon-svg', name: 'search', size: 18 %}
+          </button>
+        </div>
+      {%- endif -%}
+    </div>
+    <div class="bn-portfolio__grid">
+      {%- blocks -%}
+    </div>
+  </div>
+{%- endcapture -%}
+{% render 'section-shell', section: section, theme: theme, children: children %}

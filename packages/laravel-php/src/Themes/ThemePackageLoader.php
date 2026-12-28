@@ -3,16 +3,47 @@
 namespace PagekitStudio\Themes;
 
 use FilesystemIterator;
+use PagekitStudio\Data\ThemePackage;
+use PagekitStudio\Storage\Contracts\ThemeStorage;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use RuntimeException;
 use SplFileInfo;
-use PagekitStudio\Data\ThemePackage;
-use PagekitStudio\Storage\Contracts\ThemeStorage;
 
+/**
+ * Loads theme packages from disk or `ThemeStorage`.
+ *
+ * Keeps only text files (`.liquid`, `.json`, `.css`, `.js`, `.svg`, etc.) in memory;
+ * binary assets (images, fonts, videos) are tracked via a lightweight `assetIndex`
+ * (`size`, `mtime`) so cold opens stay fast and binary bytes are never CRLF-rewritten.
+ */
 class ThemePackageLoader
 {
     public const STORAGE_SCHEME = 'storage://';
+
+    /** @var array<string, true> */
+    private const TEXT_EXTENSIONS = [
+        'liquid' => true,
+        'json' => true,
+        'css' => true,
+        'js' => true,
+        'mjs' => true,
+        'svg' => true,
+        'txt' => true,
+        'md' => true,
+        'map' => true,
+    ];
+
+    public function __construct(
+        private readonly ?string $basePath = null,
+    ) {}
+
+    public static function isTextFile(string $relativePath): bool
+    {
+        $ext = strtolower(pathinfo($relativePath, PATHINFO_EXTENSION));
+
+        return $ext === '' || isset(self::TEXT_EXTENSIONS[$ext]);
+    }
 
     /**
      * Load a theme package from either a `storage://{tenantId}/{themeId}/{version}` locator
@@ -34,7 +65,9 @@ class ThemePackageLoader
             return $this->loadFromStorage($storage, $parts[0], $parts[1], $parts[2]);
         }
 
-        $path = is_dir($locator) ? $locator : base_path($locator);
+        $path = is_dir($locator)
+            ? $locator
+            : ($this->basePath !== null ? rtrim($this->basePath, '/\\').DIRECTORY_SEPARATOR.ltrim($locator, '/\\') : $locator);
 
         return $this->loadFromDirectory($path);
     }
@@ -62,7 +95,8 @@ class ThemePackageLoader
     }
 
     /**
-     * Load a theme package folder from disk and compute a deterministic SHA-256 content digest.
+     * Load a theme package folder from disk and compute a deterministic SHA-256 digest
+     * without loading binary media files into PHP memory.
      */
     public function loadFromDirectory(string $directory): ThemePackage
     {
@@ -72,25 +106,32 @@ class ThemePackageLoader
             throw new RuntimeException("Theme package directory does not exist: {$directory}");
         }
 
-        $files = $this->readAllFiles($realDir);
+        [$files, $assetIndex] = $this->readDirectory($realDir);
 
         return $this->buildPackageFromFiles(
             filesPath: $this->normalizeStoredPath($realDir),
             files: $files,
+            assetIndex: $assetIndex,
         );
     }
 
     /**
      * @param  array<string, string>  $files
+     * @param  array<string, array{size: int, mtime: int}>  $assetIndex
      */
-    public function buildPackageFromFiles(string $filesPath, array $files): ThemePackage
+    public function buildPackageFromFiles(string $filesPath, array $files, array $assetIndex = []): ThemePackage
     {
         ksort($files);
+        ksort($assetIndex);
 
         $digestContext = hash_init('sha256');
 
         foreach ($files as $relativePath => $contents) {
             hash_update($digestContext, $relativePath."\0".$contents."\0");
+        }
+
+        foreach ($assetIndex as $relativePath => $meta) {
+            hash_update($digestContext, $relativePath."\0".$meta['size']."\0".$meta['mtime']."\0");
         }
 
         $digest = 'sha256:'.hash_final($digestContext);
@@ -101,6 +142,7 @@ class ThemePackageLoader
         $layouts = [];
         $sections = [];
         $templates = [];
+        $regions = [];
         $bundles = [];
         $migrations = [];
 
@@ -120,18 +162,18 @@ class ThemePackageLoader
                     $sections[$sectionType] ??= [
                         'schema' => null,
                         'web' => null,
-                        'email' => null,
                         'style' => null,
+                        'script' => null,
                     ];
 
                     if ($fileName === 'schema.json') {
                         $sections[$sectionType]['schema'] = $this->decodeJsonString($contents, $relativePath);
                     } elseif ($fileName === 'web.liquid') {
                         $sections[$sectionType]['web'] = $contents;
-                    } elseif ($fileName === 'email.mjml.liquid') {
-                        $sections[$sectionType]['email'] = $contents;
                     } elseif ($fileName === 'style.css') {
                         $sections[$sectionType]['style'] = $contents;
+                    } elseif ($fileName === 'script.js') {
+                        $sections[$sectionType]['script'] = $contents;
                     }
                 }
 
@@ -141,6 +183,13 @@ class ThemePackageLoader
             if (str_starts_with($relativePath, 'templates/') && str_ends_with($relativePath, '.json')) {
                 $key = basename($relativePath, '.json');
                 $templates[$key] = $this->decodeJsonString($contents, $relativePath);
+
+                continue;
+            }
+
+            if (str_starts_with($relativePath, 'regions/') && str_ends_with($relativePath, '.json')) {
+                $key = basename($relativePath, '.json');
+                $regions[$key] = $this->decodeJsonString($contents, $relativePath);
 
                 continue;
             }
@@ -160,6 +209,7 @@ class ThemePackageLoader
         ksort($layouts);
         ksort($sections);
         ksort($templates);
+        ksort($regions);
         ksort($bundles);
 
         return new ThemePackage(
@@ -173,15 +223,19 @@ class ThemePackageLoader
             bundles: $bundles,
             migrations: $migrations,
             files: $files,
+            regions: $regions,
+            assetIndex: $assetIndex,
         );
     }
 
     /**
-     * @return array<string, string>
+     * @return array{0: array<string, string>, 1: array<string, array{size: int, mtime: int}>}
      */
-    private function readAllFiles(string $realDir): array
+    private function readDirectory(string $realDir): array
     {
         $files = [];
+        $assetIndex = [];
+        $prefixLen = strlen($realDir);
         $iterator = new RecursiveIteratorIterator(
             new RecursiveDirectoryIterator($realDir, FilesystemIterator::SKIP_DOTS),
         );
@@ -193,7 +247,17 @@ class ThemePackageLoader
             }
 
             $fullPath = $file->getPathname();
-            $relative = ltrim(str_replace('\\', '/', substr($fullPath, strlen($realDir))), '/');
+            $relative = ltrim(str_replace('\\', '/', substr($fullPath, $prefixLen)), '/');
+
+            if (! self::isTextFile($relative)) {
+                $assetIndex[$relative] = [
+                    'size' => (int) $file->getSize(),
+                    'mtime' => (int) $file->getMTime(),
+                ];
+
+                continue;
+            }
+
             $contents = file_get_contents($fullPath);
 
             if ($contents === false) {
@@ -203,7 +267,7 @@ class ThemePackageLoader
             $files[$relative] = str_replace("\r\n", "\n", $contents);
         }
 
-        return $files;
+        return [$files, $assetIndex];
     }
 
     /**
@@ -245,10 +309,12 @@ class ThemePackageLoader
 
     private function normalizeStoredPath(string $realDir): string
     {
-        $base = realpath(base_path());
+        if ($this->basePath !== null) {
+            $base = realpath($this->basePath);
 
-        if ($base !== false && str_starts_with($realDir, $base)) {
-            return ltrim(str_replace('\\', '/', substr($realDir, strlen($base))), '/');
+            if ($base !== false && str_starts_with($realDir, $base)) {
+                return ltrim(str_replace('\\', '/', substr($realDir, strlen($base))), '/');
+            }
         }
 
         return str_replace('\\', '/', $realDir);

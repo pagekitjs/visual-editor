@@ -81,7 +81,7 @@
             "group": "Spacing",
             "default": {
                 "margin": { "top": 0, "right": 0, "bottom": 0, "left": 0 },
-                "padding": { "top": 64, "right": 24, "bottom": 64, "left": 24 },
+                "padding": { "top": 80, "right": 20, "bottom": 80, "left": 20 },
                 "unit": "px"
             }
         }

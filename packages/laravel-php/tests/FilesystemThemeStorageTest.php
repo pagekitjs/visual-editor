@@ -8,8 +8,8 @@ use Orchestra\Testbench\TestCase;
 use PagekitStudio\Blocks\BlockContext;
 use PagekitStudio\Blocks\BlockRegistry;
 use PagekitStudio\Blocks\Sources\ThemeStorageBlockSource;
+use PagekitStudio\Laravel\Storage\FilesystemThemeStorage;
 use PagekitStudio\Storage\Drivers\CompositeThemeStorage;
-use PagekitStudio\Storage\Drivers\FilesystemThemeStorage;
 use PagekitStudio\Storage\Drivers\LocalDirectoryThemeStorage;
 
 class FilesystemThemeStorageTest extends TestCase

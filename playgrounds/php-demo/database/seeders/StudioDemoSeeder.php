@@ -10,98 +10,83 @@ class StudioDemoSeeder extends Seeder
 {
     public function run(): void
     {
-        StudioThemeSetting::query()->firstOrCreate(
+        $headerRegion = $this->loadJson(resource_path('themes/default/regions/header.json'));
+        $footerRegion = $this->loadJson(resource_path('themes/default/regions/footer.json'));
+
+        StudioThemeSetting::query()->updateOrCreate(
             ['tenant_id' => 'demo'],
             [
                 'theme_id' => 'default',
-                'theme_version' => '2.0.0',
+                'theme_version' => '3.0.0',
                 'settings' => [
-                    'header_section' => [
-                        'settings' => [
-                            'sticky' => true,
-                        ],
-                        'blocks' => [
-                            'h_logo' => [
-                                'type' => 'logo',
-                                'settings' => ['text' => 'Pagekit Studio'],
-                            ],
-                            'h_menu' => [
-                                'type' => 'menu',
-                                'settings' => ['menu' => 'main'],
-                            ],
-                            'h_cta' => [
-                                'type' => 'button',
-                                'settings' => [
-                                    'label' => 'Enroll now',
-                                    'url' => '/pages/checkout',
-                                    'style' => 'primary',
-                                ],
-                            ],
-                        ],
-                        'block_order' => ['h_logo', 'h_menu', 'h_cta'],
-                    ],
-                    'footer_section' => [
-                        'settings' => [
-                            'copyright' => '© Pagekit Studio Demo. All rights reserved.',
-                        ],
-                        'blocks' => [
-                            'f_menu' => [
-                                'type' => 'menu',
-                                'settings' => ['menu' => 'footer'],
-                            ],
-                        ],
-                        'block_order' => ['f_menu'],
-                    ],
+                    'regions' => array_filter([
+                        'header' => $headerRegion,
+                        'footer' => $footerRegion,
+                    ]),
                 ],
             ],
         );
 
+        // Remove legacy default-theme demo documents
+        StudioDocument::query()
+            ->whereIn('id', ['doc-sales', 'doc-checkout', 'doc-thank-you'])
+            ->delete();
+
         $templates = [
             [
-                'id' => 'doc-sales',
-                'title' => 'Course Sales Page',
-                'slug' => 'sales',
-                'template' => 'sales.json',
+                'id' => 'doc-home',
+                'title' => 'Home',
+                'slug' => 'home',
+                'template' => 'home.json',
             ],
             [
-                'id' => 'doc-checkout',
-                'title' => 'Checkout Page',
-                'slug' => 'checkout',
-                'template' => 'checkout.json',
+                'id' => 'doc-about',
+                'title' => 'About Us',
+                'slug' => 'about',
+                'template' => 'about.json',
             ],
             [
-                'id' => 'doc-thank-you',
-                'title' => 'Thank You Page',
-                'slug' => 'thank-you',
-                'template' => 'thank-you.json',
+                'id' => 'doc-projects',
+                'title' => 'Projects',
+                'slug' => 'projects',
+                'template' => 'projects.json',
+            ],
+            [
+                'id' => 'doc-project-details',
+                'title' => 'Project Details',
+                'slug' => 'project-details',
+                'template' => 'project-details.json',
+            ],
+            [
+                'id' => 'doc-contact',
+                'title' => 'Contact Us',
+                'slug' => 'contact',
+                'template' => 'contact.json',
             ],
         ];
 
         foreach ($templates as $spec) {
-            $templatePath = resource_path("themes/default/templates/{$spec['template']}");
-            $content = is_file($templatePath)
-                ? json_decode((string) file_get_contents($templatePath), true)
-                : [
-                    'schema_version' => '2.0',
-                    'kind' => 'page',
-                    'channel' => 'web',
-                    'layout' => 'page',
-                    'sections' => [],
-                    'order' => [],
-                ];
+            $raw = $this->loadJson(resource_path("themes/default/templates/{$spec['template']}"));
 
-            if (! is_array($content)) {
+            if ($raw === null) {
                 continue;
             }
 
-            StudioDocument::query()->firstOrCreate(
+            $content = [
+                'schema_version' => is_string($raw['schema_version'] ?? null) ? $raw['schema_version'] : '2.0',
+                'layout' => is_string($raw['layout'] ?? null) ? $raw['layout'] : 'page',
+                'sections' => is_array($raw['sections'] ?? null) ? $raw['sections'] : [],
+                'order' => is_array($raw['order'] ?? null) ? array_values($raw['order']) : [],
+            ];
+
+            StudioDocument::query()->updateOrCreate(
                 ['id' => $spec['id']],
                 [
                     'title' => $spec['title'],
                     'slug' => $spec['slug'],
-                    'kind' => is_string($content['kind'] ?? null) ? $content['kind'] : 'page',
-                    'channel' => is_string($content['channel'] ?? null) ? $content['channel'] : 'web',
-                    'layout' => is_string($content['layout'] ?? null) ? $content['layout'] : 'page',
+                    'kind' => 'page',
+                    'channel' => 'web',
+                    'layout' => $content['layout'],
                     'status' => 'published',
                     'version' => 1,
                     'draft_content' => $content,
@@ -110,5 +95,19 @@ class StudioDemoSeeder extends Seeder
                 ],
             );
         }
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function loadJson(string $path): ?array
+    {
+        if (! is_file($path)) {
+            return null;
+        }
+
+        $decoded = json_decode((string) file_get_contents($path), true);
+
+        return is_array($decoded) ? $decoded : null;
     }
 }

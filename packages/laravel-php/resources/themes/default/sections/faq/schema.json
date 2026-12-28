@@ -1,32 +1,44 @@
 {
     "type": "faq",
-    "name": "FAQ",
-    "channels": ["web"],
+    "name": "FAQ Accordion",
+    "description": "Bricknet centered header paired with numbered collapsible faq_item blocks.",
     "category": "Sections",
     "ai": {
-        "purpose": "Expandable frequently asked questions built with native <details>",
-        "use_when": "Answering buyer objections near pricing or checkout"
+        "purpose": "Expandable numbered FAQ accordion list",
+        "use_when": "Answering common client questions on contact, pricing, or service pages"
     },
     "settings": [
         {
-            "$include": "fragments/section-heading",
-            "defaults": { "heading_text": "Frequently Asked Questions" }
+            "id": "badge",
+            "type": "text",
+            "label": "Badge",
+            "group": "Content",
+            "default": "FAQs"
+        },
+        {
+            "id": "heading",
+            "type": "text",
+            "label": "Heading",
+            "group": "Content",
+            "default": "Need Help Before You Build?"
+        },
+        {
+            "id": "subtitle",
+            "type": "text",
+            "label": "Subtitle",
+            "group": "Content",
+            "default": "Find quick answers to the most common inquiries from new and returning clients"
         },
         { "$include": "fragments/section-appearance" }
     ],
-    "blocks": [{ "type": "_faq_item" }],
+    "blocks": [{ "type": "faq_item" }, { "type": "@theme" }],
     "presets": [
         {
-            "name": "FAQ",
-            "settings": { "heading_text": "Frequently Asked Questions" },
+            "name": "Bricknet FAQs",
             "blocks": [
-                {
-                    "type": "_faq_item",
-                    "settings": {
-                        "question": "How long do I have access?",
-                        "answer": "<p>Lifetime access, including all future updates.</p>"
-                    }
-                }
+                { "type": "faq_item", "settings": { "number": "01", "question": "What areas do you serve?" } },
+                { "type": "faq_item", "settings": { "number": "02", "question": "How early should I contact you for a new project?" } },
+                { "type": "faq_item", "settings": { "number": "03", "question": "Do you offer free consultations?" } }
             ]
         }
     ]

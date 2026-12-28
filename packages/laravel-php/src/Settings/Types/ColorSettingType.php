@@ -3,8 +3,11 @@
 namespace PagekitStudio\Settings\Types;
 
 use PagekitStudio\Data\ValidationIssue;
+use PagekitStudio\Liquid\Drops\ColorDrop;
+use PagekitStudio\Rendering\HydrationContext;
 use PagekitStudio\Settings\AbstractSettingType;
 use PagekitStudio\Settings\SettingContext;
+use PagekitStudio\Themes\TokenNamespace;
 
 final class ColorSettingType extends AbstractSettingType
 {
@@ -13,6 +16,10 @@ final class ColorSettingType extends AbstractSettingType
     public const HEX_NO_ALPHA_PATTERN = '/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/';
 
     public const PALETTE_KEY_PATTERN = '/^[a-z][a-z0-9_]*$/';
+
+    public const COLOR_OR_VAR_PATTERN = '/^(#[0-9a-fA-F]{3,8}|var\(--[a-z][a-z0-9-]*\)|(?:rgba?|hsla?|oklch)\([^;{}<>]+\)|transparent)$/';
+
+    public const UNSAFE_CSS_PATTERN = '/[;{}<>]|@import|expression\s*\(|javascript\s*:|vbscript\s*:|url\s*\(/i';
 
     public function __construct(
         private readonly string $typeName,
@@ -74,16 +81,26 @@ final class ColorSettingType extends AbstractSettingType
                 return [];
             }
 
-            if (is_string($value) && ($value === '' || $value === 'transparent' || preg_match(self::HEX_PATTERN, $value) === 1)) {
-                return [];
+            if (is_string($value)) {
+                if (preg_match(self::UNSAFE_CSS_PATTERN, $value) === 1) {
+                    return [new ValidationIssue($path, 'unsafe_css', 'Color value contains disallowed CSS syntax.')];
+                }
+
+                if ($value === '' || preg_match(self::COLOR_OR_VAR_PATTERN, $value) === 1) {
+                    return [];
+                }
             }
 
-            return [new ValidationIssue($path, 'color_format', 'Palette color must be a palette reference {"palette":"key"}, hex color, or transparent.')];
+            return [new ValidationIssue($path, 'color_format', 'Palette color must be a palette reference {"palette":"key"}, valid CSS color, or transparent.')];
         }
 
         if ($this->typeName === 'gradient') {
             if (! is_string($value) && ! is_array($value)) {
                 return [new ValidationIssue($path, 'type', "Setting of type 'gradient' must be a string or gradient object.")];
+            }
+
+            if (is_string($value) && preg_match(self::UNSAFE_CSS_PATTERN, $value) === 1) {
+                return [new ValidationIssue($path, 'unsafe_css', 'Gradient contains disallowed CSS syntax.')];
             }
 
             return [];
@@ -93,13 +110,24 @@ final class ColorSettingType extends AbstractSettingType
             return [new ValidationIssue($path, 'type', "Setting of type 'color' must be a string.")];
         }
 
-        if ($value !== '' && preg_match('/^(#[0-9a-fA-F]{3,8}|var\(--yp-[a-z0-9-]+\)|transparent)$/', $value) !== 1) {
+        if ($value !== '' && preg_match(self::UNSAFE_CSS_PATTERN, $value) === 1) {
+            return [
+                new ValidationIssue(
+                    path: $path,
+                    rule: 'unsafe_css',
+                    message: 'Color value contains disallowed CSS syntax.',
+                    suggestion: 'Remove semicolons, braces, angle brackets, or CSS expressions.',
+                ),
+            ];
+        }
+
+        if ($value !== '' && preg_match(self::COLOR_OR_VAR_PATTERN, $value) !== 1) {
             return [
                 new ValidationIssue(
                     path: $path,
                     rule: 'color_format',
-                    message: "Color '{$value}' must be a hex code, transparent, or a var(--yp-*) CSS token.",
-                    suggestion: 'Use a hex color like #111827 or a design token like var(--yp-color-primary).',
+                    message: "Color '{$value}' must be a hex code, rgb/hsl/oklch function, transparent, or a var(--*) CSS custom property.",
+                    suggestion: 'Use a hex color like #111827 or a CSS variable like var(--theme-color-primary).',
                 ),
             ];
         }
@@ -107,14 +135,14 @@ final class ColorSettingType extends AbstractSettingType
         return [];
     }
 
-    public function toCss(mixed $value, array $definition): ?string
+    public function toCss(mixed $value, array $definition, ?TokenNamespace $tokens = null): ?string
     {
         if ($this->typeName === 'palette_color') {
             if (is_array($value) && is_string($value['palette'] ?? null) && preg_match(self::PALETTE_KEY_PATTERN, $value['palette']) === 1) {
-                return "var(--yp-palette-{$value['palette']})";
+                return ($tokens ?? TokenNamespace::default())->paletteVar($value['palette']);
             }
 
-            if (is_string($value) && ($value === 'transparent' || preg_match(self::HEX_PATTERN, $value) === 1)) {
+            if (is_string($value) && $value !== '' && preg_match(self::UNSAFE_CSS_PATTERN, $value) !== 1 && preg_match(self::COLOR_OR_VAR_PATTERN, $value) === 1) {
                 return $value;
             }
 
@@ -122,12 +150,25 @@ final class ColorSettingType extends AbstractSettingType
         }
 
         if ($this->typeName === 'color' && is_string($value) && $value !== '') {
-            return preg_match('/^(#[0-9a-fA-F]{3,8}|var\(--yp-[a-z0-9-]+\)|transparent)$/', $value) === 1
+            if (preg_match(self::UNSAFE_CSS_PATTERN, $value) === 1) {
+                return null;
+            }
+
+            return preg_match(self::COLOR_OR_VAR_PATTERN, $value) === 1
                 ? $value
                 : null;
         }
 
         return null;
+    }
+
+    public function hydrate(mixed $value, array $definition, HydrationContext $context): mixed
+    {
+        if ($this->typeName === 'palette_color' && $value !== null && $value !== '') {
+            return ColorDrop::fromValue($value, $context->palette, $context->tokens) ?? $value;
+        }
+
+        return $value;
     }
 
     public function validationRules(array $definition): array

@@ -4,11 +4,11 @@ import {
     PagekitStudio,
     createHttpBridge,
     type BlockManifest,
-    type ChromeSectionsMap,
-    type DocumentListItem,
-    type DocumentMeta,
+    type PageListItem,
+    type PageMeta,
     type PickerRegistry,
     type StudioConfig,
+    type StudioRegionsMap,
     type ThemeMeta,
     type ThemePreset,
 } from '@pagekitjs/visual-studio';
@@ -16,12 +16,12 @@ import '@pagekitjs/visual-studio/style.css';
 import { computed } from 'vue';
 
 interface StudioBootstrapPayload {
-    document: DocumentMeta;
+    page: PageMeta;
     theme: ThemeMeta | null;
     manifest?: BlockManifest | null;
     themePresets?: ThemePreset[];
-    chromeSections?: ChromeSectionsMap;
-    documents?: DocumentListItem[];
+    regions?: StudioRegionsMap;
+    pages?: PageListItem[];
     pickers?: PickerRegistry;
     endpoints?: {
         baseUrl?: string;
@@ -53,21 +53,21 @@ function handleViewPage(url: string): void {
 </script>
 
 <template>
-    <Head :title="`${studio.document.name} — Visual Theme Studio`" />
+    <Head :title="`${studio.page.name} — Visual Theme Studio`" />
 
     <PagekitStudio
-        :key="`${studio.document.id}:${studio.theme?.version_id ?? ''}`"
+        :key="`${studio.page.id}:${studio.theme?.version_id ?? ''}`"
         :bridge="bridge"
-        :document="studio.document"
+        :page="studio.page"
         :theme="studio.theme"
         :manifest="studio.manifest ?? null"
-        :chrome-sections="studio.chromeSections ?? {}"
+        :regions="studio.regions ?? {}"
         :theme-presets="studio.themePresets ?? []"
-        :documents="studio.documents ?? []"
+        :pages="studio.pages ?? []"
         :pickers="studio.pickers ?? {}"
         :config="studio.config ?? {}"
         @back="handleBack"
-        @navigate-document="handleNavigateDocument"
+        @navigate-page="handleNavigateDocument"
         @view-page="handleViewPage"
     />
 </template>

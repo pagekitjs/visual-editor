@@ -1,0 +1,13 @@
+{%- capture children -%}
+  {%- if section.settings.badge != blank or section.settings.heading != blank or section.settings.subtitle != blank -%}
+    <header class="bn-section-head bn-section-head--{{ section.settings.header_align | default: 'center' }}">
+      {%- if section.settings.badge != blank -%}<span class="bn-label bn-label--solid-orange">{{ section.settings.badge }}</span>{%- endif -%}
+      {%- if section.settings.heading != blank -%}<h2 class="pk-type-h2">{{ section.settings.heading }}</h2>{%- endif -%}
+      {%- if section.settings.subtitle != blank -%}<p class="bn-muted" style="max-width:820px;margin:0;">{{ section.settings.subtitle }}</p>{%- endif -%}
+    </header>
+  {%- endif -%}
+  <div class="pk-grid" style="--grid-cols:{{ section.settings.columns | default: 3 }};--grid-col-gap:{{ section.settings.gap | default: 40 }}px;--grid-row-gap:{{ section.settings.gap | default: 40 }}px;">
+    {%- blocks -%}
+  </div>
+{%- endcapture -%}
+{% render 'section-shell', section: section, theme: theme, children: children %}

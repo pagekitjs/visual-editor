@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pagekit-studio.dev/spec/region.schema.json",
+  "title": "Pagekit Studio Region Schema v2.0",
+  "type": "object",
+  "required": ["id", "name", "sections", "order"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "sections": {
+      "type": "object",
+      "maxProperties": 25,
+      "propertyNames": {
+        "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+      },
+      "additionalProperties": {
+        "$ref": "https://pagekit-studio.dev/spec/page.schema.json#/$defs/section"
+      }
+    },
+    "order": {
+      "type": "array",
+      "maxItems": 25,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+      }
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+    "type": "group",
+    "name": "Group",
+    "description": "Flexible container block that stacks or arranges any child blocks in rows or columns.",
+    "category": "Layout",
+    "max_blocks": 24,
+    "blocks": [{ "type": "@theme" }],
+    "settings": [
+        {
+            "id": "direction",
+            "type": "select",
+            "variant": "segment",
+            "label": "Direction",
+            "group": "Layout",
+            "default": "column",
+            "options": [
+                { "label": "Column", "value": "column" },
+                { "label": "Row", "value": "row" }
+            ]
+        },
+        {
+            "id": "align",
+            "type": "select",
+            "variant": "segment",
+            "label": "Cross-axis align",
+            "group": "Layout",
+            "default": "stretch",
+            "options": [
+                { "label": "Start", "value": "flex-start" },
+                { "label": "Center", "value": "center" },
+                { "label": "End", "value": "flex-end" },
+                { "label": "Stretch", "value": "stretch" }
+            ]
+        },
+        {
+            "id": "justify",
+            "type": "select",
+            "label": "Main-axis justify",
+            "group": "Layout",
+            "default": "flex-start",
+            "options": [
+                { "label": "Start", "value": "flex-start" },
+                { "label": "Center", "value": "center" },
+                { "label": "End", "value": "flex-end" },
+                { "label": "Space Between", "value": "space-between" }
+            ]
+        },
+        {
+            "id": "gap",
+            "type": "range",
+            "label": "Gap",
+            "group": "Layout",
+            "min": 0,
+            "max": 80,
+            "step": 4,
+            "unit": "px",
+            "default": 24
+        },
+        {
+            "id": "wrap",
+            "type": "checkbox",
+            "label": "Wrap items",
+            "group": "Layout",
+            "default": false
+        },
+        {
+            "id": "vertical_on_mobile",
+            "type": "checkbox",
+            "label": "Stack vertically on mobile",
+            "group": "Layout",
+            "default": true
+        },
+        { "$include": "fragments/block-appearance" },
+        { "$include": "fragments/block-spacing" }
+    ]
+}

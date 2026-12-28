@@ -5,6 +5,7 @@ namespace PagekitStudio\Settings\Types;
 use PagekitStudio\Data\ValidationIssue;
 use PagekitStudio\Settings\AbstractSettingType;
 use PagekitStudio\Settings\SettingContext;
+use PagekitStudio\Themes\TokenNamespace;
 
 final class NumericSettingType extends AbstractSettingType
 {
@@ -34,6 +35,14 @@ final class NumericSettingType extends AbstractSettingType
     {
         $issues = [];
 
+        if ($value === '') {
+            return $issues;
+        }
+
+        if (is_string($value) && is_numeric(trim($value))) {
+            $value = trim($value) + 0;
+        }
+
         if (! is_int($value) && ! is_float($value)) {
             $issues[] = new ValidationIssue($path, 'type', "Setting of type '{$this->typeName}' must be a number.");
 
@@ -51,7 +60,7 @@ final class NumericSettingType extends AbstractSettingType
         return $issues;
     }
 
-    public function toCss(mixed $value, array $definition): ?string
+    public function toCss(mixed $value, array $definition, ?TokenNamespace $tokens = null): ?string
     {
         if (! is_int($value) && ! is_float($value)) {
             return null;

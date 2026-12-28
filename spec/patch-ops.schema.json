@@ -54,10 +54,18 @@
       "properties": {
         "op": { "const": "add_block" },
         "section": { "$ref": "#/$defs/nodeId" },
+        "parent_path": {
+          "type": "array",
+          "maxItems": 8,
+          "items": { "$ref": "#/$defs/nodeId" }
+        },
         "id": { "$ref": "#/$defs/nodeId" },
         "type": { "type": "string", "minLength": 1, "maxLength": 64 },
         "settings": { "type": "object", "additionalProperties": true },
+        "blocks": { "type": "object", "additionalProperties": true },
+        "block_order": { "type": "array", "items": { "$ref": "#/$defs/nodeId" } },
         "disabled": { "type": "boolean" },
+        "static": { "type": "boolean" },
         "after": { "$ref": "#/$defs/nodeId" },
         "before": { "$ref": "#/$defs/nodeId" },
         "index": { "type": "integer", "minimum": 0 }
@@ -70,6 +78,11 @@
       "properties": {
         "op": { "const": "move" },
         "section": { "$ref": "#/$defs/nodeId" },
+        "parent_path": {
+          "type": "array",
+          "maxItems": 8,
+          "items": { "$ref": "#/$defs/nodeId" }
+        },
         "block": { "$ref": "#/$defs/nodeId" },
         "after": { "$ref": "#/$defs/nodeId" },
         "before": { "$ref": "#/$defs/nodeId" },
@@ -83,6 +96,11 @@
       "properties": {
         "op": { "const": "remove" },
         "section": { "$ref": "#/$defs/nodeId" },
+        "parent_path": {
+          "type": "array",
+          "maxItems": 8,
+          "items": { "$ref": "#/$defs/nodeId" }
+        },
         "block": { "$ref": "#/$defs/nodeId" }
       }
     },
@@ -93,6 +111,11 @@
       "properties": {
         "op": { "const": "toggle_disabled" },
         "section": { "$ref": "#/$defs/nodeId" },
+        "parent_path": {
+          "type": "array",
+          "maxItems": 8,
+          "items": { "$ref": "#/$defs/nodeId" }
+        },
         "block": { "$ref": "#/$defs/nodeId" },
         "disabled": { "type": "boolean" }
       }

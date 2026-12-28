@@ -1,0 +1,17 @@
+{%- assign img_src = block.settings.image | default: '/_theme/default/assets/images/picture-01-2x.webp' -%}
+<article
+  class="bn-service-card"
+  {{ block.editor_attributes }}
+  style="{% render 'spacing-style', spacing: block.settings.spacing %}"
+>
+  {%- if block.settings.number != blank -%}<div class="bn-service-card__num">{{ block.settings.number }}</div>{%- endif -%}
+  <div style="display:flex;flex-direction:column;gap:16px;">
+    <h3 class="bn-service-card__title">{{ block.settings.title }}</h3>
+    <p class="bn-service-card__desc">{{ block.settings.description }}</p>
+  </div>
+  {%- if img_src != blank -%}
+    <div class="bn-service-card__media">
+      <img src="{{ img_src }}" alt="{{ block.settings.title }}" loading="lazy" decoding="async">
+    </div>
+  {%- endif -%}
+</article>
