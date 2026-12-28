@@ -5,8 +5,10 @@ import PreviewProgressBar from './plugins/liquid-preview/PreviewProgressBar.vue'
 import { useStudioSession } from './session/useStudioSession';
 import type {
     BlockManifest,
+    DynamicSourceCategory,
     FontOption,
     HeaderAction,
+    LinkCategory,
     PageListItem,
     PageMeta,
     PickerRegistry,
@@ -36,6 +38,8 @@ const props = withDefaults(
         themePresets?: ThemePreset[];
         pages?: PageListItem[];
         pickers?: PickerRegistry;
+        linkCategories?: LinkCategory[];
+        dynamicSourceCategories?: DynamicSourceCategory[];
         fonts?: FontOption[];
         plugins?: ComposeEditorPlugin[];
         headerActions?: HeaderAction[];
@@ -49,6 +53,8 @@ const props = withDefaults(
         themePresets: () => [],
         pages: () => [],
         pickers: () => ({}),
+        linkCategories: () => [],
+        dynamicSourceCategories: () => [],
         plugins: () => [],
         headerActions: () => [],
         config: () => ({}),
@@ -82,6 +88,8 @@ const session = useStudioSession({
     themePresets: props.themePresets,
     pages: props.pages,
     pickers: props.pickers,
+    linkCategories: props.linkCategories,
+    dynamicSourceCategories: props.dynamicSourceCategories,
     fonts: props.fonts,
     plugins: props.plugins,
     headerActions: props.headerActions,

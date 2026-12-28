@@ -70,7 +70,32 @@
         "responsive": { "type": "boolean" },
         "entity_kind": { "type": "string" },
         "inline": { "type": "boolean" },
-        "multiline": { "type": "boolean" }
+        "multiline": { "type": "boolean" },
+        "item_schema": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/settingSchema" }
+        },
+        "item_label": { "type": "string" },
+        "add_label": { "type": "string" },
+        "min_items": { "type": "integer", "minimum": 0 },
+        "max_items": { "type": "integer", "minimum": 1 },
+        "dynamic_source": {
+          "oneOf": [
+            { "type": "boolean" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "allow": { "type": "boolean" },
+                "kind": { "type": "string" },
+                "categories": {
+                  "type": "array",
+                  "items": { "type": "string" }
+                }
+              }
+            }
+          ]
+        }
       }
     },
     "presetBlock": {

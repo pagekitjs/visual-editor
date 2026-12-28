@@ -2,6 +2,7 @@
 
 namespace PagekitStudio\Data;
 
+use PagekitStudio\Contracts\TenantContext;
 use PagekitStudio\Enums\RenderMode;
 
 readonly class RenderRequest
@@ -25,5 +26,6 @@ readonly class RenderRequest
         public array $context = [],
         public ?string $cspNonce = null,
         public array $regions = [],
+        public ?TenantContext $tenant = null,
     ) {}
 }

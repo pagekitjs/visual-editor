@@ -43,8 +43,10 @@ import { createThemeSettingsPlugin } from '../plugins/theme-settings';
 import { createUrlStatePlugin } from '../plugins/url-state';
 import type {
     BlockManifest,
+    DynamicSourceCategory,
     FontOption,
     HeaderAction,
+    LinkCategory,
     PageListItem,
     PageMeta,
     PickerRegistry,
@@ -69,6 +71,8 @@ export interface UseStudioSessionOptions {
     themePresets: ThemePreset[];
     pages: PageListItem[];
     pickers: PickerRegistry;
+    linkCategories?: LinkCategory[];
+    dynamicSourceCategories?: DynamicSourceCategory[];
     fonts?: FontOption[];
     plugins: ComposeEditorPlugin[];
     headerActions: HeaderAction[];
@@ -404,6 +408,10 @@ export function useStudioSession(options: UseStudioSessionOptions) {
             createPropertiesPlugin({
                 bridge: options.bridge,
                 getPickers: () => options.pickers,
+                getLinkCategories: () => options.linkCategories ?? [],
+                getDynamicSourceCategories: () =>
+                    options.dynamicSourceCategories ?? [],
+                getPageId: () => options.page.id,
                 getPalette: () => {
                     const p = themeSettings.values.value.color_palette;
 

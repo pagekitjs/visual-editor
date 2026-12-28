@@ -1,6 +1,14 @@
 import type { ComposeEditorPlugin } from '@pagekitjs/editor';
 import { ref } from 'vue';
-import type { StudioBridge, FontOption, PickerRegistry } from '../../types';
+import type {
+    DynamicSourceCategory,
+    DynamicSourceItem,
+    FontOption,
+    LinkCategory,
+    LinkItem,
+    PickerRegistry,
+    StudioBridge,
+} from '../../types';
 import {
     inferMediaKind,
     MEDIA_PICKER_MODAL_ID,
@@ -15,14 +23,22 @@ import GradientField from './fields/GradientField.vue';
 import HeadingField from './fields/HeadingField.vue';
 import InfoField from './fields/InfoField.vue';
 import LinkField from './fields/LinkField.vue';
+import ListField from './fields/ListField.vue';
 import MediaField from './fields/MediaField.vue';
 import PaletteColorField from './fields/PaletteColorField.vue';
 import { MediaPickerModal, type MediaPickerOptions } from './media';
 import { DEFAULT_FONTS } from './styles';
 
+export { LinkField, ListField };
+export * from './link';
+export * from './list';
+
 export interface PropertiesPluginOptions {
     bridge: StudioBridge;
     getPickers?: () => PickerRegistry;
+    getLinkCategories?: () => LinkCategory[];
+    getDynamicSourceCategories?: () => DynamicSourceCategory[];
+    getPageId?: () => string | undefined;
     getPalette?: () => Record<string, string>;
     fonts?: FontOption[];
     /** Typed configuration options for the built-in Media Library modal and cropper. */
@@ -58,7 +74,7 @@ function seedMediaItems(getPickers: () => PickerRegistry): MediaLibraryItem[] {
 }
 
 /**
- * Registers custom Liquid property field renderers (`link`, `media`, `image`,
+ * Registers custom Liquid property field renderers (`link`, `list`, `media`, `image`,
  * `entity-picker`, `font`, `gradient`, `palette-color`, `color-palette`,
  * `heading`, `info`) and a session-persistent Pagekit media picker modal
  * alongside `@pagekitjs/plugin-common-properties`.
@@ -67,6 +83,9 @@ export function createPropertiesPlugin(
     options: PropertiesPluginOptions,
 ): ComposeEditorPlugin {
     const getPickers = options.getPickers ?? (() => ({}));
+    const getLinkCategories = options.getLinkCategories ?? (() => []);
+    const getDynamicSourceCategories =
+        options.getDynamicSourceCategories ?? (() => []);
     const fonts = options.fonts ?? DEFAULT_FONTS;
 
     return ({ editor, vueApp }) => {
@@ -77,11 +96,20 @@ export function createPropertiesPlugin(
         });
         const mediaItems = ref<MediaLibraryItem[]>(seedMediaItems(getPickers));
         const mediaLoaded = ref(false);
+        const linkItemsCache = ref<Record<string, LinkItem[]>>({});
+        const dynamicSourcesCache = ref<Record<string, DynamicSourceItem[]>>(
+            {},
+        );
 
         vueApp.provide(PROPERTIES_CONTEXT, {
             editor,
             bridge: options.bridge,
             getPickers,
+            getLinkCategories,
+            getDynamicSourceCategories,
+            getPageId: options.getPageId,
+            linkItemsCache,
+            dynamicSourcesCache,
             getPalette: options.getPalette,
             fonts,
             mediaModalState,
@@ -100,6 +128,10 @@ export function createPropertiesPlugin(
         editor.ui.registerPropertyField({
             type: 'link',
             render: LinkField,
+        });
+        editor.ui.registerPropertyField({
+            type: 'list',
+            render: ListField,
         });
         editor.ui.registerPropertyField({
             type: 'media',

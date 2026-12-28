@@ -2,7 +2,9 @@
 
 namespace PagekitStudio\Liquid\Drops;
 
+use Closure;
 use Keepsuit\Liquid\Drop;
+use PagekitStudio\Settings\Types\ListSettingType;
 use PagekitStudio\Support\Color\ColorMath;
 use PagekitStudio\Themes\TokenNamespace;
 
@@ -27,6 +29,7 @@ class ThemeDrop extends Drop
     /**
      * @param  array<string, mixed>  $settings
      * @param  array<string, mixed>  $settingsSchema
+     * @param  (Closure(string, array<string, string>): list<array<string, mixed>>)|null  $resolveListSource
      */
     public function __construct(
         public readonly string $id,
@@ -35,13 +38,14 @@ class ThemeDrop extends Drop
         array $settings = [],
         array $settingsSchema = [],
         ?TokenNamespace $tokens = null,
+        ?Closure $resolveListSource = null,
     ) {
         $namespace = $tokens ?? TokenNamespace::default();
         $this->token_prefix = $namespace->prefix();
 
         $rawPalette = $this->discoverPalette($settings, $settingsSchema);
         $this->rawPaletteMap = $rawPalette;
-        $this->settings = $this->hydratePaletteColorSettings($settings, $settingsSchema, $rawPalette, $namespace);
+        $this->settings = $this->hydrateSettings($settings, $settingsSchema, $rawPalette, $namespace, $resolveListSource);
 
         $paletteMap = [];
         $entries = [];
@@ -205,28 +209,36 @@ class ThemeDrop extends Drop
     }
 
     /**
-     * Hydrate `palette_color` settings into `ColorDrop` instances so theme templates
-     * can output `{{ theme.settings.<id> }}` directly with the theme's `TokenNamespace`.
+     * Hydrate palette colors and bound lists for Liquid access through theme.settings.
      *
      * @param  array<string, mixed>  $settings
      * @param  array<string, mixed>  $settingsSchema
      * @param  array<string, string>  $rawPalette
+     * @param  (Closure(string, array<string, string>): list<array<string, mixed>>)|null  $resolveListSource
      * @return array<string, mixed>
      */
-    private function hydratePaletteColorSettings(
+    private function hydrateSettings(
         array $settings,
         array $settingsSchema,
         array $rawPalette,
         TokenNamespace $namespace,
+        ?Closure $resolveListSource,
     ): array {
         foreach ($this->iterateSettings($settingsSchema) as [$setting]) {
-            if (($setting['type'] ?? null) !== 'palette_color') {
+            $id = $setting['id'] ?? null;
+            $type = $setting['type'] ?? null;
+
+            if (! is_string($id) || ! isset($settings[$id]) || $settings[$id] === '') {
                 continue;
             }
 
-            $id = is_string($setting['id'] ?? null) ? $setting['id'] : null;
+            if ($type === 'list' && $resolveListSource !== null && is_array($settings[$id]) && ListSettingType::isDynamicSourceRef($settings[$id])) {
+                $source = $settings[$id]['$source'];
+                $source = is_string($source) ? trim($source) : '';
+                $settings[$id] = $source !== '' ? $resolveListSource($source, $rawPalette) : [];
+            }
 
-            if ($id === null || ! array_key_exists($id, $settings) || $settings[$id] === null || $settings[$id] === '') {
+            if ($type !== 'palette_color') {
                 continue;
             }
 

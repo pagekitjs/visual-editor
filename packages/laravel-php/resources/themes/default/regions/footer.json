@@ -36,9 +36,13 @@
                             "type": "menu",
                             "settings": {
                                 "heading": "Company",
-                                "menu": "footer-company",
                                 "layout": "footer-column",
-                                "fallback_links": "Home|/\nAbout|/about\nProjects|/projects\nBlog|/project-details"
+                                "menu_handle": [
+                                    { "label": "Home", "url": "#" },
+                                    { "label": "About", "url": "#" },
+                                    { "label": "Projects", "url": "#" },
+                                    { "label": "Blog", "url": "#" }
+                                ]
                             }
                         },
                         "col_social": {
@@ -49,9 +53,12 @@
                             "type": "menu",
                             "settings": {
                                 "heading": "Support",
-                                "menu": "footer-support",
                                 "layout": "footer-column",
-                                "fallback_links": "Contact Us|/contact\nFAQ|/contact#faq\nHelp Center|/contact"
+                                "menu_handle": [
+                                    { "label": "Contact Us", "url": "#" },
+                                    { "label": "FAQ", "url": "#" },
+                                    { "label": "Help Center", "url": "#" }
+                                ]
                             }
                         }
                     },

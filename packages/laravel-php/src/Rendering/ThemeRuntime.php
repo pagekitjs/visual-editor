@@ -48,6 +48,8 @@ final class ThemeRuntime
         private readonly LiquidExtensionRegistry $liquidExtensions = new LiquidExtensionRegistry,
         private readonly FontCatalog $fontCatalog = new FontCatalog,
         private readonly TemplateCache $templateCache = new TemplateCache,
+        private readonly DynamicSourceRegistry $dynamicSourceRegistry = new DynamicSourceRegistry,
+        private readonly SettingsHydrator $settingsHydrator = new SettingsHydrator,
     ) {}
 
     public function open(RenderRequest $request, ?ResourceLimits $resourceLimits = null): RenderRun
@@ -62,7 +64,7 @@ final class ThemeRuntime
         $tokenNamespace = $package->tokens();
         $tokens = $this->tokenResolver->resolve($settingsSchema, $request->settings, $tokenNamespace);
 
-        $themeDrop = new ThemeDrop(
+        $initialThemeDrop = new ThemeDrop(
             id: $request->themeId,
             version: $request->themeVersion,
             digest: $request->themeDigest,
@@ -71,22 +73,39 @@ final class ThemeRuntime
             tokens: $tokenNamespace,
         );
 
-        $sharedDrops = array_merge(
-            $this->dropRegistry->resolveForRequest($request),
-            ['theme' => $themeDrop],
-        );
-
         $requestPath = is_string($request->context['request_path'] ?? null)
             ? $request->context['request_path']
             : '/';
 
         $hydrationContext = new HydrationContext(
-            palette: $themeDrop->rawPalette(),
+            palette: $initialThemeDrop->rawPalette(),
             tokens: $tokenNamespace,
             requestPath: $requestPath,
             request: $request,
             richTextSanitizer: $this->richTextSanitizer,
             menuResolver: $this->menuResolver,
+            dynamicSources: $this->dynamicSourceRegistry,
+        );
+
+        $hydratedThemeSettings = $this->settingsHydrator->hydrateThemeSettings(
+            $tokens['values'],
+            $settingsSchema,
+            $hydrationContext,
+        );
+        $themeDrop = $hydratedThemeSettings !== $tokens['values']
+            ? new ThemeDrop(
+                id: $request->themeId,
+                version: $request->themeVersion,
+                digest: $request->themeDigest,
+                settings: $hydratedThemeSettings,
+                settingsSchema: $settingsSchema,
+                tokens: $tokenNamespace,
+            )
+            : $initialThemeDrop;
+
+        $sharedDrops = array_merge(
+            $this->dropRegistry->resolveForRequest($request),
+            ['theme' => $themeDrop],
         );
 
         $baseRegisters = [

@@ -1,6 +1,10 @@
 import type {
     ApplyOpsResponse,
     BlockManifest,
+    DynamicSourceCategory,
+    DynamicSourceItem,
+    LinkCategory,
+    LinkItem,
     MediaKind,
     PageListItem,
     PreviewEffects,
@@ -26,6 +30,8 @@ export interface HttpBridgeEndpoints {
     updateMedia?: ((mediaId: string) => string) | null;
     deleteMedia?: ((mediaId: string) => string) | null;
     createPage?: string | null;
+    links?: string | null;
+    dynamicSources?: string | null;
 }
 
 export interface CreateHttpBridgeOptions {
@@ -39,6 +45,31 @@ export interface CreateHttpBridgeOptions {
     getHeaders?: () => Record<string, string>;
     /** Custom fetch implementation (useful for tests or custom interceptors). */
     fetchImpl?: typeof fetch;
+}
+
+function appendQueryParams(
+    endpoint: string,
+    params: Record<string, string | undefined>,
+): string {
+    const hashIndex = endpoint.indexOf('#');
+    const hash = hashIndex >= 0 ? endpoint.slice(hashIndex) : '';
+    const withoutHash = hashIndex >= 0 ? endpoint.slice(0, hashIndex) : endpoint;
+    const queryIndex = withoutHash.indexOf('?');
+    const basePath =
+        queryIndex >= 0 ? withoutHash.slice(0, queryIndex) : withoutHash;
+    const search = new URLSearchParams(
+        queryIndex >= 0 ? withoutHash.slice(queryIndex + 1) : '',
+    );
+
+    for (const [key, value] of Object.entries(params)) {
+        if (value !== undefined && value !== '') {
+            search.set(key, value);
+        }
+    }
+
+    const qs = search.toString();
+
+    return `${basePath}${qs ? `?${qs}` : ''}${hash}`;
 }
 
 function defaultCsrfToken(): string {
@@ -93,6 +124,12 @@ export function createHttpBridge(
         endpoints.createPage !== undefined
             ? endpoints.createPage
             : null;
+    const linksUrl =
+        endpoints.links !== undefined ? endpoints.links : `${base}/links`;
+    const dynamicSourcesUrl =
+        endpoints.dynamicSources !== undefined
+            ? endpoints.dynamicSources
+            : `${base}/dynamic-sources`;
 
     function jsonHeaders(): Record<string, string> {
         return {
@@ -531,6 +568,130 @@ export function createHttpBridge(
             const json = (await res.json()) as { data?: PageListItem };
 
             return json.data ?? (json as unknown as PageListItem);
+        };
+    }
+
+    if (linksUrl) {
+        bridge.listLinks = async (params?: {
+            category?: string;
+            query?: string;
+            pageId?: string;
+            signal?: AbortSignal;
+        }) => {
+            const url = appendQueryParams(linksUrl, {
+                category: params?.category,
+                q: params?.query,
+                page_id: params?.pageId,
+            });
+
+            try {
+                const res = await fetchFn(url, {
+                    headers: {
+                        Accept: 'application/json',
+                        ...options.getHeaders?.(),
+                    },
+                    signal: params?.signal,
+                });
+
+                if (!res.ok) {
+                    return null;
+                }
+
+                const json = (await res.json()) as {
+                    categories?: LinkCategory[];
+                    items?: LinkItem[];
+                    data?: LinkItem[];
+                };
+
+                if (Array.isArray(json)) {
+                    return json as LinkItem[];
+                }
+
+                if (Array.isArray(json.items)) {
+                    return { items: json.items };
+                }
+
+                if (Array.isArray(json.categories)) {
+                    return { categories: json.categories };
+                }
+
+                if (Array.isArray(json.data)) {
+                    return { items: json.data };
+                }
+
+                return null;
+            } catch (error) {
+                if (
+                    error instanceof Error &&
+                    error.name === 'AbortError'
+                ) {
+                    throw error;
+                }
+
+                return null;
+            }
+        };
+    }
+
+    if (dynamicSourcesUrl) {
+        bridge.listDynamicSources = async (params?: {
+            category?: string;
+            kind?: string;
+            query?: string;
+            signal?: AbortSignal;
+        }) => {
+            const url = appendQueryParams(dynamicSourcesUrl, {
+                category: params?.category,
+                kind: params?.kind,
+                q: params?.query,
+            });
+
+            try {
+                const res = await fetchFn(url, {
+                    headers: {
+                        Accept: 'application/json',
+                        ...options.getHeaders?.(),
+                    },
+                    signal: params?.signal,
+                });
+
+                if (!res.ok) {
+                    return null;
+                }
+
+                const json = (await res.json()) as {
+                    categories?: DynamicSourceCategory[];
+                    items?: DynamicSourceItem[];
+                    data?: DynamicSourceItem[];
+                };
+
+                if (Array.isArray(json)) {
+                    return json as DynamicSourceItem[];
+                }
+
+                if (Array.isArray(json.items)) {
+                    return { items: json.items };
+                }
+
+                if (Array.isArray(json.categories)) {
+                    return { categories: json.categories };
+                }
+
+                if (Array.isArray(json.data)) {
+                    return { items: json.data };
+                }
+
+                return null;
+            } catch (error) {
+                if (
+                    error instanceof Error &&
+                    error.name === 'AbortError'
+                ) {
+                    throw error;
+                }
+
+                return null;
+            }
         };
     }
 

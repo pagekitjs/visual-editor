@@ -8,16 +8,22 @@ use PagekitStudio\Blocks\BlockRegistry;
 use PagekitStudio\Blocks\Sources\ThemeStorageBlockSource;
 use PagekitStudio\Data\RenderRequest;
 use PagekitStudio\Enums\RenderMode;
+use PagekitStudio\Liquid\Drops\MenuDrop;
+use PagekitStudio\Liquid\Drops\MenuItemDrop;
 use PagekitStudio\Liquid\ThemeLiquidEnvironmentFactory;
 use PagekitStudio\Liquid\WebLiquidRenderer;
 use PagekitStudio\Pages\PageValidator;
 use PagekitStudio\Pages\RichTextSanitizer;
 use PagekitStudio\Pages\UrlSettingValidator;
+use PagekitStudio\Rendering\DynamicSourceRegistry;
+use PagekitStudio\Rendering\HydrationContext;
+use PagekitStudio\Rendering\ThemeRuntime;
 use PagekitStudio\Settings\SettingTypeRegistry;
 use PagekitStudio\Storage\Drivers\LocalDirectoryThemeStorage;
 use PagekitStudio\Themes\Compiler\ThemeCompiler;
 use PagekitStudio\Themes\ThemeLinter;
 use PagekitStudio\Themes\ThemePackageLoader;
+use PagekitStudio\Themes\ThemeStyles;
 use PagekitStudio\Themes\ThemeTokenCssGenerator;
 use PagekitStudio\Themes\ThemeTokenResolver;
 
@@ -26,6 +32,66 @@ final class DefaultThemeTest extends TestCase
     private function themeDirectory(): string
     {
         return dirname(__DIR__).'/resources/themes/default';
+    }
+
+    public function test_theme_settings_expose_resolved_list_items_to_liquid(): void
+    {
+        $sources = new DynamicSourceRegistry;
+        $sources->define(
+            id: 'menu',
+            label: 'Menus',
+            list: static fn (): array => [],
+            resolve: static fn (string $id, HydrationContext $context): array => [
+                ['label' => $id, 'url' => $context->requestPath],
+            ],
+        );
+        $tokens = new ThemeTokenResolver;
+        $runtime = new ThemeRuntime(
+            packageLoader: new ThemePackageLoader,
+            tokenResolver: $tokens,
+            themeStyles: new ThemeStyles(new ThemeTokenCssGenerator($tokens)),
+            liquidFactory: new ThemeLiquidEnvironmentFactory,
+            richTextSanitizer: new RichTextSanitizer(new UrlSettingValidator),
+            themeStorage: new LocalDirectoryThemeStorage(dirname($this->themeDirectory())),
+            dynamicSourceRegistry: $sources,
+        );
+        $run = $runtime->open(new RenderRequest(
+            mode: RenderMode::Live,
+            themeId: 'default',
+            themeVersion: '3.0.0',
+            themeDigest: '',
+            themeFilesPath: $this->themeDirectory(),
+            themeSettingsSchema: ['groups' => [['settings' => [
+                ['id' => 'nav', 'type' => 'list'],
+                ['id' => 'manual', 'type' => 'list'],
+            ]]]],
+            page: [],
+            settings: ['nav' => ['$source' => 'menu:main-menu'], 'manual' => [['label' => 'Manual']]],
+            context: ['request_path' => '/current'],
+        ));
+        $context = $run->env->newRenderContext(staticData: $run->sharedDrops);
+        $html = $run->env->parseString('{{ theme.settings.nav.first.label }}|{{ theme.settings.nav.first.url }}|{{ theme.settings.manual.first.label }}')
+            ->render($context);
+
+        $this->assertSame('main-menu|/current|Manual', $html);
+    }
+
+    public function test_menu_block_keeps_legacy_links_unless_the_new_list_is_present(): void
+    {
+        $package = (new ThemePackageLoader)->loadFromDirectory($this->themeDirectory());
+        $env = (new ThemeLiquidEnvironmentFactory)->make($package->files);
+        $template = $env->parseString($package->files['blocks/menu/web.liquid']);
+        $render = static fn (array $settings): string => $template->render($env->newRenderContext(staticData: [
+            'block' => ['settings' => $settings],
+            'menus' => ['main' => new MenuDrop('main', 'Main', [new MenuItemDrop(title: 'Saved menu', url: '/saved')])],
+        ]));
+        $legacy = ['menu' => 'main', 'fallback_links' => "Saved fallback|/fallback\nUnsafe|javascript:blocked"];
+        $fallback = $render(array_replace($legacy, ['menu' => 'missing']));
+
+        $this->assertStringContainsString('href="/saved"', $render($legacy));
+        $this->assertStringContainsString('href="/fallback"', $fallback);
+        $this->assertStringNotContainsString('javascript:', $fallback);
+        $this->assertStringNotContainsString('class="bn-menu__list"', $render($legacy + ['menu_handle' => []]));
     }
 
     public function test_default_theme_loads_compiles_and_lints_with_zero_issues(): void

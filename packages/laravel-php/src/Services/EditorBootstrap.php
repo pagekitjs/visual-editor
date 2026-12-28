@@ -7,11 +7,16 @@ use PagekitStudio\Blocks\BlockRegistry;
 use PagekitStudio\Contracts\PageStore;
 use PagekitStudio\Contracts\RenderContextProvider;
 use PagekitStudio\Contracts\TenantContext;
+use PagekitStudio\Contracts\TenantLinkProvider;
 use PagekitStudio\Contracts\ThemeResolver;
 use PagekitStudio\Contracts\ThemeSettingsStore;
+use PagekitStudio\Data\DynamicSourceCategory;
+use PagekitStudio\Data\LinkCategory;
 use PagekitStudio\Data\StoredPage;
 use PagekitStudio\Data\StudioBootstrap;
+use PagekitStudio\Rendering\DynamicSourceRegistry;
 use PagekitStudio\Storage\Contracts\ThemeStorage;
+use PagekitStudio\Support\LinkProvider;
 use PagekitStudio\Support\NullRenderContextProvider;
 use PagekitStudio\Support\StudioOptions;
 use PagekitStudio\Themes\ThemePackageLoader;
@@ -35,6 +40,8 @@ final class EditorBootstrap
         private readonly ThemeStorage $storage,
         private readonly StudioOptions $options = new StudioOptions,
         private readonly RenderContextProvider $contextProvider = new NullRenderContextProvider,
+        private readonly ?TenantLinkProvider $linkProvider = null,
+        private readonly DynamicSourceRegistry $dynamicSources = new DynamicSourceRegistry,
     ) {}
 
     /**
@@ -44,6 +51,8 @@ final class EditorBootstrap
      *     endpoints?: array<string, string|null>,
      *     themePresets?: array<int, array<string, mixed>>,
      *     pickers?: array<string, array<int, array<string, mixed>>>,
+     *     linkCategories?: array<int, array<string, mixed>>,
+     *     dynamicSourceCategories?: array<int, array<string, mixed>>,
      *     config?: array<string, mixed>,
      * }  $overrides
      */
@@ -86,6 +95,17 @@ final class EditorBootstrap
         );
 
         $pickers = $overrides['pickers'] ?? $this->contextProvider->pickers($tenant, $page);
+        $resolvedLinkProvider = $this->linkProvider ?? new LinkProvider($this->pages, $this->contextProvider);
+        $linkCategories = $overrides['linkCategories'] ?? array_map(
+            static fn (LinkCategory $category): array => $category->toArray(),
+            $resolvedLinkProvider instanceof LinkProvider
+                ? $resolvedLinkProvider->categories($tenant, $page, $overrides['pickers'] ?? null)
+                : $resolvedLinkProvider->categories($tenant, $page),
+        );
+        $dynamicSourceCategories = $overrides['dynamicSourceCategories'] ?? array_map(
+            static fn (DynamicSourceCategory $category): array => $category->toArray(),
+            $this->dynamicSources->categories(),
+        );
         $endpoints = array_merge(['baseUrl' => $this->options->apiBaseUrl], $overrides['endpoints'] ?? []);
         $config = array_merge([
             'hashPrefix' => $this->options->hashPrefix,
@@ -117,6 +137,8 @@ final class EditorBootstrap
             pickers: $pickers,
             endpoints: $endpoints,
             config: $config,
+            linkCategories: $linkCategories,
+            dynamicSourceCategories: $dynamicSourceCategories,
         );
     }
 }

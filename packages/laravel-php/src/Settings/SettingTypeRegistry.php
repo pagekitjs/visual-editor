@@ -8,6 +8,7 @@ use PagekitStudio\Rendering\HydrationContext;
 use PagekitStudio\Settings\Types\BooleanSettingType;
 use PagekitStudio\Settings\Types\ColorSettingType;
 use PagekitStudio\Settings\Types\LayoutEntrySettingType;
+use PagekitStudio\Settings\Types\ListSettingType;
 use PagekitStudio\Settings\Types\MediaAndLinkSettingType;
 use PagekitStudio\Settings\Types\NumericSettingType;
 use PagekitStudio\Settings\Types\SelectSettingType;
@@ -41,6 +42,7 @@ final class SettingTypeRegistry
             new MediaAndLinkSettingType('video'),
             new MediaAndLinkSettingType('url'),
             new MediaAndLinkSettingType('link_list'),
+            new ListSettingType($this),
             new MediaAndLinkSettingType('entity'),
             new MediaAndLinkSettingType('font'),
             new SpacingSettingType,

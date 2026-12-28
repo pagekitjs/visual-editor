@@ -4,9 +4,9 @@
 
 Pagekit Studio keeps your host application thin and decoupled from the rendering engine, patch engine, and schema compilation. You implement **persistence ports**; the package owns **orchestration**:
 
-- `PageService` owns optimistic concurrency (`base_version`), atomic `PatchEngine` application, and Draft vs. Strict validation.
+- `PageService` owns optimistic concurrency (`base_version`), atomic `PatchEngine` application, and configurable validation/sanitization modes.
 - `PreviewService` builds `RenderRequest` in one place for editor preview frames, partial section re-renders, live theme styles, and public pages.
-- `EditorBootstrap` (exposed via `Studio::editor($pageId)`) assembles the slim editor bootstrap payload (omitting duplicated section schemas when the block manifest is present).
+- `EditorBootstrap` (exposed via `Studio::editor($pageId)`) assembles the slim editor bootstrap payload — including `manifest`, `regions`, `pages`, `pickers`, `linkCategories`, and `dynamicSourceCategories`.
 
 Bind your persistence ports inside `AppServiceProvider::register()`:
 
@@ -15,6 +15,7 @@ use PagekitStudio\Contracts\MenuResolver;
 use PagekitStudio\Contracts\PageStore;
 use PagekitStudio\Contracts\RenderContextProvider;
 use PagekitStudio\Contracts\TenantContext;
+use PagekitStudio\Contracts\TenantLinkProvider;
 use PagekitStudio\Contracts\ThemeSettingsStore;
 use PagekitStudio\Storage\Contracts\ThemeStorage;
 use PagekitStudio\Storage\Drivers\LocalDirectoryThemeStorage;
@@ -33,6 +34,7 @@ public function register(): void
     // Optional host ports
     $this->app->singleton(TenantContext::class, AppTenantContext::class);
     $this->app->singleton(RenderContextProvider::class, AppRenderContextProvider::class);
+    $this->app->singleton(TenantLinkProvider::class, AppTenantLinkProvider::class);
     $this->app->singleton(MenuResolver::class, AppMenuResolver::class);
 }
 ```
@@ -76,15 +78,17 @@ class StudioPageController extends Controller
 | `ThemeResolver` | Optional | `StaticThemeResolver` | Resolves the active `ActiveTheme` (`themeId`, `version`, `filesPath`) for a tenant/page |
 | `RenderContextProvider` | Optional | `NullRenderContextProvider` | Supplies domain facts (`context()`) for Liquid drops and editor entity `pickers()` |
 | `TenantContext` | Optional | `SingleTenantContext` | Identifies the active tenant and checks authorization abilities (`can()`) |
-| `MenuResolver` | Optional | `null` | Resolves `link_list` handles into `MenuDrop` trees |
+| `TenantLinkProvider` | Optional | `LinkProvider` | Supplies categorized links (`Pages`, `Blogs`, `Collections`, etc.) and live category refresh for `LinkField` |
+| `DynamicSourceProvider` | Optional | `MenuDynamicSourceProvider` | Registers tenant-scoped backend data sources bindable to `list` fields via the database icon |
+| `MenuResolver` | Optional | `null` | Resolves menu handles into `MenuDrop` trees for `link_list` and dynamic `menu:<handle>` list bindings |
 | `ThemeStorage` | Optional | `FilesystemThemeStorage` | Reads/writes theme packages from local directories, Laravel disks, database, or composite layers |
 
 ## Configurable Validation Modes
 
 `PageService` supports four configurable modes via `config('pagekit-studio.validation.draft_mode')` and `publish_mode`:
 
-- **`sanitize` *(default for draft saves)*:** Never blocks visual editing saves with HTTP 422 on authoring quirks — repairs minor structural drift (`order` mismatches, missing `settings` maps), sanitizes unsafe HTML/URLs/CSS in-place via `PageSanitizer`, and returns non-blocking `warnings`.
-- **`draft`:** Blocks structural corruption and security hazards (422); schema authoring rules emit non-blocking `warnings`.
+- **`sanitize` *(default for draft saves)*:** Never blocks visual editing saves with HTTP 422 on authoring quirks — repairs minor structural drift (`order` mismatches, missing `settings` maps), sanitizes unsafe HTML/URLs/CSS in-place (including nested `list` item subfields) via `PageSanitizer`, and returns non-blocking `warnings`.
+- **`draft`:** Blocks structural corruption and security hazards (`unsafe_url`, `disallowed_markup`, `unsafe_css`) with 422; schema authoring rules emit non-blocking `warnings`.
 - **`strict`:** Enforces full theme schema completeness (useful for CI, AI/API writes, or `publish_mode => 'strict'`).
 - **`off` (or `false`):** Skips `PageValidator`/`PageSanitizer` on saves (Liquid still sandboxes and escapes output at render time).
 

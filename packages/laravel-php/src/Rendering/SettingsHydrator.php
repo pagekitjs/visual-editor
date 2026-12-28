@@ -53,6 +53,44 @@ final class SettingsHydrator
     }
 
     /**
+     * Hydrate `list` theme-level settings (including dynamic `{ "$source": "<category>:<id>" }` bindings)
+     * before exposing `theme.settings` to Liquid templates.
+     *
+     * @param  array<string, mixed>  $values
+     * @param  array<string, mixed>  $settingsSchema
+     * @return array<string, mixed>
+     */
+    public function hydrateThemeSettings(
+        array $values,
+        array $settingsSchema,
+        HydrationContext $context,
+    ): array {
+        $groups = is_array($settingsSchema['groups'] ?? null)
+            ? $settingsSchema['groups']
+            : [$settingsSchema];
+
+        foreach ($groups as $group) {
+            if (! is_array($group) || ! is_array($group['settings'] ?? null)) {
+                continue;
+            }
+
+            foreach ($group['settings'] as $setting) {
+                if (! is_array($setting) || ($setting['type'] ?? null) !== 'list') {
+                    continue;
+                }
+
+                $id = is_string($setting['id'] ?? null) ? $setting['id'] : null;
+
+                if ($id !== null && array_key_exists($id, $values)) {
+                    $values[$id] = $this->settingTypes->hydrate($values[$id], $setting, $context);
+                }
+            }
+        }
+
+        return $values;
+    }
+
+    /**
      * Resolve `provides` bindings declared on a section or block schema into child scope.
      *
      * @param  array<string, mixed>  $schema

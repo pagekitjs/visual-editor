@@ -13,6 +13,8 @@ final readonly class StudioBootstrap
      * @param  array<string, array<string, mixed>>  $regions
      * @param  array<int, array<string, mixed>>  $pages
      * @param  array<string, array<int, array<string, mixed>>>  $pickers
+     * @param  array<int, array<string, mixed>>  $linkCategories
+     * @param  array<int, array<string, mixed>>  $dynamicSourceCategories
      * @param  array<string, string|null>  $endpoints
      * @param  array<string, mixed>  $config
      */
@@ -26,6 +28,8 @@ final readonly class StudioBootstrap
         public array $pickers = [],
         public array $endpoints = [],
         public array $config = [],
+        public array $linkCategories = [],
+        public array $dynamicSourceCategories = [],
     ) {}
 
     /**
@@ -43,6 +47,8 @@ final readonly class StudioBootstrap
             'regions' => $this->regions,
             'pages' => $this->pages,
             'pickers' => $this->pickers,
+            'linkCategories' => $this->linkCategories,
+            'dynamicSourceCategories' => $this->dynamicSourceCategories,
             'endpoints' => $this->endpoints,
             'config' => array_merge([
                 'hashPrefix' => 'studio',

@@ -93,6 +93,17 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Dynamic Backend Data Source Providers (optional)
+    |--------------------------------------------------------------------------
+    |
+    | Classes implementing `PagekitStudio\Contracts\DynamicSourceProvider`
+    | exposed to `list` property fields via the database icon picker.
+    |
+    */
+    'dynamic_sources' => [],
+
+    /*
+    |--------------------------------------------------------------------------
     | Liquid Sandbox Resource Limits
     |--------------------------------------------------------------------------
     */

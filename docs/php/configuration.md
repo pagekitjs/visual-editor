@@ -35,18 +35,20 @@ After publishing `config/pagekit-studio.php`, you can tailor Pagekit Studio's ro
 | `default_theme_path` | `null` | Optional override path for the default theme (defaults to `resource_path('themes/' . $defaultTheme)`) |
 | `api_base_url` | `'/studio'` | Base URL passed into `StudioBootstrap::$endpoints['baseUrl']` (match your `Route::studio(prefix: ...)` prefix) |
 | `default_title` | `null` | Fallback HTML `<title>` (defaults to `config('app.name')`) |
-| `chrome_sections` | `['header', 'footer']` | Static global chrome region types |
+| `chrome_sections` | `['header', 'footer']` | Static global chrome region IDs |
+| `page_schema_id` | `'https://pagekit-studio.dev/spec/page.schema.json'` | Canonical Page Schema URI identifier |
 | `theme_assets_path` | `null` | Optional directory override for `ThemeAssetController` (resolves via `ThemeStorage` or `resources/themes/` when `null`) |
 | `asset_contributors` | `[]` | List of host `AssetContributor` classes injecting `<head>`/`<footer>` stylesheets or scripts |
-| `theme_storage` | `disk: local` | Multi-tenant theme storage driver config |
-| `manifest_cache` | `enabled: true, ttl: 3600` | Cache settings for compiled `BlockManifest` payloads |
+| `theme_storage` | `disk: local, root: pagekit-studio` | Multi-tenant theme storage driver config (`disk`, `root`, `tenants_prefix`, `shared_prefix`, `register_block_source`) |
+| `manifest_cache` | `enabled: true, store: null, ttl: 3600` | Cache settings for compiled `BlockManifest` payloads |
 | `blocks` | `[]` | Declarative static block definitions |
 | `drop_providers` | `[]` | List of host `DropProvider` classes for custom Liquid drops |
-| `liquid.limits` | sandbox defaults | Sandboxed Liquid execution limits (render bytes, score, time limit) |
+| `dynamic_sources` | `[]` | List of host `DynamicSourceProvider` classes for `list` field backend data binding |
+| `liquid.limits` | sandbox defaults | Sandboxed Liquid execution limits (`render_length_limit`, `render_score_limit`, `assign_score_limit`, `collection_size_limit`, `render_time_limit_ms`, etc.) |
 | `validation.draft_mode` | `'sanitize'` | Draft save validation mode: `'sanitize'` (auto-repair & sanitize without 422), `'draft'`, `'strict'`, or `'off'`/`false` |
 | `validation.publish_mode` | `'off'` | Optional publish-time validation gate (`'off'`, `'draft'`, or `'strict'`) |
-| `csp` | `frame_ancestors: "'self'"` | Content Security Policy directives for preview iframes |
-| `throttle` | `'120,1'` | Default rate limit for preview, manifest, and section render routes |
+| `csp` | `frame_ancestors: "'self'"` | Preview iframe CSP settings (`frame_ancestors`, `extra_script_src`, `extra_style_src`) |
+| `throttle` | `'120,1'` | Default rate limit for preview, manifest, section render, links, and dynamic-sources routes |
 
 ::: tip Theme-Owned Conventions
 CSS variable prefixes (`tokens.prefix`), stylesheets, scripts, and lint rules belong in each theme's [`theme.json`](/php/theme-manifest) rather than global app config. This lets multiple themes coexist in the same application without colliding tokens or leaking styles.

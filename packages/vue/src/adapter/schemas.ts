@@ -63,6 +63,17 @@ const SETTING_FIELD_TABLE: Record<string, FieldDescriptor> = {
     video: { field: 'media', fixed: { mediaKind: 'video' } },
     url: { field: 'link', copy: ['placeholder'] },
     link_list: { field: 'entity-picker', fixed: { entityKind: 'menu' } },
+    list: {
+        field: 'list',
+        copy: [
+            'item_schema',
+            'item_label',
+            'add_label',
+            'min_items',
+            'max_items',
+            'dynamic_source',
+        ],
+    },
     entity: { field: 'entity-picker', copy: ['entity_kind'] },
     font: { field: 'font' },
     spacing: { field: 'spacing' },
@@ -171,6 +182,20 @@ export function mapSettingToPropertyField(
             );
         } else if (key === 'entity_kind') {
             field.entityKind = val;
+        } else if (key === 'item_schema' && Array.isArray(val)) {
+            field.itemSchema = (val as SettingSchema[])
+                .filter((sub) => sub && sub.type !== 'list')
+                .map(mapSettingToPropertyField);
+        } else if (key === 'item_label') {
+            field.itemLabel = val;
+        } else if (key === 'add_label') {
+            field.addLabel = val;
+        } else if (key === 'min_items') {
+            field.minItems = val;
+        } else if (key === 'max_items') {
+            field.maxItems = val;
+        } else if (key === 'dynamic_source') {
+            field.dynamicSource = cloneJson(val);
         } else {
             field[key] = cloneJson(val);
         }

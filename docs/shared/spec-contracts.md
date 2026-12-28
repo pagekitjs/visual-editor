@@ -8,10 +8,10 @@ All JSON Schemas and golden fixtures are published directly on GitHub Pages unde
 
 | File | Hosted URL | Purpose |
 |---|---|---|
-| `spec/page.schema.json` | [page.schema.json](https://pagekitjs.github.io/visual-editor/spec/page.schema.json) | Canonical Page Schema v2.0 shape (sections, recursive blocks, `block_order`, `disabled`, `settings`, `layout`) |
+| `spec/page.schema.json` | [page.schema.json](https://pagekitjs.github.io/visual-editor/spec/page.schema.json) | Canonical Page Schema v2.0 shape (sections, recursive blocks, `block_order`, `disabled`, `settings`, `layout`, and `x-setting-types` including `list`) |
 | `spec/region.schema.json` | [region.schema.json](https://pagekitjs.github.io/visual-editor/spec/region.schema.json) | Multi-section shared region layout contract (header, footer, announcement bars, etc.) |
 | `spec/theme.schema.json` | [theme.schema.json](https://pagekitjs.github.io/visual-editor/spec/theme.schema.json) | Theme Manifest v3 contract (`tokens`, `assets`, `lint`, `semver`, `schema_version`) |
-| `spec/manifest.schema.json` | [manifest.schema.json](https://pagekitjs.github.io/visual-editor/spec/manifest.schema.json) | `BlockManifest`, `ManifestBlockDefinition`, `SettingSchema`, `SectionPreset`, and `ManifestIssue` |
+| `spec/manifest.schema.json` | [manifest.schema.json](https://pagekitjs.github.io/visual-editor/spec/manifest.schema.json) | `BlockManifest`, `ManifestBlockDefinition`, `SettingSchema` (including `list` `item_schema` & `dynamic_source`), `SectionPreset`, and `ManifestIssue` |
 | `spec/patch-ops.schema.json` | [patch-ops.schema.json](https://pagekitjs.github.io/visual-editor/spec/patch-ops.schema.json) | Atomic mutation operations (`set`, `add_section`, `add_block`, `move`, `remove`, `toggle_disabled`, `replace_all`) |
 
 ### IDE Validation Example

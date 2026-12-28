@@ -5,6 +5,7 @@ namespace PagekitStudio\Rendering;
 use PagekitStudio\Enums\RenderMode;
 use PagekitStudio\Liquid\Drops\BlockDrop;
 use PagekitStudio\Pages\PageSchema;
+use PagekitStudio\Pages\UrlSettingValidator;
 
 /**
  * Recursively hydrates `BlockDrop[]` trees up to `PageSchema::MAX_BLOCK_DEPTH`
@@ -14,6 +15,7 @@ final class BlockTreeBuilder
 {
     public function __construct(
         private readonly SettingsHydrator $hydrator,
+        private readonly UrlSettingValidator $urlValidator = new UrlSettingValidator,
     ) {}
 
     /**
@@ -61,6 +63,10 @@ final class BlockTreeBuilder
                 $scope,
                 $run->hydrationContext,
             );
+
+            if ($blockType === 'menu' && ! array_key_exists('menu_handle', $rawSettings)) {
+                $hydratedSettings = $this->applyLegacyMenuFallback($hydratedSettings, $rawSettings, $run->hydrationContext);
+            }
 
             $blockSchema = is_array($run->compiled?->blocks[$blockType]['schema'] ?? null)
                 ? $run->compiled->blocks[$blockType]['schema']
@@ -127,6 +133,65 @@ final class BlockTreeBuilder
             $this->escape($blockType),
             $staticAttr,
         );
+    }
+
+    /**
+     * Preserve navigation for saved regions persisted under the legacy `menu` / `fallback_links`
+     * settings shape when `menu_handle` is absent (never overrides an explicitly empty `menu_handle: []`).
+     *
+     * @param  array<string, mixed>  $hydratedSettings
+     * @param  array<string, mixed>  $rawSettings
+     * @return array<string, mixed>
+     */
+    private function applyLegacyMenuFallback(
+        array $hydratedSettings,
+        array $rawSettings,
+        HydrationContext $context,
+    ): array {
+        $legacyHandle = is_string($rawSettings['menu'] ?? null) ? trim($rawSettings['menu']) : '';
+
+        if ($legacyHandle !== '') {
+            $links = DynamicSourceRegistry::menuItemsToList($context->resolveMenu($legacyHandle)->links);
+
+            if ($links !== []) {
+                $hydratedSettings['menu_handle'] = $links;
+
+                return $hydratedSettings;
+            }
+        }
+
+        $fallbackLines = is_string($hydratedSettings['fallback_links'] ?? null) ? trim($hydratedSettings['fallback_links']) : '';
+
+        if ($fallbackLines === '') {
+            return $hydratedSettings;
+        }
+
+        $items = [];
+
+        foreach (preg_split('/\r\n|\r|\n/', $fallbackLines) ?: [] as $row) {
+            $parts = explode('|', $row, 2);
+            $label = trim($parts[0]);
+            $url = isset($parts[1]) ? trim($parts[1]) : '#';
+
+            if ($label === '') {
+                continue;
+            }
+
+            if ($url === '' || ! $this->urlValidator->isValid($url)) {
+                $url = '#';
+            }
+
+            $items[] = [
+                'label' => $label,
+                'url' => $url,
+            ];
+        }
+
+        if ($items !== []) {
+            $hydratedSettings['menu_handle'] = $items;
+        }
+
+        return $hydratedSettings;
     }
 
     private function escape(string $value): string

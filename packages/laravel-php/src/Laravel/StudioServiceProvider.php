@@ -13,11 +13,13 @@ use PagekitStudio\Assets\Contracts\AssetContributor;
 use PagekitStudio\Blocks\BlockRegistry;
 use PagekitStudio\Blocks\Sources\ConfigBlockSource;
 use PagekitStudio\Blocks\Sources\ThemeStorageBlockSource;
+use PagekitStudio\Contracts\DynamicSourceProvider;
 use PagekitStudio\Contracts\MenuResolver;
 use PagekitStudio\Contracts\PageStore;
 use PagekitStudio\Contracts\RenderContextProvider;
 use PagekitStudio\Contracts\Renderer;
 use PagekitStudio\Contracts\TenantContext;
+use PagekitStudio\Contracts\TenantLinkProvider;
 use PagekitStudio\Contracts\ThemeResolver;
 use PagekitStudio\Contracts\ThemeSettingsStore;
 use PagekitStudio\Laravel\Cache\LaravelCacheStore;
@@ -39,6 +41,7 @@ use PagekitStudio\Pages\PageValidator;
 use PagekitStudio\Pages\PatchEngine;
 use PagekitStudio\Pages\RichTextSanitizer;
 use PagekitStudio\Pages\UrlSettingValidator;
+use PagekitStudio\Rendering\DynamicSourceRegistry;
 use PagekitStudio\Rendering\FontCatalog;
 use PagekitStudio\Services\EditorBootstrap;
 use PagekitStudio\Services\PageService;
@@ -46,6 +49,8 @@ use PagekitStudio\Services\PreviewService;
 use PagekitStudio\Settings\SettingTypeRegistry;
 use PagekitStudio\Storage\Contracts\ThemeStorage;
 use PagekitStudio\StudioManager;
+use PagekitStudio\Support\LinkProvider;
+use PagekitStudio\Support\MenuDynamicSourceProvider;
 use PagekitStudio\Support\NullRenderContextProvider;
 use PagekitStudio\Support\SingleTenantContext;
 use PagekitStudio\Support\StudioOptions;
@@ -90,6 +95,36 @@ class StudioServiceProvider extends ServiceProvider
         if (! $this->app->bound(RenderContextProvider::class)) {
             $this->app->singleton(RenderContextProvider::class, NullRenderContextProvider::class);
         }
+
+        if (! $this->app->bound(TenantLinkProvider::class)) {
+            $this->app->singleton(TenantLinkProvider::class, function (): TenantLinkProvider {
+                return new LinkProvider(
+                    pages: $this->app->bound(PageStore::class) ? $this->app->make(PageStore::class) : null,
+                    contextProvider: $this->app->make(RenderContextProvider::class),
+                );
+            });
+        }
+
+        $this->app->singleton(DynamicSourceRegistry::class, function (): DynamicSourceRegistry {
+            $registry = new DynamicSourceRegistry;
+            $registry->register(new MenuDynamicSourceProvider(
+                pages: $this->app->bound(PageStore::class) ? $this->app->make(PageStore::class) : null,
+                contextProvider: $this->app->make(RenderContextProvider::class),
+            ));
+
+            /** @var array<int, mixed> $providers */
+            $providers = (array) config('pagekit-studio.dynamic_sources', []);
+
+            foreach ($providers as $provider) {
+                $instance = is_string($provider) ? $this->app->make($provider) : $provider;
+
+                if ($instance instanceof DynamicSourceProvider) {
+                    $registry->register($instance);
+                }
+            }
+
+            return $registry;
+        });
 
         // Pure-PHP Page Engine
         $this->app->singleton(UrlSettingValidator::class);
@@ -173,6 +208,7 @@ class StudioServiceProvider extends ServiceProvider
                 themeStyles: $this->app->make(ThemeStyles::class),
                 tokensStyleId: $options->themeTokensStyleId,
                 defaultTitle: $options->defaultTitle,
+                dynamicSourceRegistry: $this->app->make(DynamicSourceRegistry::class),
             );
         });
 
@@ -266,6 +302,7 @@ class StudioServiceProvider extends ServiceProvider
                 settingTypes: $this->app->make(SettingTypeRegistry::class),
                 editorBootstrap: $editorBootstrap,
                 tenantContext: $this->app->make(TenantContext::class),
+                dynamicSources: $this->app->make(DynamicSourceRegistry::class),
             );
         });
 
@@ -346,6 +383,12 @@ class StudioServiceProvider extends ServiceProvider
                         ->name('publish');
                     Route::patch('theme-settings', [StudioController::class, 'updateThemeSettings'])
                         ->name('theme-settings');
+                    Route::get('links', [StudioController::class, 'links'])
+                        ->middleware("throttle:{$throttle}")
+                        ->name('links');
+                    Route::get('dynamic-sources', [StudioController::class, 'dynamicSources'])
+                        ->middleware("throttle:{$throttle}")
+                        ->name('dynamic-sources');
                 });
         });
     }
