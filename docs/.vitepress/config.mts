@@ -1,9 +1,64 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig, type DefaultTheme } from 'vitepress';
 import tabsPlugin from '@red-asuka/vitepress-plugin-tabs';
 import llmstxt from 'vitepress-plugin-llms';
 import { getVersion } from './version.mts';
 
 const version = getVersion();
+const docsBase = process.env.DOCS_BASE ?? '/';
+const repoSpecDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../spec');
+
+/**
+ * Recursively copies JSON schemas and golden fixtures from repo-root `spec/`
+ * into the built VitePress output directory (`<outDir>/spec/`) so they are
+ * reachable directly on GitHub Pages without duplicating files in git.
+ */
+function copySpecJsonFiles(srcDir: string, destDir: string): void {
+  fs.mkdirSync(destDir, { recursive: true });
+
+  for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
+    const srcPath = path.join(srcDir, entry.name);
+    const destPath = path.join(destDir, entry.name);
+
+    if (entry.isDirectory()) {
+      copySpecJsonFiles(srcPath, destPath);
+    } else if (entry.isFile() && entry.name.endsWith('.json')) {
+      fs.copyFileSync(srcPath, destPath);
+    }
+  }
+}
+
+/**
+ * Vite dev-server middleware so `/spec/*.json` is also reachable during `docs:dev`.
+ */
+function serveSpecInDev() {
+  const mountPrefix = `${docsBase.replace(/\/$/, '')}/spec/`;
+
+  return {
+    name: 'pagekit-serve-spec',
+    configureServer(server: { middlewares: { use: (fn: (req: { url?: string }, res: { setHeader: (k: string, v: string) => void; end: (b: Buffer) => void }, next: () => void) => void) => void } }) {
+      server.middlewares.use((req, res, next) => {
+        const rawUrl = req.url?.split('?')[0] ?? '';
+
+        if (!rawUrl.startsWith(mountPrefix) || !rawUrl.endsWith('.json')) {
+          return next();
+        }
+
+        const relPath = rawUrl.slice(mountPrefix.length);
+        const resolved = path.resolve(repoSpecDir, relPath);
+
+        if (!resolved.startsWith(repoSpecDir + path.sep) || !fs.existsSync(resolved)) {
+          return next();
+        }
+
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.end(fs.readFileSync(resolved));
+      });
+    },
+  };
+}
 
 const sharedSidebarGroups: DefaultTheme.SidebarItem[] = [
   {
@@ -132,7 +187,7 @@ const sharedStandaloneSidebar: DefaultTheme.SidebarItem[] = [
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
-  base: process.env.DOCS_BASE ?? '/',
+  base: docsBase,
   title: 'Pagekit Studio',
   description: 'Visual theme & document studio for Laravel PHP, Laravel Go, Laravel Rust, and Vue 3.',
   appearance: 'dark',
@@ -192,7 +247,13 @@ export default defineConfig({
   },
 
   vite: {
-    plugins: [llmstxt()],
+    plugins: [llmstxt(), serveSpecInDev()],
+  },
+
+  buildEnd(siteConfig) {
+    if (fs.existsSync(repoSpecDir)) {
+      copySpecJsonFiles(repoSpecDir, path.join(siteConfig.outDir, 'spec'));
+    }
   },
 
   sitemap: {
