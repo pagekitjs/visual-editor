@@ -1,5 +1,11 @@
 # @pagekitjs/visual-studio
 
+## 0.1.2
+
+### Patch Changes
+
+- ce2617b: Teleport `DynamicSourcePopover` and `LinkPickerPopover` into the `.__pagekit` editor root with viewport-clamped `position: fixed` positioning so field popovers always float above adjacent accordion field groups without clipping.
+
 ## 0.1.1
 
 ### Patch Changes
