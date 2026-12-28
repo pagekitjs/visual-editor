@@ -7,8 +7,22 @@ export {
 } from './liquid-preview';
 export {
     createPropertiesPlugin,
+    LinkField,
+    ListField,
     type PropertiesPluginOptions,
 } from './properties';
+export type {
+    LinkPickerView,
+    NormalizedLinkCategory,
+    ResolvedLinkDisplay,
+} from './properties/link';
+export type {
+    ListFieldValue,
+    ListItemRecord,
+    ListSubfieldDefinition,
+    NormalizedDynamicSourceCategory,
+    NormalizedDynamicSourceConfig,
+} from './properties/list';
 export type {
     CropAspectPreset,
     FileTypeMeta,

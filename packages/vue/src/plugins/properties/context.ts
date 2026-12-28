@@ -1,10 +1,14 @@
 import type { PagekitEditor } from '@pagekitjs/editor';
 import { inject, type InjectionKey, type Ref } from 'vue';
 import type {
-    StudioBridge,
+    DynamicSourceCategory,
+    DynamicSourceItem,
     FontOption,
+    LinkCategory,
+    LinkItem,
     MediaKind,
     PickerRegistry,
+    StudioBridge,
     UploadedMedia,
 } from '../../types';
 import type { MediaPickerOptions } from './media/types';
@@ -30,6 +34,10 @@ export interface PropertiesContext {
     editor: PagekitEditor;
     bridge: StudioBridge;
     getPickers: () => PickerRegistry;
+    getLinkCategories: () => LinkCategory[];
+    getDynamicSourceCategories: () => DynamicSourceCategory[];
+    linkItemsCache: Ref<Record<string, LinkItem[]>>;
+    dynamicSourcesCache: Ref<Record<string, DynamicSourceItem[]>>;
     getPalette?: () => Record<string, string>;
     fonts: FontOption[];
     mediaModalState: Ref<MediaPickerModalState>;

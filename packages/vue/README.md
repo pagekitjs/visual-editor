@@ -1,26 +1,68 @@
 # @pagekitjs/visual-studio
 
-Vue 3 visual studio package for Pagekit Studio.
+Standalone Vue 3.5+ visual theme & page studio package for Pagekit Studio, built on `@pagekitjs/editor`.
 
-## Source layout
+## Quick Start
+
+```vue
+<script setup lang="ts">
+import { PagekitStudio, createHttpBridge } from '@pagekitjs/visual-studio';
+import '@pagekitjs/visual-studio/style.css';
+import { computed } from 'vue';
+
+const props = defineProps<{ studio: Record<string, any> }>();
+
+const bridge = computed(() =>
+    createHttpBridge({
+        baseUrl: props.studio.endpoints?.baseUrl ?? '/studio',
+    }),
+);
+</script>
+
+<template>
+    <PagekitStudio
+        :key="`${studio.page.id}:${studio.theme?.version_id ?? ''}`"
+        :bridge="bridge"
+        :page="studio.page"
+        :theme="studio.theme"
+        :manifest="studio.manifest ?? null"
+        :regions="studio.regions ?? {}"
+        :pages="studio.pages ?? []"
+        :pickers="studio.pickers ?? {}"
+        :link-categories="studio.linkCategories ?? []"
+        :dynamic-source-categories="studio.dynamicSourceCategories ?? []"
+        :config="studio.config ?? {}"
+    />
+</template>
+```
+
+## Source Layout
 
 ```text
 src/
 ├── index.ts
-├── types.ts
-├── ThemeCustomizer.vue
-├── adapter/                 # Document <-> @pagekitjs/editor transforms
-├── bridge/                  # HTTP bridge adapters
-├── core/                    # Store, patch ops, constraints, validation
-├── preview/                 # IIFE runtime + adapters
+├── types.ts                 # Shared domain & wire-contract types matching spec/
+├── PagekitStudio.vue        # Main studio shell component
+├── adapter/                 # Page <-> @pagekitjs/editor transforms & schema mapping
+├── bridge/                  # HTTP bridge adapter (createHttpBridge)
+├── composables/             # useStudioEditor, useBunnyFonts
+├── core/                    # Store, patch ops, region sync, constraints, validation
+├── preview/                 # Compiled preview-runtime.iife.js + adapters
 ├── protocol/                # postMessage handshake & messages
+├── session/                 # useStudioSession lifecycle
 ├── plugins/
-│   ├── chrome/
-│   ├── liquid-preview/
-│   ├── theme-settings/
-│   ├── url-state/
+│   ├── chrome/              # Page switcher, header actions, unsaved changes guard
+│   ├── liquid-preview/      # Incremental section morphdom rendering
+│   ├── theme-settings/      # Live CSS variable token overrides & presets
+│   ├── url-state/           # Selection & viewport URL persistence
 │   └── properties/
-│       ├── fields/          # Pure *Field.vue renderers
-│       └── media/           # Media library, cropper, uploader
+│       ├── fields/          # Pure *Field.vue renderers (LinkField, ListField, MediaField, ...)
+│       ├── link/            # Categorized Shopify-style Link picker popover & icons
+│       ├── list/            # Reusable repeatable List items & dynamic backend source popover
+│       └── media/           # Media library modal, cropper & uploader
 └── __tests__/
 ```
+
+## Documentation
+
+Full documentation lives under [`docs/vue/`](../../docs/vue/overview.md).

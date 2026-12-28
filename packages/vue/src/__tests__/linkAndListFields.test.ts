@@ -1,0 +1,275 @@
+import { describe, expect, test } from 'bun:test';
+import { mapSettingToPropertyField } from '../adapter/schemas';
+import { createHttpBridge } from '../bridge/createHttpBridge';
+import {
+    buildLinkCategories,
+    BUILTIN_LINK_ICONS,
+    defaultIconForCategory,
+    isExternalUrl,
+    isLikelyCustomUrl,
+    normalizeCustomUrl,
+    resolveLinkDisplay,
+    resolveLinkIconSvg,
+    sanitizeSvgIcon,
+} from '../plugins/properties/link';
+import {
+    buildDynamicSourceCategories,
+    createDefaultListItem,
+    isDynamicSourceRef,
+    normalizeDynamicSourceConfig,
+    resolveListItemTitle,
+} from '../plugins/properties/list';
+
+describe('Link picker utilities & SVG icon safety', () => {
+    test('resolves Shopify-style default icons by category', () => {
+        expect(defaultIconForCategory('collections')).toBe('collection');
+        expect(defaultIconForCategory('products')).toBe('product');
+        expect(defaultIconForCategory('pages')).toBe('page');
+        expect(defaultIconForCategory('blogs')).toBe('blog');
+        expect(defaultIconForCategory('blog_posts')).toBe('blog_post');
+        expect(defaultIconForCategory('policies')).toBe('policy');
+        expect(defaultIconForCategory('unknown')).toBe('link');
+    });
+
+    test('sanitizes custom SVG icons and blocks scripts or event handlers', () => {
+        const clean =
+            '<svg viewBox="0 0 24 24"><path d="M0 0h24v24H0z"/></svg>';
+        expect(sanitizeSvgIcon(clean)).toBe(clean);
+        expect(
+            sanitizeSvgIcon(
+                '<svg><script>alert(1)</script></svg>',
+            ),
+        ).toBeNull();
+        expect(
+            sanitizeSvgIcon(
+                '<svg onload="alert(1)"><path d="M0 0"/></svg>',
+            ),
+        ).toBeNull();
+        expect(
+            sanitizeSvgIcon(
+                '<svg><a href="javascript:alert(1)"></a></svg>',
+            ),
+        ).toBeNull();
+        expect(
+            resolveLinkIconSvg('<svg><script>x</script></svg>', 'pages'),
+        ).toBe(BUILTIN_LINK_ICONS.page);
+    });
+
+    test('merges explicit linkCategories and legacy pickers without duplicates', () => {
+        const categories = buildLinkCategories(
+            [
+                {
+                    id: 'pages',
+                    label: 'Pages',
+                    icon: 'page',
+                    items: [{ id: 'p1', label: 'Contact', url: '/contact' }],
+                },
+            ],
+            {
+                page: [{ id: 'p2', label: 'Old', url: '/old' }],
+                collections: [
+                    {
+                        id: 'all',
+                        label: 'All Products',
+                        url: '/collections/all',
+                    },
+                ],
+                media: [{ id: 'm1', label: 'Hero', url: '/hero.png' }],
+                menu: [{ id: 'nav', label: 'Main', value: 'main-menu' }],
+            },
+        );
+
+        expect(categories.map((c) => c.id)).toEqual(['pages', 'collections']);
+        expect(categories[0]?.items.map((i) => i.label)).toEqual(['Contact']);
+        expect(categories[1]?.icon).toBe('collection');
+    });
+
+    test('classifies URLs, normalizes custom external links, and resolves display labels', () => {
+        const categories = buildLinkCategories(
+            [
+                {
+                    id: 'collections',
+                    label: 'Collections',
+                    items: [
+                        {
+                            id: 'all',
+                            label: 'All Products',
+                            url: '/collections/all',
+                        },
+                    ],
+                },
+            ],
+            {},
+        );
+
+        expect(isExternalUrl('https://facebook.com/pagekit')).toBe(true);
+        expect(isExternalUrl('/collections/all')).toBe(false);
+        expect(isLikelyCustomUrl('example.com/shop')).toBe(true);
+        expect(normalizeCustomUrl('example.com/shop')).toBe(
+            'https://example.com/shop',
+        );
+        expect(normalizeCustomUrl('javascript:alert(1)')).toBeNull();
+        expect(normalizeCustomUrl('//evil.com')).toBeNull();
+
+        const internalDisplay = resolveLinkDisplay(
+            '/collections/all',
+            categories,
+        );
+        expect(internalDisplay.displayText).toBe('All Products');
+        expect(internalDisplay.icon).toBe('collection');
+
+        const externalDisplay = resolveLinkDisplay(
+            'https://facebook.com/pagekit',
+            categories,
+        );
+        expect(externalDisplay.displayText).toBe(
+            'https://facebook.com/pagekit',
+        );
+        expect(externalDisplay.icon).toBe('external');
+        expect(externalDisplay.isExternal).toBe(true);
+    });
+});
+
+describe('List field schema mapping & dynamic source utilities', () => {
+    test('maps list setting schema recursively into Pagekit PropertyFields', () => {
+        const mapped = mapSettingToPropertyField({
+            id: 'menu_handle',
+            type: 'list',
+            label: 'Menu handle',
+            item_label: 'label',
+            add_label: 'Add link',
+            max_items: 20,
+            dynamic_source: { allow: true, kind: 'menu' },
+            item_schema: [
+                { id: 'label', type: 'text', label: 'Label', default: 'Link' },
+                { id: 'url', type: 'url', label: 'Link', default: '#' },
+                { id: 'notes', type: 'textarea', label: 'Notes' },
+            ],
+            default: [{ label: 'Home', url: '#' }],
+        }) as unknown as Record<string, unknown>;
+
+        expect(mapped.type).toBe('list');
+        expect(mapped.itemLabel).toBe('label');
+        expect(mapped.addLabel).toBe('Add link');
+        expect(mapped.maxItems).toBe(20);
+        expect(mapped.dynamicSource).toEqual({ allow: true, kind: 'menu' });
+
+        const itemSchema = mapped.itemSchema as Array<Record<string, unknown>>;
+        expect(itemSchema.map((f) => f.type)).toEqual([
+            'text',
+            'link',
+            'textarea',
+        ]);
+    });
+
+    test('creates default items, resolves card titles, and filters dynamic source categories', () => {
+        const schema = [
+            { id: 'label', type: 'text', default: 'Link' },
+            { id: 'url', type: 'link', default: '#' },
+        ];
+        const created = createDefaultListItem(schema);
+        expect(created).toEqual({ label: 'Link', url: '#' });
+        expect(
+            resolveListItemTitle({ label: 'About', url: '#' }, 'label', schema, 0),
+        ).toBe('About');
+        expect(resolveListItemTitle({}, 'label', schema, 2)).toBe('Item 3');
+
+        expect(
+            isDynamicSourceRef({
+                $source: 'menu:main-menu',
+                label: 'Main Menu',
+            }),
+        ).toBe(true);
+        expect(isDynamicSourceRef([{ label: 'Home', url: '#' }])).toBe(false);
+
+        const cfg = normalizeDynamicSourceConfig({ allow: true, kind: 'menu' });
+        const cats = buildDynamicSourceCategories(
+            [
+                { id: 'faqs', label: 'FAQs', kind: 'faq', items: [] },
+            ],
+            {
+                menu: [{ id: 'main-menu', label: 'Main Menu' }],
+            },
+            cfg,
+        );
+        expect(cats.map((c) => c.id)).toEqual(['menu']);
+        expect(cats[0]?.items[0]?.source).toBe('menu:main-menu');
+    });
+});
+
+describe('HTTP bridge listLinks & listDynamicSources', () => {
+    test('requests links and dynamic sources with query params and degrades gracefully on 404', async () => {
+        const seenUrls: string[] = [];
+        const fetchImpl = (async (input: RequestInfo | URL) => {
+            const url = String(input);
+            seenUrls.push(url);
+
+            if (url.includes('/links?category=pages')) {
+                return new Response(
+                    JSON.stringify({
+                        category: 'pages',
+                        items: [
+                            { id: '1', label: 'Contact', url: '/contact' },
+                        ],
+                    }),
+                    { status: 200 },
+                );
+            }
+
+            if (url.includes('/dynamic-sources?category=menu')) {
+                return new Response(
+                    JSON.stringify({
+                        category: 'menu',
+                        items: [
+                            {
+                                id: 'main',
+                                source: 'menu:main',
+                                label: 'Main Menu',
+                                category: 'menu',
+                            },
+                        ],
+                    }),
+                    { status: 200 },
+                );
+            }
+
+            return new Response('', { status: 404 });
+        }) as unknown as typeof fetch;
+
+        const bridge = createHttpBridge({
+            baseUrl: '/studio',
+            fetchImpl,
+        });
+
+        const linksRes = await bridge.listLinks?.({
+            category: 'pages',
+            query: 'con',
+        });
+        expect(linksRes).toEqual({
+            items: [{ id: '1', label: 'Contact', url: '/contact' }],
+        });
+
+        const dsRes = await bridge.listDynamicSources?.({
+            category: 'menu',
+            kind: 'menu',
+        });
+        expect(dsRes).toEqual({
+            items: [
+                {
+                    id: 'main',
+                    source: 'menu:main',
+                    label: 'Main Menu',
+                    category: 'menu',
+                },
+            ],
+        });
+
+        const missing = await bridge.listLinks?.({ category: 'missing' });
+        expect(missing).toBeNull();
+        expect(seenUrls).toEqual([
+            '/studio/links?category=pages&q=con',
+            '/studio/dynamic-sources?category=menu&kind=menu',
+            '/studio/links?category=missing',
+        ]);
+    });
+});

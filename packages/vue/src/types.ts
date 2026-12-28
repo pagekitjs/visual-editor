@@ -68,6 +68,35 @@ export interface SettingSchema {
     responsive?: boolean;
     inline?: boolean;
     multiline?: boolean;
+    /** Subfield schemas for `list` settings. */
+    item_schema?: SettingSchema[];
+    /** Subfield ID whose value is shown as each list item's summary title. */
+    item_label?: string;
+    /** Custom button label for adding a new list item (default: 'Add item'). */
+    add_label?: string;
+    /** Minimum number of items allowed in a `list` setting. */
+    min_items?: number;
+    /** Maximum number of items allowed in a `list` setting. */
+    max_items?: number;
+    /** Dynamic backend data source configuration for `list` settings. */
+    dynamic_source?: boolean | ListDynamicSourceConfig;
+}
+
+export interface ListDynamicSourceConfig {
+    allow?: boolean;
+    /** Filter dynamic sources by semantic kind (e.g. 'menu', 'faq', 'collection'). */
+    kind?: string;
+    /** Explicitly restrict selectable dynamic source category IDs. */
+    categories?: string[];
+}
+
+/**
+ * Stored reference binding a `list` setting to a registered backend dynamic source.
+ */
+export interface DynamicSourceRef {
+    $source: string;
+    label?: string;
+    category?: string;
 }
 
 export interface ThemeSettingsGroup {
@@ -358,11 +387,67 @@ export interface UploadedMedia {
     created_at?: string;
 }
 
+export type LinkIconName =
+    | 'page'
+    | 'collection'
+    | 'product'
+    | 'blog'
+    | 'blog_post'
+    | 'policy'
+    | 'menu'
+    | 'home'
+    | 'external'
+    | 'link'
+    | 'search'
+    | 'tag'
+    | 'folder'
+    | 'file';
+
+export interface LinkItem {
+    id: string;
+    label: string;
+    url: string;
+    category?: string;
+    /** Built-in icon name (e.g. 'page', 'collection') or custom SVG markup. */
+    icon?: LinkIconName | (string & {});
+    meta?: Record<string, unknown>;
+}
+
+export interface LinkCategory {
+    id: string;
+    label: string;
+    /** Built-in icon name or custom SVG markup; falls back to smart defaults by category id. */
+    icon?: LinkIconName | (string & {});
+    /** Optional preloaded/initial items (refreshed via `bridge.listLinks` when clicked). */
+    items?: LinkItem[];
+}
+
+export interface DynamicSourceItem {
+    id: string;
+    /** Canonical source reference stored as `$source` (e.g. `'menu:main-menu'`). */
+    source: string;
+    label: string;
+    category: string;
+    kind?: string;
+    icon?: LinkIconName | (string & {});
+    description?: string;
+    meta?: Record<string, unknown>;
+}
+
+export interface DynamicSourceCategory {
+    id: string;
+    label: string;
+    kind?: string;
+    icon?: LinkIconName | (string & {});
+    items?: DynamicSourceItem[];
+}
+
 export interface PickerItem {
     id: string;
     label: string;
     value?: string;
     url?: string;
+    icon?: LinkIconName | (string & {});
     meta?: Record<string, unknown>;
 }
 
@@ -446,6 +531,39 @@ export interface StudioBridge {
     createPage?(payload: {
         name?: string;
     }): Promise<PageListItem | null>;
+    /**
+     * Load link categories or refresh link items for a specific category (e.g. Pages, Collections).
+     * Called when the user drills into a category in the Link field popover.
+     */
+    listLinks?(params?: {
+        category?: string;
+        query?: string;
+        signal?: AbortSignal;
+    }): Promise<
+        | {
+              categories?: LinkCategory[];
+              items?: LinkItem[];
+          }
+        | LinkItem[]
+        | null
+    >;
+    /**
+     * Load registered dynamic backend data sources for `list` property fields
+     * when the user clicks the database icon in the field header.
+     */
+    listDynamicSources?(params?: {
+        category?: string;
+        kind?: string;
+        query?: string;
+        signal?: AbortSignal;
+    }): Promise<
+        | {
+              categories?: DynamicSourceCategory[];
+              items?: DynamicSourceItem[];
+          }
+        | DynamicSourceItem[]
+        | null
+    >;
 }
 
 export type SaveState = 'saved' | 'saving' | 'dirty' | 'conflict' | 'error';

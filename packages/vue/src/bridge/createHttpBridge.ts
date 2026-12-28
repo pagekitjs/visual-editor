@@ -1,6 +1,10 @@
 import type {
     ApplyOpsResponse,
     BlockManifest,
+    DynamicSourceCategory,
+    DynamicSourceItem,
+    LinkCategory,
+    LinkItem,
     MediaKind,
     PageListItem,
     PreviewEffects,
@@ -26,6 +30,8 @@ export interface HttpBridgeEndpoints {
     updateMedia?: ((mediaId: string) => string) | null;
     deleteMedia?: ((mediaId: string) => string) | null;
     createPage?: string | null;
+    links?: string | null;
+    dynamicSources?: string | null;
 }
 
 export interface CreateHttpBridgeOptions {
@@ -93,6 +99,12 @@ export function createHttpBridge(
         endpoints.createPage !== undefined
             ? endpoints.createPage
             : null;
+    const linksUrl =
+        endpoints.links !== undefined ? endpoints.links : `${base}/links`;
+    const dynamicSourcesUrl =
+        endpoints.dynamicSources !== undefined
+            ? endpoints.dynamicSources
+            : `${base}/dynamic-sources`;
 
     function jsonHeaders(): Record<string, string> {
         return {
@@ -531,6 +543,149 @@ export function createHttpBridge(
             const json = (await res.json()) as { data?: PageListItem };
 
             return json.data ?? (json as unknown as PageListItem);
+        };
+    }
+
+    if (linksUrl) {
+        bridge.listLinks = async (params?: {
+            category?: string;
+            query?: string;
+            signal?: AbortSignal;
+        }) => {
+            const search = new URLSearchParams();
+
+            if (params?.category) {
+                search.set('category', params.category);
+            }
+
+            if (params?.query) {
+                search.set('q', params.query);
+            }
+
+            const qs = search.toString();
+            const url = qs ? `${linksUrl}?${qs}` : linksUrl;
+
+            try {
+                const res = await fetchFn(url, {
+                    headers: {
+                        Accept: 'application/json',
+                        ...options.getHeaders?.(),
+                    },
+                    signal: params?.signal,
+                });
+
+                if (!res.ok) {
+                    return null;
+                }
+
+                const json = (await res.json()) as {
+                    categories?: LinkCategory[];
+                    items?: LinkItem[];
+                    data?: LinkItem[];
+                };
+
+                if (Array.isArray(json)) {
+                    return json as LinkItem[];
+                }
+
+                if (Array.isArray(json.items)) {
+                    return { items: json.items };
+                }
+
+                if (Array.isArray(json.categories)) {
+                    return { categories: json.categories };
+                }
+
+                if (Array.isArray(json.data)) {
+                    return { items: json.data };
+                }
+
+                return null;
+            } catch (error) {
+                if (
+                    error instanceof Error &&
+                    error.name === 'AbortError'
+                ) {
+                    throw error;
+                }
+
+                return null;
+            }
+        };
+    }
+
+    if (dynamicSourcesUrl) {
+        bridge.listDynamicSources = async (params?: {
+            category?: string;
+            kind?: string;
+            query?: string;
+            signal?: AbortSignal;
+        }) => {
+            const search = new URLSearchParams();
+
+            if (params?.category) {
+                search.set('category', params.category);
+            }
+
+            if (params?.kind) {
+                search.set('kind', params.kind);
+            }
+
+            if (params?.query) {
+                search.set('q', params.query);
+            }
+
+            const qs = search.toString();
+            const url = qs
+                ? `${dynamicSourcesUrl}?${qs}`
+                : dynamicSourcesUrl;
+
+            try {
+                const res = await fetchFn(url, {
+                    headers: {
+                        Accept: 'application/json',
+                        ...options.getHeaders?.(),
+                    },
+                    signal: params?.signal,
+                });
+
+                if (!res.ok) {
+                    return null;
+                }
+
+                const json = (await res.json()) as {
+                    categories?: DynamicSourceCategory[];
+                    items?: DynamicSourceItem[];
+                    data?: DynamicSourceItem[];
+                };
+
+                if (Array.isArray(json)) {
+                    return json as DynamicSourceItem[];
+                }
+
+                if (Array.isArray(json.items)) {
+                    return { items: json.items };
+                }
+
+                if (Array.isArray(json.categories)) {
+                    return { categories: json.categories };
+                }
+
+                if (Array.isArray(json.data)) {
+                    return { items: json.data };
+                }
+
+                return null;
+            } catch (error) {
+                if (
+                    error instanceof Error &&
+                    error.name === 'AbortError'
+                ) {
+                    throw error;
+                }
+
+                return null;
+            }
         };
     }
 
