@@ -49,6 +49,20 @@ it('serves block manifest, preview frame with custom drops, section renders, ops
     $render->assertOk();
     $render->assertJsonStructure(['html' => ['hero'], 'css', 'js']);
 
+    // 3b. Theme-styles-only render (empty section_ids) returns full compiled ThemeStyles CSS
+    $stylesOnly = $this->postJson("/studio/api/{$document->id}/render-sections", [
+        'section_ids' => [],
+        'settings' => [
+            'logo_height' => 42,
+        ],
+        'mode' => 'editor',
+    ]);
+    $stylesOnly->assertOk();
+    $stylesOnly->assertJsonPath('html', []);
+    expect($stylesOnly->json('css.0'))->toContain('id="studio-theme-tokens"')
+        ->toContain('--theme-logo-height: 42px;')
+        ->toContain('--theme-palette-color1: #fb4d17;');
+
     // 4. Patch ops with optimistic concurrency
     $ops = $this->postJson("/studio/api/{$document->id}/ops", [
         'base_version' => $document->version,

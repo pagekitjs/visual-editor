@@ -1,5 +1,4 @@
-{%- assign img_val = block.settings.image | default: '/_theme/default/assets/images/picture-01-2x.webp' -%}
-{%- capture img_src -%}{% render 'asset-src', src: img_val %}{%- endcapture -%}{%- assign img_src = img_src | strip -%}
+{%- assign img_src = block.settings.image | default: '/_theme/default/assets/images/picture-01-2x.webp' -%}
 <article
   class="bn-service-card"
   {{ block.editor_attributes }}
@@ -10,7 +9,7 @@
     <h3 class="bn-service-card__title">{{ block.settings.title }}</h3>
     <p class="bn-service-card__desc">{{ block.settings.description }}</p>
   </div>
-  {%- if img_val != blank -%}
+  {%- if img_src != blank -%}
     <div class="bn-service-card__media">
       <img src="{{ img_src }}" alt="{{ block.settings.title }}" loading="lazy" decoding="async">
     </div>

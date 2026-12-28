@@ -1,5 +1,5 @@
 <hr
   class="pk-divider"
   {{ block.editor_attributes }}
-  style="border-top-width:{{ block.settings.thickness | default: 1 }}px;border-top-color:{% render 'color-value', color: block.settings.color %};{% render 'spacing-style', spacing: block.settings.spacing %}"
+  style="border-top-width:{{ block.settings.thickness | default: 1 }}px;border-top-color:{{ block.settings.color }};{% render 'spacing-style', spacing: block.settings.spacing %}"
 >

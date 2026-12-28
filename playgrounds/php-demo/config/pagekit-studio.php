@@ -92,6 +92,16 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Page Save & Publish Validation Modes
+    |--------------------------------------------------------------------------
+    */
+    'validation' => [
+        'draft_mode' => env('STUDIO_VALIDATION_DRAFT_MODE', 'sanitize'),
+        'publish_mode' => env('STUDIO_VALIDATION_PUBLISH_MODE', 'off'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Content Security Policy for Preview Iframes
     |--------------------------------------------------------------------------
     */

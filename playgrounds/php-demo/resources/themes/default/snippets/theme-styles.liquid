@@ -14,27 +14,27 @@
   {%- endfor -%}
   --theme-palette-lightest: {{ theme.palette.lightest | default: '#ffffff' }};
   --theme-palette-darkest: {{ theme.palette.darkest | default: '#111111' }};
-  --theme-page-bg: {% render 'color-value', color: s.page_background_color %};
+  --theme-page-bg: {{ s.page_background_color }};
   {%- if theme.text_color -%}
-    --theme-text: {% render 'color-value', color: theme.text_color %};
+    --theme-text: {{ theme.text_color }};
   {%- else -%}
     --theme-text: var(--theme-palette-foreground);
   {%- endif -%}
-  --theme-btn-primary-bg: {% render 'color-value', color: s.palette_primary_button_background %};
-  --theme-btn-primary-text: {% render 'color-value', color: s.palette_primary_button_text %};
-  --theme-btn-primary-border: {% render 'color-value', color: s.palette_primary_button_border %};
-  --theme-btn-accent-bg: {% render 'color-value', color: s.palette_accent_button_background %};
-  --theme-btn-accent-text: {% render 'color-value', color: s.palette_accent_button_text %};
-  --theme-btn-secondary-bg: {% render 'color-value', color: s.palette_secondary_button_background %};
-  --theme-btn-secondary-text: {% render 'color-value', color: s.palette_secondary_button_text %};
-  --theme-btn-secondary-border: {% render 'color-value', color: s.palette_secondary_button_border %};
-  --theme-badge-bg: {% render 'color-value', color: s.badge_background %};
-  --theme-badge-text: {% render 'color-value', color: s.badge_text %};
-  --theme-input-bg: {% render 'color-value', color: s.input_background %};
-  --theme-input-border: {% render 'color-value', color: s.input_border %};
-  --theme-drawer-bg: {% render 'color-value', color: s.drawer_background %};
-  --theme-drawer-text: {% render 'color-value', color: s.drawer_text %};
-  --theme-drawer-border: {% render 'color-value', color: s.drawer_border %};
+  --theme-btn-primary-bg: {{ s.palette_primary_button_background }};
+  --theme-btn-primary-text: {{ s.palette_primary_button_text }};
+  --theme-btn-primary-border: {{ s.palette_primary_button_border }};
+  --theme-btn-accent-bg: {{ s.palette_accent_button_background }};
+  --theme-btn-accent-text: {{ s.palette_accent_button_text }};
+  --theme-btn-secondary-bg: {{ s.palette_secondary_button_background }};
+  --theme-btn-secondary-text: {{ s.palette_secondary_button_text }};
+  --theme-btn-secondary-border: {{ s.palette_secondary_button_border }};
+  --theme-badge-bg: {{ s.badge_background }};
+  --theme-badge-text: {{ s.badge_text }};
+  --theme-input-bg: {{ s.input_background }};
+  --theme-input-border: {{ s.input_border }};
+  --theme-drawer-bg: {{ s.drawer_background }};
+  --theme-drawer-text: {{ s.drawer_text }};
+  --theme-drawer-border: {{ s.drawer_border }};
   --theme-type-p-size: {{ s.type_p_size | default: 18 | font_size_fluid: 0.9 }};
   --theme-type-p-lh: {{ s.type_p_line_height | default: '1.625' }};
   --theme-type-h1-size: {{ s.type_h1_size | default: 80 | font_size_fluid: 0.5 }};
