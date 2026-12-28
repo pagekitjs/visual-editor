@@ -1,6 +1,6 @@
 {
     "name": "@pagekitjs/visual-studio",
-    "version": "0.0.1",
+    "version": "0.1.0",
     "description": "Reusable visual theme & document studio for Vue 3, built on @pagekitjs/editor.",
     "license": "MIT",
     "type": "module",
