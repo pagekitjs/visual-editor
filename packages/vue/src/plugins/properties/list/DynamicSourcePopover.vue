@@ -1,8 +1,19 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import {
+    computed,
+    onBeforeUnmount,
+    onMounted,
+    ref,
+    watch,
+    type CSSProperties,
+} from 'vue';
 import type { DynamicSourceItem, DynamicSourceRef } from '../../../types';
 import { usePropertiesContext } from '../context';
 import { LinkIcon } from '../link';
+import {
+    computeFixedPopoverPosition,
+    resolvePopoverTeleportTarget,
+} from '../popoverPosition';
 import type {
     NormalizedDynamicSourceCategory,
     NormalizedDynamicSourceConfig,
@@ -12,6 +23,7 @@ import { buildDynamicSourceCategories } from './utils';
 const props = defineProps<{
     config: NormalizedDynamicSourceConfig;
     currentSource: string | null;
+    anchorEl: HTMLElement | null;
 }>();
 
 const emit = defineEmits<{
@@ -28,6 +40,24 @@ const activeCategoryId = ref<string | null>(null);
 const query = ref('');
 const loading = ref(false);
 const fetchedItems = ref<DynamicSourceItem[] | null>(null);
+const popoverStyle = ref<CSSProperties>({});
+
+const teleportTarget = computed(() =>
+    resolvePopoverTeleportTarget(props.anchorEl),
+);
+
+function updatePosition(): void {
+    if (!props.anchorEl || typeof window === 'undefined') {
+        return;
+    }
+
+    const { style } = computeFixedPopoverPosition(
+        props.anchorEl.getBoundingClientRect(),
+        { width: window.innerWidth, height: window.innerHeight },
+        { width: 248, align: 'right', estimatedHeight: 290 },
+    );
+    popoverStyle.value = style;
+}
 
 let activeController: AbortController | null = null;
 let searchTimer: ReturnType<typeof setTimeout> | null = null;
@@ -187,9 +217,16 @@ function handleSelectItem(item: DynamicSourceItem): void {
 }
 
 function handleClickOutside(event: MouseEvent): void {
-    if (rootRef.value && !rootRef.value.contains(event.target as Node)) {
-        emit('close');
+    const target = event.target as Node | null;
+
+    if (
+        target &&
+        (rootRef.value?.contains(target) || props.anchorEl?.contains(target))
+    ) {
+        return;
     }
+
+    emit('close');
 }
 
 function handleEscape(event: KeyboardEvent): void {
@@ -204,7 +241,16 @@ function handleEscape(event: KeyboardEvent): void {
     }
 }
 
+watch(
+    () => props.anchorEl,
+    () => {
+        updatePosition();
+    },
+);
+
 onMounted(() => {
+    updatePosition();
+
     // If only a single category matches (e.g. kind: 'menu'), open straight into it and refresh live
     if (categories.value.length === 1) {
         selectCategory(categories.value[0]!);
@@ -212,17 +258,28 @@ onMounted(() => {
 
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('keydown', handleEscape);
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition, true);
 });
 
 onBeforeUnmount(() => {
     abortPending();
     document.removeEventListener('mousedown', handleClickOutside);
     document.removeEventListener('keydown', handleEscape);
+    window.removeEventListener('resize', updatePosition);
+    window.removeEventListener('scroll', updatePosition, true);
 });
 </script>
 
 <template>
-    <div ref="rootRef" class="pk-ds-popover" role="dialog" aria-label="Connect dynamic source">
+    <Teleport :to="teleportTarget">
+        <div
+            ref="rootRef"
+            class="pk-ds-popover"
+            :style="popoverStyle"
+            role="dialog"
+            aria-label="Connect dynamic source"
+        >
         <div class="pk-ds-popover__header">
             <template v-if="view === 'items' && categories.length > 1">
                 <button
@@ -344,16 +401,17 @@ onBeforeUnmount(() => {
                 </div>
             </template>
         </div>
-    </div>
+        </div>
+    </Teleport>
 </template>
 
 <style scoped>
 .pk-ds-popover {
-    position: absolute;
-    top: calc(100% + 4px);
-    right: 0;
-    z-index: 60;
+    position: fixed;
+    z-index: 9999;
     width: 248px;
+    display: flex;
+    flex-direction: column;
     border-radius: 12px;
     border: 1px solid var(--editor-ui-color-border, #e5e7eb);
     background: var(--editor-ui-color-surface, #ffffff);
@@ -428,6 +486,8 @@ onBeforeUnmount(() => {
 }
 
 .pk-ds-popover__list {
+    flex: 1 1 auto;
+    min-height: 0;
     max-height: 220px;
     overflow-y: auto;
     padding: 6px;

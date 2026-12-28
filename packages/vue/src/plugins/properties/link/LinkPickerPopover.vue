@@ -1,6 +1,18 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue';
+import {
+    computed,
+    nextTick,
+    onBeforeUnmount,
+    onMounted,
+    ref,
+    watch,
+    type CSSProperties,
+} from 'vue';
 import type { LinkItem } from '../../../types';
+import {
+    computeFixedPopoverPosition,
+    resolvePopoverTeleportTarget,
+} from '../popoverPosition';
 import LinkIcon from './LinkIcon.vue';
 import type { LinkPickerView, NormalizedLinkCategory } from './types';
 import {
@@ -17,7 +29,7 @@ const props = defineProps<{
     loading: boolean;
     query: string;
     currentUrl: string;
-    placement: 'bottom' | 'top';
+    anchorEl: HTMLElement | null;
 }>();
 
 const emit = defineEmits<{
@@ -28,7 +40,30 @@ const emit = defineEmits<{
 }>();
 
 const highlightedIndex = ref(-1);
+const popoverEl = ref<HTMLDivElement | null>(null);
 const listRef = ref<HTMLDivElement | null>(null);
+const popoverStyle = ref<CSSProperties>({});
+
+const teleportTarget = computed(() =>
+    resolvePopoverTeleportTarget(props.anchorEl),
+);
+
+function updatePosition(): void {
+    if (!props.anchorEl || typeof window === 'undefined') {
+        return;
+    }
+
+    const { style } = computeFixedPopoverPosition(
+        props.anchorEl.getBoundingClientRect(),
+        { width: window.innerWidth, height: window.innerHeight },
+        { matchAnchorWidth: true, align: 'left', estimatedHeight: 280 },
+    );
+    popoverStyle.value = style;
+}
+
+function containsNode(node: Node | null): boolean {
+    return Boolean(node && popoverEl.value?.contains(node));
+}
 
 const trimmedQuery = computed(() => props.query.trim());
 
@@ -176,23 +211,41 @@ function confirmHighlighted(): boolean {
     return false;
 }
 
+watch(
+    () => props.anchorEl,
+    () => {
+        updatePosition();
+    },
+);
+
+onMounted(() => {
+    updatePosition();
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition, true);
+});
+
+onBeforeUnmount(() => {
+    window.removeEventListener('resize', updatePosition);
+    window.removeEventListener('scroll', updatePosition, true);
+});
+
 defineExpose({
     moveHighlight,
     confirmHighlighted,
+    containsNode,
+    updatePosition,
 });
 </script>
 
 <template>
-    <div
-        class="pk-link-popover"
-        :class="
-            placement === 'top'
-                ? 'pk-link-popover--top'
-                : 'pk-link-popover--bottom'
-        "
-        role="listbox"
-        @mousedown.prevent
-    >
+    <Teleport :to="teleportTarget">
+        <div
+            ref="popoverEl"
+            class="pk-link-popover"
+            :style="popoverStyle"
+            role="listbox"
+            @mousedown.prevent
+        >
         <!-- Category drill-down header (Back + N results) -->
         <div v-if="view === 'items'" class="pk-link-popover__header">
             <button
@@ -319,15 +372,16 @@ defineExpose({
                 </div>
             </template>
         </div>
-    </div>
+        </div>
+    </Teleport>
 </template>
 
 <style scoped>
 .pk-link-popover {
-    position: absolute;
-    left: 0;
-    right: 0;
-    z-index: 50;
+    position: fixed;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
     border-radius: 12px;
     border: 1px solid var(--editor-ui-color-border, #e5e7eb);
     background: var(--editor-ui-color-surface, #ffffff);
@@ -335,14 +389,6 @@ defineExpose({
         0 10px 25px -5px rgba(0, 0, 0, 0.12),
         0 4px 10px -4px rgba(0, 0, 0, 0.06);
     overflow: hidden;
-}
-
-.pk-link-popover--bottom {
-    top: calc(100% + 4px);
-}
-
-.pk-link-popover--top {
-    bottom: calc(100% + 4px);
 }
 
 .pk-link-popover__header {
@@ -385,6 +431,8 @@ defineExpose({
 }
 
 .pk-link-popover__list {
+    flex: 1 1 auto;
+    min-height: 0;
     max-height: 240px;
     overflow-y: auto;
     padding: 6px;
