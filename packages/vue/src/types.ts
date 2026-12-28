@@ -332,7 +332,7 @@ export interface StudioUiOptions {
 export interface RenderSectionsPayload {
     pageId: string;
     sectionIds: string[];
-    content: Partial<StudioPage> & {
+    content?: Partial<StudioPage> & {
         sections: Record<string, StudioSection>;
     };
     regions?: StudioRegionsMap;

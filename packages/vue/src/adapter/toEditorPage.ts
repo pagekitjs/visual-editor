@@ -21,6 +21,14 @@ import {
     stripSectionTypePrefix,
 } from './ids';
 
+function cloneSettings(value: unknown): Record<string, unknown> {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+        return {};
+    }
+
+    return cloneJson(value as Record<string, unknown>);
+}
+
 function cloneJson<T>(value: T): T {
     return JSON.parse(JSON.stringify(value)) as T;
 }
@@ -71,7 +79,7 @@ function populateBlocksRecursive(
             id: compositeId,
             type: child.type,
             name: childSchema?.name ?? child.type,
-            properties: cloneJson(child.settings ?? {}),
+            properties: cloneSettings(child.settings),
             children: nestedChildIds,
             parentId,
             ...(child.disabled ? { disabled: true } : {}),
@@ -123,7 +131,7 @@ function populateSectionIntoBlocksMap(
         id: sectionId,
         type: `${SECTION_TYPE_PREFIX}${section.type}`,
         name: schema?.name ?? section.type,
-        properties: cloneJson(section.settings ?? {}),
+        properties: cloneSettings(section.settings),
         children: childCompositeIds,
         ...(section.disabled ? { disabled: true } : {}),
         ...(isUnknownType ? { static: true, ghost: false } : {}),

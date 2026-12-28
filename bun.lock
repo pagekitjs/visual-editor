@@ -22,7 +22,7 @@
     },
     "packages/vue": {
       "name": "@pagekitjs/visual-studio",
-      "version": "0.1.0",
+      "version": "0.0.1",
       "dependencies": {
         "@pagekitjs/core": "^1.4.1",
         "@pagekitjs/editor": "^1.4.1",

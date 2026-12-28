@@ -395,4 +395,68 @@ describe('@pagekitjs/studio core utilities', () => {
         expect(field.default).toEqual(sourceDefault);
         expect(field.default).not.toBe(sourceDefault);
     });
+
+    it('extracts Laravel 422 { message, errors } into ValidationIssue[] and normalizes fetchPageState version_number', async () => {
+        const bridge = createHttpBridge({
+            baseUrl: '/studio/api',
+            getCsrfToken: () => 'tok',
+            fetchImpl: (async (url: string | URL | Request) => {
+                const href = String(url);
+
+                if (href.endsWith('/ops')) {
+                    return new Response(
+                        JSON.stringify({
+                            message: 'The base version field is required.',
+                            errors: {
+                                base_version: [
+                                    'The base version field is required.',
+                                ],
+                            },
+                        }),
+                        {
+                            status: 422,
+                            headers: { 'Content-Type': 'application/json' },
+                        },
+                    );
+                }
+
+                return new Response(
+                    JSON.stringify({
+                        data: {
+                            id: 'doc-1',
+                            title: 'Home',
+                            status: 'published',
+                            version: 5,
+                            content: {
+                                schema_version: '2.0',
+                                layout: 'page',
+                                sections: {},
+                                order: [],
+                            },
+                        },
+                    }),
+                    {
+                        status: 200,
+                        headers: { 'Content-Type': 'application/json' },
+                    },
+                );
+            }) as typeof fetch,
+        });
+
+        const failed = await bridge.applyOps('doc-1', 1, [
+            { op: 'set', path: '/sections/hero/settings/x', value: 1 },
+        ]);
+        expect(failed.status).toBe(422);
+        expect(failed.issues).toEqual([
+            {
+                path: '/base_version',
+                rule: 'request_validation',
+                message: 'The base version field is required.',
+            },
+        ]);
+
+        const state = await bridge.fetchPageState?.('doc-1');
+        expect(state?.version_number).toBe(5);
+        expect(state?.name).toBe('Home');
+    });
 });

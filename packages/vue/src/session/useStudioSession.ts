@@ -112,6 +112,7 @@ export function useStudioSession(options: UseStudioSessionOptions) {
     let lastReconciledPage: Page | null = null;
     let bypassBeforeUnload = false;
     let renderSectionsNow: ((sectionIds: string[]) => void) | null = null;
+    let renderThemeStylesNow: (() => void) | null = null;
     const isPreviewRendering = ref(false);
     const unsavedPrompt = ref<UnsavedChangesPrompt | null>(null);
     const disposers: Array<() => void> = [];
@@ -167,7 +168,10 @@ export function useStudioSession(options: UseStudioSessionOptions) {
                     : (first?.message ?? 'Check block settings.');
 
                 editor?.ui.toast({
-                    title: 'Save blocked by validation',
+                    title:
+                        first?.rule === 'patch_error'
+                            ? 'Could not apply page update'
+                            : 'Save blocked by validation',
                     description: detail,
                     type: 'error',
                 });
@@ -299,17 +303,22 @@ export function useStudioSession(options: UseStudioSessionOptions) {
 
     const themeTokensStyleId =
         options.config.themeTokensStyleId ?? 'studio-theme-tokens';
+    const liveThemeTokensOverlayId = `${themeTokensStyleId}-live`;
 
     function pushLiveThemeTokens(): void {
         if (!editor) {
             return;
         }
 
+        // Write instant client-side CSS var overrides to a separate `-live` style tag
+        // so we NEVER clobber the server-compiled `#studio-theme-tokens` (palette + derived tokens),
+        // then refresh canonical server-compiled ThemeStyles in the background.
         pushPreviewStyleEffect(
             editor,
-            themeTokensStyleId,
+            liveThemeTokensOverlayId,
             themeSettings.cssVars.value,
         );
+        renderThemeStylesNow?.();
     }
 
     async function mountEditor(): Promise<void> {
@@ -377,6 +386,7 @@ export function useStudioSession(options: UseStudioSessionOptions) {
                 getBaseRegions: () => options.regions,
                 getBaseVersion: () => store.versionNumber.value,
                 getThemeSettings: () => themeSettings.values.value,
+                themeTokensStyleId,
                 sessionKey,
                 hashPrefix: options.config.hashPrefix ?? 'studio',
                 registerCleanup,
@@ -386,6 +396,9 @@ export function useStudioSession(options: UseStudioSessionOptions) {
                 },
                 onRegisterRenderNow: (fn) => {
                     renderSectionsNow = fn;
+                },
+                onRegisterRenderThemeStyles: (fn) => {
+                    renderThemeStylesNow = fn;
                 },
             }),
             createPropertiesPlugin({

@@ -129,7 +129,7 @@ export function createHttpBridge(
                 signal: requestOptions?.signal,
                 body: JSON.stringify({
                     section_ids: payload.sectionIds,
-                    content: payload.content,
+                    ...(payload.content ? { content: payload.content } : {}),
                     ...(typeof payload.baseVersion === 'number'
                         ? { base_version: payload.baseVersion }
                         : {}),
@@ -184,13 +184,67 @@ export function createHttpBridge(
                 unknown
             >;
 
+            let issues: ApplyOpsResponse['issues'] = Array.isArray(data.issues)
+                ? (data.issues as ApplyOpsResponse['issues'])
+                : undefined;
+
+            // Preserve Laravel's standard 422 `{ message, errors }` bag when `issues` is absent
+            if (
+                !res.ok &&
+                (!issues || issues.length === 0) &&
+                data.errors &&
+                typeof data.errors === 'object' &&
+                !Array.isArray(data.errors)
+            ) {
+                const parsed: NonNullable<ApplyOpsResponse['issues']> = [];
+
+                for (const [field, messages] of Object.entries(
+                    data.errors as Record<string, unknown>,
+                )) {
+                    const list = Array.isArray(messages)
+                        ? messages
+                        : [messages];
+
+                    for (const msg of list) {
+                        if (typeof msg === 'string' && msg.length > 0) {
+                            parsed.push({
+                                path: `/${field}`,
+                                rule: 'request_validation',
+                                message: msg,
+                            });
+                        }
+                    }
+                }
+
+                if (parsed.length > 0) {
+                    issues = parsed;
+                }
+            }
+
+            if (
+                !res.ok &&
+                (!issues || issues.length === 0) &&
+                typeof data.message === 'string' &&
+                data.message.length > 0
+            ) {
+                issues = [
+                    {
+                        path: '/',
+                        rule: 'validation',
+                        message: data.message,
+                    },
+                ];
+            }
+
             return {
                 ok: res.ok,
                 status: res.status,
                 version_number:
                     typeof data.version_number === 'number'
                         ? data.version_number
-                        : undefined,
+                        : typeof data.version === 'number'
+                          ? data.version
+                          : undefined,
                 content: data.content as StudioPage | undefined,
                 inverse_ops: Array.isArray(data.inverse_ops)
                     ? (data.inverse_ops as StudioPatchOp[])
@@ -199,9 +253,7 @@ export function createHttpBridge(
                     typeof data.current_version === 'number'
                         ? data.current_version
                         : null,
-                issues: Array.isArray(data.issues)
-                    ? (data.issues as ApplyOpsResponse['issues'])
-                    : undefined,
+                issues,
                 warnings: Array.isArray(data.warnings)
                     ? (data.warnings as ApplyOpsResponse['warnings'])
                     : undefined,
@@ -222,9 +274,26 @@ export function createHttpBridge(
                 return null;
             }
 
-            const json = (await res.json()) as { data?: RemotePageState };
+            const json = (await res.json()) as {
+                data?: Record<string, unknown>;
+            };
+            const raw = (json.data ?? json) as Record<string, unknown>;
+            const resolvedVersion =
+                typeof raw.version_number === 'number'
+                    ? raw.version_number
+                    : typeof raw.draft_version === 'number'
+                      ? raw.draft_version
+                      : typeof raw.version === 'number'
+                        ? raw.version
+                        : 1;
 
-            return json.data ?? (json as unknown as RemotePageState);
+            return {
+                id: String(raw.id ?? pageId),
+                name: String(raw.name ?? raw.title ?? ''),
+                status: String(raw.status ?? 'draft'),
+                version_number: resolvedVersion,
+                content: raw.content as StudioPage,
+            };
         },
 
         async publishPage(

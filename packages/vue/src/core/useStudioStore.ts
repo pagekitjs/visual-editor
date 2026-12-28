@@ -64,6 +64,7 @@ export function useStudioStore(options: UseStudioStoreOptions) {
     async function sendOpsBatch(
         ops: StudioPatchOp[],
         isRetryAfterConflict = false,
+        isReplaceAllFallback = false,
     ): Promise<boolean> {
         if (ops.length === 0) {
             saveState.value = 'saved';
@@ -78,9 +79,15 @@ export function useStudioStore(options: UseStudioStoreOptions) {
         conflictCurrentVersion.value = null;
 
         try {
+            const safeBaseVersion =
+                Number.isInteger(versionNumber.value) &&
+                versionNumber.value >= 1
+                    ? versionNumber.value
+                    : 1;
+
             const res = await options.bridge.applyOps(
                 options.pageId(),
-                versionNumber.value,
+                safeBaseVersion,
                 ops,
             );
 
@@ -93,7 +100,11 @@ export function useStudioStore(options: UseStudioStoreOptions) {
                         options.pageId(),
                     );
 
-                    if (latest) {
+                    if (
+                        latest &&
+                        Number.isInteger(latest.version_number) &&
+                        latest.version_number >= 1
+                    ) {
                         versionNumber.value = latest.version_number;
                         syncedContent.value = cloneJson(latest.content);
                         const rebased = filterRebaseableOps(
@@ -103,7 +114,11 @@ export function useStudioStore(options: UseStudioStoreOptions) {
                         inFlight = false;
 
                         if (rebased.length > 0) {
-                            const retried = await sendOpsBatch(rebased, true);
+                            const retried = await sendOpsBatch(
+                                rebased,
+                                true,
+                                isReplaceAllFallback,
+                            );
 
                             if (retried) {
                                 options.onExternalReconcile?.({
@@ -136,7 +151,6 @@ export function useStudioStore(options: UseStudioStoreOptions) {
             }
 
             if (res.status === 422) {
-                saveState.value = 'error';
                 const issues = res.issues ?? [
                     {
                         path: '/',
@@ -144,6 +158,24 @@ export function useStudioStore(options: UseStudioStoreOptions) {
                         message: 'Validation failed.',
                     },
                 ];
+
+                // If incremental patch ops drifted from the server snapshot, self-heal once
+                // by sending a full `replace_all` sync of the current in-memory document.
+                const isPatchDrift =
+                    !isReplaceAllFallback &&
+                    issues.some((i) => i.rule === 'patch_error');
+
+                if (isPatchDrift) {
+                    inFlight = false;
+
+                    return await sendOpsBatch(
+                        [{ op: 'replace_all', page: cloneJson(content.value) }],
+                        isRetryAfterConflict,
+                        true,
+                    );
+                }
+
+                saveState.value = 'error';
                 validationIssues.value = issues;
                 options.onValidationError?.(issues);
 
@@ -261,7 +293,11 @@ export function useStudioStore(options: UseStudioStoreOptions) {
                 options.pageId(),
             );
 
-            if (!latest || latest.version_number <= versionNumber.value) {
+            if (
+                !latest ||
+                !Number.isInteger(latest.version_number) ||
+                latest.version_number <= versionNumber.value
+            ) {
                 return;
             }
 

@@ -8,8 +8,12 @@ import {
     stripSectionTypePrefix,
 } from './ids';
 
-function cloneJson<T>(value: T): T {
-    return JSON.parse(JSON.stringify(value)) as T;
+function cloneSettings(value: unknown): Record<string, unknown> {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+        return {};
+    }
+
+    return JSON.parse(JSON.stringify(value)) as Record<string, unknown>;
 }
 
 function serializeBlocksRecursive(
@@ -34,7 +38,7 @@ function serializeBlocksRecursive(
 
         const studioBlock: StudioBlock = {
             type: localType,
-            settings: cloneJson(childBlock.properties ?? {}),
+            settings: cloneSettings(childBlock.properties),
         };
 
         if (childBlock.disabled) {
@@ -97,7 +101,7 @@ export function editorPageToStudioPage(
 
         const section: StudioSection = {
             type: sectionType,
-            settings: cloneJson(sectionBlock.properties ?? {}),
+            settings: cloneSettings(sectionBlock.properties),
         };
 
         if (sectionBlock.disabled) {
