@@ -231,8 +231,8 @@ final class ListSettingType extends AbstractSettingType
                 $subType = is_string($subDef['type'] ?? null) ? $subDef['type'] : '';
 
                 if ($sanitizeUntrusted && is_string($subVal) && $subVal !== '') {
-                    if (in_array($subType, ['url', 'image', 'video'], true) && ! $this->urlValidator->isValid($subVal)) {
-                        $subVal = '';
+                    if (in_array($subType, ['url', 'image', 'video'], true)) {
+                        $subVal = $this->urlValidator->isValid($subVal) ? $subVal : '';
                     } elseif ($context->richTextSanitizer->containsDisallowedMarkup($subVal)) {
                         $subVal = $context->richTextSanitizer->sanitize($subVal);
                     }
@@ -266,8 +266,8 @@ final class ListSettingType extends AbstractSettingType
                 continue;
             }
 
-            if ($key === 'url' && is_string($val) && $val !== '' && ! $this->urlValidator->isValid($val)) {
-                $row[$key] = '';
+            if ($key === 'url' && is_string($val)) {
+                $row[$key] = $this->urlValidator->isValid($val) ? $val : '';
             } elseif (is_string($val) && $val !== '' && $context->richTextSanitizer->containsDisallowedMarkup($val)) {
                 $row[$key] = $context->richTextSanitizer->sanitize($val);
             } elseif ($key === 'links' && is_array($val)) {

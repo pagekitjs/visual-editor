@@ -6,6 +6,7 @@ use Closure;
 use Illuminate\Support\Facades\Route;
 use Orchestra\Testbench\TestCase;
 use PagekitStudio\Contracts\PageStore;
+use PagekitStudio\Contracts\RenderContextProvider;
 use PagekitStudio\Contracts\TenantContext;
 use PagekitStudio\Contracts\ThemeSettingsStore;
 use PagekitStudio\Data\StoredPage;
@@ -58,6 +59,33 @@ final class MinimumViableHostTest extends TestCase
     protected function defineRoutes($router): void
     {
         Route::studio(prefix: 'studio-api', middleware: [], namePrefix: 'studio.api.');
+    }
+
+    public function test_bootstrap_link_categories_use_picker_overrides(): void
+    {
+        $this->app->instance(RenderContextProvider::class, new class implements RenderContextProvider
+        {
+            public function context(TenantContext $tenant, StoredPage $page): array
+            {
+                return [];
+            }
+
+            public function pickers(TenantContext $tenant, StoredPage $page): array
+            {
+                return ['products' => [['id' => 'original', 'url' => '/products/'.$page->id]]];
+            }
+        });
+
+        $original = Studio::editor('page-home')->toArray();
+        $overridden = Studio::editor('page-home', overrides: [
+            'pickers' => ['products' => [['id' => 'override', 'url' => '/products/override']]],
+        ])->toArray();
+        $originalCategories = array_column($original['linkCategories'], 'items', 'id');
+        $overriddenCategories = array_column($overridden['linkCategories'], 'items', 'id');
+
+        $this->assertSame(['/products/page-home'], array_column($originalCategories['products'], 'url'));
+        $this->assertSame(['/products/override'], array_column($overriddenCategories['products'], 'url'));
+        $this->assertSame(['/'], array_column($overriddenCategories['pages'], 'url'));
     }
 
     public function test_minimum_viable_host_passes_entire_studio_api_and_editor_bootstrap_flow(): void

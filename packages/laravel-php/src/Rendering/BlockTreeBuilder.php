@@ -160,7 +160,7 @@ final class BlockTreeBuilder
             }
         }
 
-        $fallbackLines = is_string($rawSettings['fallback_links'] ?? null) ? trim($rawSettings['fallback_links']) : '';
+        $fallbackLines = is_string($hydratedSettings['fallback_links'] ?? null) ? trim($hydratedSettings['fallback_links']) : '';
 
         if ($fallbackLines === '') {
             return $hydratedSettings;

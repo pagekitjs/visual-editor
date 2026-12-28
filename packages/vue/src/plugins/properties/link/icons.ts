@@ -78,7 +78,9 @@ export function defaultIconForCategory(categoryId?: string): LinkIconName {
 
     const key = categoryId.toLowerCase().trim().replace(/-/g, '_');
 
-    return CATEGORY_ICON_MAP[key] ?? 'link';
+    return Object.prototype.hasOwnProperty.call(CATEGORY_ICON_MAP, key)
+        ? CATEGORY_ICON_MAP[key]
+        : 'link';
 }
 
 /**

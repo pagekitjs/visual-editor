@@ -24,7 +24,7 @@ const EXCLUDED_PICKER_KINDS = new Set(['media', 'menu', 'menus']);
 export function humanizeCategoryLabel(id: string): string {
     const key = id.toLowerCase().trim().replace(/-/g, '_');
 
-    if (CATEGORY_LABELS[key]) {
+    if (Object.prototype.hasOwnProperty.call(CATEGORY_LABELS, key)) {
         return CATEGORY_LABELS[key];
     }
 
@@ -44,7 +44,7 @@ export function isExternalUrl(url: string): boolean {
 
 /**
  * Determine whether a typed query looks like a direct link/URL the user wants to apply
- * (e.g., `https://...`, `http://...`, `/about`, `#section`, `mailto:...`, `tel:...`, or `example.com`).
+ * (e.g., `https://...`, `http://...`, `/about`, `../about`, `#section`, `mailto:...`, `tel:...`, or `example.com`).
  */
 export function isLikelyCustomUrl(input: string): boolean {
     const trimmed = input.trim();
@@ -54,7 +54,7 @@ export function isLikelyCustomUrl(input: string): boolean {
     }
 
     if (
-        /^(https?:\/\/|mailto:|tel:|\/|#|\?)/i.test(trimmed)
+        /^(https?:\/\/|mailto:|tel:|\.{1,2}\/|\/|#|\?)/i.test(trimmed)
     ) {
         return true;
     }

@@ -105,6 +105,26 @@ describe('Link picker utilities & SVG icon safety', () => {
         expect(categories[1]?.items[0]?.url).toBe('/proto');
     });
 
+    test('uses fallback labels and link icons for inherited category keys', () => {
+        const pickers = Object.fromEntries(
+            ['constructor', '__proto__'].map((id) => [
+                id,
+                [{ id: 'contact', label: 'Contact', url: '/contact' }],
+            ]),
+        );
+
+        const categories = buildLinkCategories(undefined, pickers);
+        expect(categories.map((category) => category.label)).toEqual([
+            'Constructor',
+            ' Proto ',
+        ]);
+        for (const category of categories) {
+            expect(resolveLinkIconSvg(undefined, category.id)).toBe(
+                BUILTIN_LINK_ICONS.link,
+            );
+        }
+    });
+
     test('merges explicit linkCategories and legacy pickers without duplicates', () => {
         const categories = buildLinkCategories(
             [
@@ -171,6 +191,11 @@ describe('Link picker utilities & SVG icon safety', () => {
         expect(isExternalUrl('https://facebook.com/pagekit')).toBe(true);
         expect(isExternalUrl('/collections/all')).toBe(false);
         expect(isLikelyCustomUrl('example.com/shop')).toBe(true);
+        for (const url of ['./contact', '../contact']) {
+            expect(isLikelyCustomUrl(url)).toBe(true);
+            expect(normalizeCustomUrl(url)).toBe(url);
+        }
+        expect(isLikelyCustomUrl('Contact')).toBe(false);
         expect(normalizeCustomUrl('example.com/shop')).toBe(
             'https://example.com/shop',
         );

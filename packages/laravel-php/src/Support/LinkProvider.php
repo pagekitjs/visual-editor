@@ -61,7 +61,11 @@ final class LinkProvider implements TenantLinkProvider
         private readonly RenderContextProvider $contextProvider = new NullRenderContextProvider,
     ) {}
 
-    public function categories(TenantContext $tenant, ?StoredPage $page = null): array
+    /**
+     * @param  array<string, array<int, array<string, mixed>>>|null  $pickerOverrides  Effective bootstrap pickers when supplied by the caller.
+     * @return list<LinkCategory>
+     */
+    public function categories(TenantContext $tenant, ?StoredPage $page = null, ?array $pickerOverrides = null): array
     {
         $categories = [];
 
@@ -75,8 +79,8 @@ final class LinkProvider implements TenantLinkProvider
             );
         }
 
-        foreach ($this->pickerLinkCategories($tenant, $page) as $category) {
-            if (! isset($categories[$category->id])) {
+        foreach ($this->pickerLinkCategories($tenant, $page, $pickerOverrides) as $category) {
+            if ($pickerOverrides !== null || ! isset($categories[$category->id])) {
                 $categories[$category->id] = $category;
             }
         }
@@ -158,22 +162,16 @@ final class LinkProvider implements TenantLinkProvider
     }
 
     /**
+     * @param  array<string, array<int, array<string, mixed>>>|null  $rawPickers
      * @return list<LinkCategory>
      */
-    private function pickerLinkCategories(TenantContext $tenant, ?StoredPage $page = null): array
+    private function pickerLinkCategories(TenantContext $tenant, ?StoredPage $page = null, ?array $rawPickers = null): array
     {
-        $referencePage = $page;
-
-        if ($referencePage === null) {
-            $pages = $this->pages?->list($tenant) ?? [];
-            $referencePage = $pages[0] ?? null;
+        if ($rawPickers === null) {
+            $referencePage = $page ?? ($this->pages?->list($tenant)[0] ?? null);
+            $rawPickers = $referencePage === null ? [] : $this->contextProvider->pickers($tenant, $referencePage);
         }
 
-        if ($referencePage === null) {
-            return [];
-        }
-
-        $rawPickers = $this->contextProvider->pickers($tenant, $referencePage);
         $categories = [];
 
         foreach ($rawPickers as $kind => $entries) {

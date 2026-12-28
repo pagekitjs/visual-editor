@@ -540,7 +540,7 @@ final class LinkProviderAndListFieldTest extends TestCase
             list: static fn (): array => [],
             resolve: static fn (string $id, HydrationContext $ctx): array => [
                 ['label' => '<script>x</script>Safe', 'url' => 'javascript:alert(1)', 'tenant' => $ctx->tenant?->id()],
-                ['label' => 'Second', 'url' => '/second', 'tenant' => $ctx->tenant?->id()],
+                ['label' => 'Second', 'url' => 'https://example.com/?one=1&two=2', 'tenant' => $ctx->tenant?->id()],
                 ['label' => 'Third', 'url' => '/third', 'tenant' => $ctx->tenant?->id()],
             ],
         );
@@ -595,7 +595,15 @@ final class LinkProviderAndListFieldTest extends TestCase
         $this->assertSame('tenant-42', $hydrated['nav'][0]['tenant']);
         $this->assertSame('', $hydrated['nav'][0]['url']);
         $this->assertStringNotContainsString('<script>', $hydrated['nav'][0]['label']);
-        $this->assertSame('/second', $hydrated['nav'][1]['url']);
+        $this->assertSame('https://example.com/?one=1&two=2', $hydrated['nav'][1]['url']);
+        $untyped = $hydrator->hydrate(
+            ['nav' => ['$source' => 'items:main']],
+            [['id' => 'nav', 'type' => 'list']],
+            [],
+            $context,
+        );
+        $this->assertSame('', $untyped['nav'][0]['url']);
+        $this->assertSame('https://example.com/?one=1&two=2', $untyped['nav'][1]['url']);
 
         // Theme-level dynamic list settings also hydrate inside ThemeRuntime / Liquid
         $themesRoot = dirname(__DIR__).'/resources/themes';
@@ -667,6 +675,10 @@ final class LinkProviderAndListFieldTest extends TestCase
                                 'fallback_links' => "Legacy Home|/legacy-home\nLegacy Docs|/legacy-docs",
                             ],
                         ],
+                        'm_bound' => [
+                            'type' => 'menu',
+                            'settings' => ['fallback_links' => '@theme.settings.legacy_links'],
+                        ],
                         'm_empty' => [
                             'type' => 'menu',
                             'settings' => [
@@ -676,7 +688,7 @@ final class LinkProviderAndListFieldTest extends TestCase
                             ],
                         ],
                     ],
-                    'block_order' => ['m_legacy', 'm_empty'],
+                    'block_order' => ['m_legacy', 'm_bound', 'm_empty'],
                 ],
             ],
             'order' => ['h1'],
@@ -688,7 +700,8 @@ final class LinkProviderAndListFieldTest extends TestCase
             themeVersion: '1.0.0',
             themeDigest: 'test-legacy',
             themeFilesPath: $themesRoot.'/default',
-            themeSettingsSchema: [],
+            themeSettingsSchema: ['settings' => [['id' => 'legacy_links', 'type' => 'textarea']]],
+            settings: ['legacy_links' => 'Bound Contact|/bound-contact'],
             page: ['schema_version' => '2.0', 'layout' => 'page', 'sections' => [], 'order' => []],
             regions: ['header' => $legacyRegion],
             tenant: $tenant,
@@ -696,6 +709,7 @@ final class LinkProviderAndListFieldTest extends TestCase
 
         $this->assertStringContainsString('Legacy Home', $result->html);
         $this->assertStringContainsString('/legacy-home', $result->html);
+        $this->assertStringContainsString('href="/bound-contact"', $result->html);
         $this->assertStringNotContainsString('Should Not Render', $result->html);
     }
 

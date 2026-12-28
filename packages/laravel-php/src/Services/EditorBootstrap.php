@@ -98,7 +98,9 @@ final class EditorBootstrap
         $resolvedLinkProvider = $this->linkProvider ?? new LinkProvider($this->pages, $this->contextProvider);
         $linkCategories = $overrides['linkCategories'] ?? array_map(
             static fn (LinkCategory $category): array => $category->toArray(),
-            $resolvedLinkProvider->categories($tenant, $page),
+            $resolvedLinkProvider instanceof LinkProvider
+                ? $resolvedLinkProvider->categories($tenant, $page, $overrides['pickers'] ?? null)
+                : $resolvedLinkProvider->categories($tenant, $page),
         );
         $dynamicSourceCategories = $overrides['dynamicSourceCategories'] ?? array_map(
             static fn (DynamicSourceCategory $category): array => $category->toArray(),
