@@ -1,7 +1,7 @@
 {
     "type": "quote",
     "name": "Quote / Testimonial",
-    "description": "Bricknet testimonial or editorial pull-quote card with author attribution.",
+    "description": "Astra testimonial or editorial pull-quote card with author attribution.",
     "category": "Content",
     "settings": [
         {
@@ -10,7 +10,7 @@
             "label": "Highlight quote (optional)",
             "group": "Content",
             "inline": true,
-            "default": "\"Bricknet exceeded all expectations. Our home turned out better than we dreamed!\""
+            "default": "\"Astra exceeded all expectations. Our home turned out better than we dreamed!\""
         },
         {
             "id": "body",

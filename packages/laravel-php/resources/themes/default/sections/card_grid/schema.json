@@ -1,7 +1,7 @@
 {
     "type": "card_grid",
     "name": "Card Grid",
-    "description": "Reusable Bricknet section header paired with a 1-4 column grid for Services, Pricing, Team, Featured Projects, or Related Projects.",
+    "description": "Reusable Astra section header paired with a 1-4 column grid for Services, Pricing, Team, Featured Projects, or Related Projects.",
     "category": "Sections",
     "ai": {
         "purpose": "Section header plus responsive card grid accepting service_card, pricing_tier, team_member, project_card, value_card, or any @theme block",

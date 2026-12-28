@@ -26,7 +26,9 @@
   <div class="bn-drawer__backdrop" data-bn-drawer-close></div>
   <div class="bn-drawer__panel">
     <div class="bn-drawer__top">
-      <a href="/" class="bn-logo"><img src="{{ logo_color }}" alt="{{ workspace.name | default: 'Bricknet' }}" width="164" height="32"></a>
+      <a href="/" class="bn-logo"
+        ><img src="{{ logo_color }}" alt="{{ workspace.name | default: 'Astra' }}" width="164" height="32"
+      ></a>
       <button type="button" class="bn-drawer__close" data-bn-drawer-close aria-label="Close mobile menu">
         {% render 'icon-svg', name: 'close', size: 24 %}
       </button>
@@ -41,7 +43,12 @@
     </nav>
     {%- if section.settings.mobile_cta_label != blank -%}
       <div class="bn-drawer__bottom">
-        <a href="{{ section.settings.mobile_cta_url | default: '/contact' }}" class="bn-btn bn-btn--outline-dark bn-btn--full">{{ section.settings.mobile_cta_label }}</a>
+        <a
+          href="{{ section.settings.mobile_cta_url | default: '/contact' }}"
+          class="bn-btn bn-btn--outline-dark bn-btn--full"
+        >
+          {{- section.settings.mobile_cta_label -}}
+        </a>
       </div>
     {%- endif -%}
   </div>

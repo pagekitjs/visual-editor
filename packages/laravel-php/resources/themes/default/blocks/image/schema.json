@@ -1,7 +1,7 @@
 {
     "type": "image",
     "name": "Image",
-    "description": "Responsive image block with Bricknet aspect ratio presets and optional caption.",
+    "description": "Responsive image block with Astra aspect ratio presets and optional caption.",
     "category": "Media",
     "settings": [
         {

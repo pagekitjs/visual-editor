@@ -1,7 +1,7 @@
 {
     "type": "project_card",
     "name": "Project Card",
-    "description": "Versatile Bricknet project showcase card supporting featured slide, recent slide, dark grid, and filterable portfolio layouts.",
+    "description": "Versatile Astra project showcase card supporting featured slide, recent slide, dark grid, and filterable portfolio layouts.",
     "category": "Cards",
     "settings": [
         {

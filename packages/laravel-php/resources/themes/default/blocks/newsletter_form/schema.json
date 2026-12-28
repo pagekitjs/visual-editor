@@ -1,7 +1,7 @@
 {
     "type": "newsletter_form",
     "name": "Newsletter Form",
-    "description": "Bricknet inline email subscription box with embedded orange submit button.",
+    "description": "Astra inline email subscription box with embedded orange submit button.",
     "category": "Forms",
     "settings": [
         {

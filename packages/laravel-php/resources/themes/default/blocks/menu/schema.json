@@ -1,7 +1,7 @@
 {
     "type": "menu",
     "name": "Navigation Menu",
-    "description": "Navigation links supporting Bricknet glass pill nav, inline nav, or footer columns.",
+    "description": "Navigation links supporting Astra glass pill nav, inline nav, or footer columns.",
     "category": "Navigation",
     "settings": [
         {

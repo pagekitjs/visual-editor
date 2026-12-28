@@ -1,7 +1,7 @@
 {
     "type": "cta_banner",
     "name": "CTA Banner",
-    "description": "Bricknet closing CTA supporting Centered Slate Banner (1 or 2 buttons) and Split Light-Orange 50/50 Media CTA.",
+    "description": "Astra closing CTA supporting Centered Slate Banner (1 or 2 buttons) and Split Light-Orange 50/50 Media CTA.",
     "category": "Sections",
     "ai": {
         "purpose": "High-impact call-to-action banner in centered slate or split light-orange media style",

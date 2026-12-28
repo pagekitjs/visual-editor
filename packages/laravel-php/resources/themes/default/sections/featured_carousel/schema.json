@@ -1,7 +1,7 @@
 {
     "type": "featured_carousel",
     "name": "Showcase Carousel",
-    "description": "Zero-dependency interactive slider supporting Bricknet Featured Projects (numbered bars), Testimonials (2-up + arrows), and Recent Works.",
+    "description": "Zero-dependency interactive slider supporting Astra Featured Projects (numbered bars), Testimonials (2-up + arrows), and Recent Works.",
     "category": "Sections",
     "ai": {
         "purpose": "Interactive carousel for featured projects, client testimonials, or recent work showcases",
@@ -92,7 +92,7 @@
             "settings": { "badge": "Testimonials", "heading": "What Our Clients Say", "subtitle": "Hear from those who've built with us and see how we brought their visions to life.", "mode": "slides", "pagination_style": "dots", "show_arrows": true, "section_background_color": { "palette": "background" } },
             "blocks": [
                 { "type": "quote", "settings": { "author": "Emily Santos", "role": "Residential Client" } },
-                { "type": "quote", "settings": { "headline": "\"From consultation to handover, their team was responsive, professional, and reliable.\"", "body": "Bricknet expertly managed our office complex construction, meeting deadlines and maintaining high craftsmanship.", "author": "Mark Li", "role": "Commercial Developer" } }
+                { "type": "quote", "settings": { "headline": "\"From consultation to handover, their team was responsive, professional, and reliable.\"", "body": "Astra expertly managed our office complex construction, meeting deadlines and maintaining high craftsmanship.", "author": "Mark Li", "role": "Commercial Developer" } }
             ]
         }
     ]

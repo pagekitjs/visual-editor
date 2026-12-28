@@ -38,12 +38,12 @@
                             "type": "grid",
                             "settings": { "columns": 2, "column_gap": 32, "row_gap": 24 },
                             "blocks": {
-                                "ci_email": { "type": "contact_info_item", "settings": { "label": "Message Us", "value": "contact@bricknetbuilds.com", "variant": "stacked" } },
-                                "ci_phone": { "type": "contact_info_item", "settings": { "label": "Call Us", "value": "(555) 483-2190", "variant": "stacked" } }
+                                "ci_email": { "type": "contact_info_item", "settings": { "label": "Message Us", "value": "contact@astratheme.com", "variant": "stacked" } },
+                                "ci_phone": { "type": "contact_info_item", "settings": { "label": "Call Us", "value": "+1 (234) 567-8901", "variant": "stacked" } }
                             },
                             "block_order": ["ci_email", "ci_phone"]
                         },
-                        "ci_loc": { "type": "contact_info_item", "settings": { "label": "Location", "value": "82 Westfield Industrial Blvd, San Diego, CA 92101", "variant": "split-row" } },
+                        "ci_loc": { "type": "contact_info_item", "settings": { "label": "Location", "value": "14428 Olde Port Square, Chester, VA 23831", "variant": "split-row" } },
                         "ci_hours": { "type": "contact_info_item", "settings": { "label": "Business Hours", "value": "Monday - Friday, 8:00 AM - 6:00 PM\nSaturday: 9:00 AM - 2:00 PM\nSunday: Closed", "variant": "split-row" } }
                     },
                     "block_order": ["cd_badge", "cd_head", "cd_sub", "cd_top_row", "ci_loc", "ci_hours"]

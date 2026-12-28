@@ -1,7 +1,7 @@
 {
     "type": "blog_showcase",
     "name": "Blog Showcase",
-    "description": "Bricknet Insights & Updates section with centered header and 2-column layout for featured and compact blog_card blocks.",
+    "description": "Astra Insights & Updates section with centered header and 2-column layout for featured and compact blog_card blocks.",
     "category": "Sections",
     "ai": {
         "purpose": "Blog and editorial updates showcase pairing a featured article column with compact article rows",

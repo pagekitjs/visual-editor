@@ -1,7 +1,7 @@
 {
     "type": "faq",
     "name": "FAQ Accordion",
-    "description": "Bricknet centered header paired with numbered collapsible faq_item blocks.",
+    "description": "Astra centered header paired with numbered collapsible faq_item blocks.",
     "category": "Sections",
     "ai": {
         "purpose": "Expandable numbered FAQ accordion list",
@@ -34,7 +34,7 @@
     "blocks": [{ "type": "faq_item" }, { "type": "@theme" }],
     "presets": [
         {
-            "name": "Bricknet FAQs",
+            "name": "Astra FAQs",
             "blocks": [
                 { "type": "faq_item", "settings": { "number": "01", "question": "What areas do you serve?" } },
                 { "type": "faq_item", "settings": { "number": "02", "question": "How early should I contact you for a new project?" } },

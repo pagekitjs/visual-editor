@@ -1,7 +1,7 @@
 {
     "type": "contact_form",
     "name": "Contact Form",
-    "description": "Bricknet project inquiry form with customizable fields, project type options, and submit CTA.",
+    "description": "Astra project inquiry form with customizable fields, project type options, and submit CTA.",
     "category": "Forms",
     "settings": [
         {

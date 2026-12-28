@@ -29,7 +29,7 @@
     "blocks": [{ "type": "partner_logo" }, { "type": "@theme" }],
     "presets": [
         {
-            "name": "Bricknet Partner Logos",
+            "name": "Astra Partner Logos",
             "blocks": [
                 { "type": "partner_logo", "settings": { "image": "/_theme/default/assets/images/logo-01-2x.webp", "alt": "Partner 01" } },
                 { "type": "partner_logo", "settings": { "image": "/_theme/default/assets/images/logo-02-2x.webp", "alt": "Partner 02" } },

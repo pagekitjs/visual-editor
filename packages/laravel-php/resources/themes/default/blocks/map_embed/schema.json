@@ -17,7 +17,7 @@
             "type": "text",
             "label": "Accessible map title",
             "group": "Content",
-            "default": "Bricknet Office Location"
+            "default": "Astra Office Location"
         },
         {
             "id": "height",

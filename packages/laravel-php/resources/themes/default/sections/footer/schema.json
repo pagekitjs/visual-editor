@@ -1,7 +1,7 @@
 {
     "type": "footer",
     "name": "Footer",
-    "description": "Bricknet dark navy multi-column footer with brand/newsletter column, navigation columns, and legal bar.",
+    "description": "Astra dark navy multi-column footer with brand/newsletter column, navigation columns, and legal bar.",
     "category": "Chrome",
     "ai": {
         "purpose": "Bottom site footer with logo, newsletter signup, multi-column links, and copyright bar",
@@ -13,7 +13,7 @@
             "type": "text",
             "label": "Copyright notice",
             "group": "Content",
-            "default": "© 2025 Bricknet. All Rights Reserved"
+            "default": "© 2025 Astra. All Rights Reserved"
         },
         {
             "id": "legal_label",
@@ -60,9 +60,9 @@
     ],
     "presets": [
         {
-            "name": "Pagekit Studio Footer",
+            "name": "Astra Footer",
             "settings": {
-                "copyright": "© 2025 Pagekit Studio. All Rights Reserved",
+                "copyright": "© 2026 Pagekit Studio. All Rights Reserved",
                 "legal_label": "Privacy Policy & Terms of Use"
             }
         }

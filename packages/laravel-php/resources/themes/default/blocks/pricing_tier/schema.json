@@ -1,7 +1,7 @@
 {
     "type": "pricing_tier",
     "name": "Pricing Package",
-    "description": "Bricknet pricing package card with dark-navy hover inversion, CTA, and feature checklist.",
+    "description": "Astra pricing package card with dark-navy hover inversion, CTA, and feature checklist.",
     "category": "Cards",
     "settings": [
         {

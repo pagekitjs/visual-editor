@@ -1,7 +1,7 @@
 {
     "type": "badge",
     "name": "Badge",
-    "description": "Bricknet pill label with solid, outline, or hero dot indicator styles.",
+    "description": "Astra pill label with solid, outline, or hero dot indicator styles.",
     "category": "Content",
     "settings": [
         {

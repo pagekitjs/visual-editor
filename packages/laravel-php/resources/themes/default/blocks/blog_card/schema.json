@@ -1,7 +1,7 @@
 {
     "type": "blog_card",
     "name": "Blog Article Card",
-    "description": "Bricknet blog article card in featured (with cover image) or compact list variant.",
+    "description": "Astra blog article card in featured (with cover image) or compact list variant.",
     "category": "Cards",
     "settings": [
         {

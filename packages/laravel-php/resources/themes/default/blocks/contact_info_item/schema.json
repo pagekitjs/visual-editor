@@ -18,7 +18,7 @@
             "label": "Value (one line per entry)",
             "group": "Content",
             "required": true,
-            "default": "contact@bricknetbuilds.com"
+            "default": "contact@astratheme.com"
         },
         {
             "id": "variant",

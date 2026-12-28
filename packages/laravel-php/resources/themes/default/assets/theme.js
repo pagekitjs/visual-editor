@@ -1,5 +1,5 @@
 /**
- * Pagekit Studio — Default (Bricknet) Theme Runtime
+ * Pagekit Studio — Default (Astra) Theme Runtime
  * Zero external dependencies; loaded with CSP nonce in layouts/page.liquid.
  */
 (() => {

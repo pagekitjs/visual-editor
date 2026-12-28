@@ -1,11 +1,11 @@
 {
     "type": "columns",
     "name": "Columns Split",
-    "description": "Responsive two-column split section with configurable ratios for Why Bricknet, Work Process, Our Story, Contact, and Project Details.",
+    "description": "Responsive two-column split section with configurable ratios for Why Astra, Work Process, Our Story, Contact, and Project Details.",
     "category": "Layout",
     "ai": {
         "purpose": "Two-column split layout accepting nested group/grid/card/form blocks with configurable column proportions",
-        "use_when": "Side-by-side content such as Why Bricknet, Our Work Process, Our Story, Contact Details + Form, or Project Details sidebar + prose"
+        "use_when": "Side-by-side content such as Why Astra, Our Work Process, Our Story, Contact Details + Form, or Project Details sidebar + prose"
     },
     "settings": [
         {

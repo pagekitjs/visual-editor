@@ -13,7 +13,7 @@
                 "layout_gap": 28
             },
             "blocks": {
-                "ab_badge": { "type": "badge", "settings": { "text": "About Bricknet", "variant": "hero-dot-light" } },
+                "ab_badge": { "type": "badge", "settings": { "text": "About Astra", "variant": "hero-dot-light" } },
                 "ab_title": { "type": "heading", "settings": { "text": "Building with Integrity, Precision, and Purpose", "heading_tag": "h1", "typography_preset": "h1", "alignment": "center", "max_width": 1120 } },
                 "ab_sub": { "type": "text", "settings": { "content": "<p>Discover the people, principles, and craft behind every structure we deliver.</p>", "alignment": "center", "max_width": 750 } }
             },
@@ -40,7 +40,7 @@
             "type": "columns",
             "settings": { "ratio": "42-58", "column_gap": 48 },
             "blocks": {
-                "story_img": { "type": "image", "settings": { "image": "/_theme/default/assets/images/picture-story-2x.webp", "alt": "Bricknet architectural story" } },
+                "story_img": { "type": "image", "settings": { "image": "/_theme/default/assets/images/picture-story-2x.webp", "alt": "Astra architectural story" } },
                 "story_body": {
                     "type": "group",
                     "settings": { "direction": "column", "align": "flex-start", "gap": 24 },
@@ -66,7 +66,7 @@
                 "section_background_color": { "palette": "foreground" }
             },
             "blocks": {
-                "vid1": { "type": "video", "settings": { "url": "https://www.youtube.com/embed/nIOUg5TV5Uc", "title": "Bricknet Construction Introduction Video" } }
+                "vid1": { "type": "video", "settings": { "url": "https://www.youtube.com/embed/nIOUg5TV5Uc", "title": "Astra Construction Introduction Video" } }
             },
             "block_order": ["vid1"]
         },

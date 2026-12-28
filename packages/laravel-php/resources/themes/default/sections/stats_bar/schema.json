@@ -1,7 +1,7 @@
 {
     "type": "stats_bar",
     "name": "About & Stats Bar",
-    "description": "Bricknet statement header with badge, accented headline, optional CTA, and KPI stat items row.",
+    "description": "Astra statement header with badge, accented headline, optional CTA, and KPI stat items row.",
     "category": "Sections",
     "ai": {
         "purpose": "Editorial intro statement paired with key company metrics (e.g. Home About Us or About Lucky Numbers)",

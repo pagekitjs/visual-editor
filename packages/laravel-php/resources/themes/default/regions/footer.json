@@ -5,7 +5,7 @@
         "main_footer": {
             "type": "footer",
             "settings": {
-                "copyright": "© 2025 Bricknet. All Rights Reserved",
+                "copyright": "© 2026 Astra. All Rights Reserved",
                 "legal_label": "Privacy Policy & Terms of Use",
                 "legal_url": "#",
                 "section_background_color": { "palette": "foreground" }
@@ -15,7 +15,7 @@
                     "type": "group",
                     "settings": { "direction": "column", "gap": 36 },
                     "blocks": {
-                        "f_logo": { "type": "logo", "settings": { "variant": "footer", "url": "/", "alt": "Bricknet" } },
+                        "f_logo": { "type": "logo", "settings": { "variant": "footer", "url": "/", "alt": "Astra" } },
                         "f_nl": {
                             "type": "newsletter_form",
                             "settings": {

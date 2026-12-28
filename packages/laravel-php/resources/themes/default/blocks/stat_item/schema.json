@@ -1,7 +1,7 @@
 {
     "type": "stat_item",
     "name": "Stat Metric",
-    "description": "KPI metric displaying a large figure and label in Bricknet top-border or side-divider style.",
+    "description": "KPI metric displaying a large figure and label in Astra top-border or side-divider style.",
     "category": "Data",
     "settings": [
         {

@@ -1,7 +1,7 @@
 {
     "type": "portfolio_filter",
     "name": "Filterable Portfolio",
-    "description": "Bricknet project gallery with live category filter tabs, search input, and 2-column grid of project_card blocks.",
+    "description": "Astra project gallery with live category filter tabs, search input, and 2-column grid of project_card blocks.",
     "category": "Sections",
     "ai": {
         "purpose": "Interactive filterable and searchable project portfolio grid",
@@ -48,7 +48,7 @@
     "blocks": [{ "type": "project_card" }, { "type": "@theme" }],
     "presets": [
         {
-            "name": "Bricknet Project Portfolio",
+            "name": "Astra Project Portfolio",
             "blocks": [
                 { "type": "project_card", "settings": { "variant": "portfolio-card", "title": "Skyline Residence", "category": "Residential Construction", "category_slug": "residential-construction", "image": "/_theme/default/assets/images/picture-portfolio-00-2x.webp" } },
                 { "type": "project_card", "settings": { "variant": "portfolio-card", "title": "Pacific Trade Hub", "category": "Commercial Construction", "category_slug": "commercial-construction", "image": "/_theme/default/assets/images/picture-portfolio-02-2x.webp" } }
