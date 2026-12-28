@@ -1,19 +1,15 @@
 {%- doc -%}
-  Renders navigation link items from a MenuDrop or fallback comma/pipe list.
+  Renders navigation link items from a `list` setting (manual items or hydrated dynamic menu source).
 {%- enddoc -%}
 {%- if items and items.size > 0 -%}
   <ul class="bn-menu__list">
     {%- for item in items -%}
-      <li class="bn-menu__item">
-        <a
-          href="{{ item.url | default: '#' }}"
-          class="bn-menu__link{% if item.active or item.current %} is-active{% endif %}"
-          {% if item.current or item.active %}aria-current="page"{% endif %}
-          {% if item.new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
-        >
-          {{ item.title }}
-        </a>
-      </li>
+      {%- assign item_label = item.label | default: item.title -%}
+      {%- if item_label != blank -%}
+        <li class="bn-menu__item">
+          <a href="{{ item.url | default: '#' | escape }}" class="bn-menu__link{% if item.active or item.current %} is-active{% endif %}"{% if item.current or item.active %} aria-current="page"{% endif %}{% if item.new_tab %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item_label | escape }}</a>
+        </li>
+      {%- endif -%}
     {%- endfor -%}
   </ul>
 {%- endif -%}

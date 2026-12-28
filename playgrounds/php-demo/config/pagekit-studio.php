@@ -1,7 +1,5 @@
 <?php
 
-use App\Studio\Drops\DemoDropProvider;
-
 return [
     /*
     |--------------------------------------------------------------------------
@@ -46,6 +44,11 @@ return [
     |--------------------------------------------------------------------------
     | Theme Assets Path & Asset Contributors
     |--------------------------------------------------------------------------
+    |
+    | Set `theme_assets_path` to an absolute directory containing themes or a
+    | single theme's `assets/` files. When null, ThemeAssetController resolves
+    | assets via `ThemeStorage` or `resources/themes/{theme}/assets`.
+    |
     */
     'theme_assets_path' => null,
     'asset_contributors' => [],
@@ -86,14 +89,50 @@ return [
     | Custom Liquid Drop Providers (optional)
     |--------------------------------------------------------------------------
     */
-    'drop_providers' => [
-        DemoDropProvider::class,
+    'drop_providers' => [],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Dynamic Backend Data Source Providers (optional)
+    |--------------------------------------------------------------------------
+    |
+    | Classes implementing `PagekitStudio\Contracts\DynamicSourceProvider`
+    | exposed to `list` property fields via the database icon picker.
+    |
+    */
+    'dynamic_sources' => [],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Liquid Sandbox Resource Limits
+    |--------------------------------------------------------------------------
+    */
+    'liquid' => [
+        'limits' => [
+            'render_length_limit' => 524_288,
+            'render_score_limit' => 50_000,
+            'assign_score_limit' => 262_144,
+            'cumulative_render_score_limit' => 250_000,
+            'cumulative_assign_score_limit' => 1_048_576,
+            'intermediate_bytes_limit' => 2_097_152,
+            'collection_size_limit' => 1_000,
+            'render_time_limit_ms' => 5_000,
+        ],
     ],
 
     /*
     |--------------------------------------------------------------------------
     | Page Save & Publish Validation Modes
     |--------------------------------------------------------------------------
+    |
+    | Controls how `PageService` handles validation during visual editor saves
+    | and publishing. Supported values:
+    | - 'sanitize' (default for drafts): auto-repairs minor structural drift and
+    |   sanitizes unsafe HTML/URLs/CSS in-place without blocking saves (422).
+    | - 'draft': blocks structural & security errors (422); schema rules warn.
+    | - 'strict': enforces full theme schema compliance (422 on any violation).
+    | - 'off' (or false): skips PageValidator/PageSanitizer (Liquid still escapes).
+    |
     */
     'validation' => [
         'draft_mode' => env('STUDIO_VALIDATION_DRAFT_MODE', 'sanitize'),

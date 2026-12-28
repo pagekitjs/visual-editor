@@ -1,0 +1,20 @@
+{%- comment -%}Render navigation from saved regions that predate the list setting.{%- endcomment -%}
+{%- assign resolved_menu = menus[legacy_settings.menu] -%}
+{%- if resolved_menu and resolved_menu.links.size > 0 -%}
+  {% render 'menu-items', items: resolved_menu.links %}
+{%- elsif legacy_settings.fallback_links != blank -%}
+  {%- assign rows = legacy_settings.fallback_links | split: '
+' -%}
+  <ul class="bn-menu__list">
+    {%- for row in rows -%}
+      {%- assign parts = row | split: '|' -%}
+      {%- assign lbl = parts[0] | strip -%}
+      {%- assign href = parts[1] | default: '#' | strip -%}
+      {%- if lbl != blank -%}
+        <li class="bn-menu__item">
+          <a href="{{ href | safe_link_url | escape }}" class="bn-menu__link">{{ lbl | escape }}</a>
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  </ul>
+{%- endif -%}

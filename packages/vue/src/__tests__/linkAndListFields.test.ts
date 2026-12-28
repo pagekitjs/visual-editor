@@ -20,6 +20,7 @@ import {
     normalizeDynamicSourceConfig,
     resolveListItemTitle,
 } from '../plugins/properties/list';
+import { computeFixedPopoverPosition } from '../plugins/properties/popoverPosition';
 
 describe('Link picker utilities & SVG icon safety', () => {
     test('resolves Shopify-style default icons by category', () => {
@@ -482,5 +483,35 @@ describe('HTTP bridge listLinks & listDynamicSources', () => {
         shouldFail = false;
         expect(await regionSync.flush()).toBe(true);
         expect(regionSync.isDirty.value).toBe(false);
+    });
+});
+
+describe('Fixed teleported popover positioning', () => {
+    test('anchors below trigger when viewport has space and clamps horizontally', () => {
+        const result = computeFixedPopoverPosition(
+            { top: 120, bottom: 156, left: 980, right: 1004, width: 24 },
+            { width: 1024, height: 800 },
+            { width: 248, align: 'right', estimatedHeight: 290 },
+        );
+
+        expect(result.placement).toBe('bottom');
+        expect(result.style.position).toBe('fixed');
+        expect(result.style.top).toBe('160px');
+        expect(result.style.left).toBe('756px');
+        expect(result.style.width).toBe('248px');
+        expect(result.style.zIndex).toBe(9999);
+    });
+
+    test('flips above trigger when near bottom of viewport and matches anchor width', () => {
+        const result = computeFixedPopoverPosition(
+            { top: 680, bottom: 716, left: 720, right: 980, width: 260 },
+            { width: 1024, height: 800 },
+            { matchAnchorWidth: true, align: 'left', estimatedHeight: 280 },
+        );
+
+        expect(result.placement).toBe('top');
+        expect(result.style.bottom).toBe('124px');
+        expect(result.style.left).toBe('720px');
+        expect(result.style.width).toBe('260px');
     });
 });

@@ -27,6 +27,7 @@ const emit = defineEmits<{
 
 const expandedIndex = ref<number | null>(null);
 const dynamicPopoverOpen = ref(false);
+const dynamicAnchorRef = ref<HTMLDivElement | null>(null);
 const lastManualItems = ref<ListItemRecord[] | null>(null);
 
 const label = computed(() => asString(props.field.label, 'Items'));
@@ -207,6 +208,7 @@ function handleDisconnectSource(): void {
 
                 <div
                     v-if="dynamicConfig.allow"
+                    ref="dynamicAnchorRef"
                     class="pk-list-field__ds-anchor"
                 >
                     <button
@@ -232,6 +234,7 @@ function handleDisconnectSource(): void {
                         v-if="dynamicPopoverOpen"
                         :config="dynamicConfig"
                         :current-source="connectedSource?.$source ?? null"
+                        :anchor-el="dynamicAnchorRef"
                         @select="handleConnectSource"
                         @close="dynamicPopoverOpen = false"
                     />

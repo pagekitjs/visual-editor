@@ -37,7 +37,6 @@ const activeCategoryId = ref<string | null>(null);
 const isTyping = ref(false);
 const draftText = ref('');
 const loadingItems = ref(false);
-const placement = ref<'bottom' | 'top'>('bottom');
 const fetchedItems = ref<LinkItem[] | null>(null);
 
 let activeController: AbortController | null = null;
@@ -93,18 +92,6 @@ const canOpenExternal = computed(() => {
 const hasClearableValue = computed(
     () => (isTyping.value ? draftText.value.length > 0 : current.value.length > 0),
 );
-
-function updatePlacement(): void {
-    const el = rootRef.value;
-
-    if (!el || typeof window === 'undefined') {
-        return;
-    }
-
-    const rect = el.getBoundingClientRect();
-    const spaceBelow = window.innerHeight - rect.bottom;
-    placement.value = spaceBelow < 270 && rect.top > spaceBelow ? 'top' : 'bottom';
-}
 
 function abortPending(): void {
     if (searchTimer) {
@@ -175,7 +162,6 @@ async function fetchCategoryLinks(
 }
 
 function openPopover(): void {
-    updatePlacement();
     open.value = true;
 }
 
@@ -322,7 +308,10 @@ function handleKeydown(event: KeyboardEvent): void {
 function handleInputFocusOut(event: FocusEvent): void {
     const next = event.relatedTarget as Node | null;
 
-    if (next && rootRef.value?.contains(next)) {
+    if (
+        next &&
+        (rootRef.value?.contains(next) || popoverRef.value?.containsNode(next))
+    ) {
         return;
     }
 
@@ -330,10 +319,13 @@ function handleInputFocusOut(event: FocusEvent): void {
 }
 
 function handleClickOutside(event: MouseEvent): void {
+    const target = event.target as Node | null;
+
     if (
         open.value &&
-        rootRef.value &&
-        !rootRef.value.contains(event.target as Node)
+        target &&
+        !rootRef.value?.contains(target) &&
+        !popoverRef.value?.containsNode(target)
     ) {
         closePopover(true);
     }
@@ -444,7 +436,7 @@ onBeforeUnmount(() => {
                     :loading="loadingItems"
                     :query="isTyping ? draftText : ''"
                     :current-url="current"
-                    :placement="placement"
+                    :anchor-el="rootRef"
                     @select-category="handleSelectCategory"
                     @select-item="handleSelectItem"
                     @select-custom="handleSelectCustom"
