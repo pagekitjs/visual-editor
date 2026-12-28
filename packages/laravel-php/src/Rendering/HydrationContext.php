@@ -28,6 +28,7 @@ final class HydrationContext
         public readonly RenderRequest $request,
         public readonly RichTextSanitizer $richTextSanitizer,
         private readonly ?MenuResolver $menuResolver = null,
+        private readonly DynamicSourceRegistry $dynamicSources = new DynamicSourceRegistry,
     ) {}
 
     public function resolveMenu(string $handle): MenuDrop
@@ -47,5 +48,15 @@ final class HydrationContext
         }
 
         return $this->menuCache[$handle] ??= MenuDrop::empty($handle);
+    }
+
+    /**
+     * Resolve a `<category>:<id>` dynamic list source reference into normalized items.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function resolveDynamicSource(string $sourceRef): array
+    {
+        return $this->dynamicSources->resolveReference($sourceRef, $this);
     }
 }

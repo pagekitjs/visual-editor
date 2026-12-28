@@ -15,8 +15,10 @@ use PagekitStudio\Blocks\BlockRegistry;
 use PagekitStudio\Blocks\Contracts\BlockSource;
 use PagekitStudio\Blocks\Contracts\DefinesBlock;
 use PagekitStudio\Blocks\Sources\ConfigBlockSource;
+use PagekitStudio\Contracts\DynamicSourceProvider;
 use PagekitStudio\Contracts\HostBlock;
 use PagekitStudio\Contracts\TenantContext;
+use PagekitStudio\Data\DynamicSourceItem;
 use PagekitStudio\Data\RenderRequest;
 use PagekitStudio\Data\StudioBootstrap;
 use PagekitStudio\Liquid\Contracts\DropProvider;
@@ -24,6 +26,8 @@ use PagekitStudio\Liquid\Contracts\LiquidExtension;
 use PagekitStudio\Liquid\Drops\DropRegistry;
 use PagekitStudio\Liquid\HostBlockRegistry;
 use PagekitStudio\Liquid\LiquidExtensionRegistry;
+use PagekitStudio\Rendering\DynamicSourceRegistry;
+use PagekitStudio\Rendering\HydrationContext;
 use PagekitStudio\Services\EditorBootstrap;
 use PagekitStudio\Settings\SettingType;
 use PagekitStudio\Settings\SettingTypeRegistry;
@@ -41,6 +45,7 @@ final class StudioManager
         private readonly SettingTypeRegistry $settingTypes = new SettingTypeRegistry,
         private readonly ?EditorBootstrap $editorBootstrap = null,
         private readonly ?TenantContext $tenantContext = null,
+        private readonly DynamicSourceRegistry $dynamicSources = new DynamicSourceRegistry,
     ) {}
 
     /**
@@ -164,6 +169,43 @@ final class StudioManager
         return $this->settingTypes;
     }
 
+    /**
+     * Register a class-based `DynamicSourceProvider` for `list` field backend data binding.
+     */
+    public function registerDynamicSource(DynamicSourceProvider $provider): void
+    {
+        $this->dynamicSources->register($provider);
+    }
+
+    /**
+     * Register a closure-backed dynamic list data source category.
+     *
+     * @param  Closure(TenantContext, string): list<DynamicSourceItem>  $list
+     * @param  Closure(string, HydrationContext): list<array<string, mixed>>  $resolve
+     */
+    public function dynamicSource(
+        string $id,
+        string $label,
+        Closure $list,
+        Closure $resolve,
+        ?string $kind = null,
+        ?string $icon = null,
+    ): void {
+        $this->dynamicSources->define(
+            id: $id,
+            label: $label,
+            list: $list,
+            resolve: $resolve,
+            kind: $kind,
+            icon: $icon,
+        );
+    }
+
+    public function dynamicSources(): DynamicSourceRegistry
+    {
+        return $this->dynamicSources;
+    }
+
     public function registry(): BlockRegistry
     {
         return $this->registry;
@@ -181,6 +223,8 @@ final class StudioManager
      *     endpoints?: array<string, string|null>,
      *     themePresets?: array<int, array<string, mixed>>,
      *     pickers?: array<string, array<int, array<string, mixed>>>,
+     *     linkCategories?: array<int, array<string, mixed>>,
+     *     dynamicSourceCategories?: array<int, array<string, mixed>>,
      *     config?: array<string, mixed>,
      * }  $overrides
      */

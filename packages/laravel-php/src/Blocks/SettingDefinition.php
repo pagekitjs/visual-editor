@@ -8,6 +8,8 @@ final readonly class SettingDefinition
 {
     /**
      * @param  array<int, string|array{label: string, value: string}>|null  $options
+     * @param  array<int, array<string, mixed>>|null  $itemSchema
+     * @param  bool|array<string, mixed>|null  $dynamicSource
      */
     public function __construct(
         public string $id,
@@ -31,6 +33,12 @@ final readonly class SettingDefinition
         public ?string $entityKind = null,
         public bool $inline = false,
         public bool $multiline = false,
+        public ?array $itemSchema = null,
+        public ?string $itemLabel = null,
+        public ?string $addLabel = null,
+        public ?int $minItems = null,
+        public ?int $maxItems = null,
+        public bool|array|null $dynamicSource = null,
     ) {}
 
     /**
@@ -62,6 +70,12 @@ final readonly class SettingDefinition
             entityKind: isset($data['entity_kind']) ? (string) $data['entity_kind'] : (isset($data['entityKind']) ? (string) $data['entityKind'] : null),
             inline: (bool) ($data['inline'] ?? false),
             multiline: (bool) ($data['multiline'] ?? false),
+            itemSchema: is_array($data['item_schema'] ?? null) ? $data['item_schema'] : null,
+            itemLabel: isset($data['item_label']) ? (string) $data['item_label'] : null,
+            addLabel: isset($data['add_label']) ? (string) $data['add_label'] : null,
+            minItems: isset($data['min_items']) && is_numeric($data['min_items']) ? (int) $data['min_items'] : null,
+            maxItems: isset($data['max_items']) && is_numeric($data['max_items']) ? (int) $data['max_items'] : null,
+            dynamicSource: is_bool($data['dynamic_source'] ?? null) || is_array($data['dynamic_source'] ?? null) ? $data['dynamic_source'] : null,
         );
     }
 
@@ -151,6 +165,30 @@ final readonly class SettingDefinition
 
         if ($this->multiline) {
             $out['multiline'] = true;
+        }
+
+        if ($this->itemSchema !== null) {
+            $out['item_schema'] = $this->itemSchema;
+        }
+
+        if ($this->itemLabel !== null) {
+            $out['item_label'] = $this->itemLabel;
+        }
+
+        if ($this->addLabel !== null) {
+            $out['add_label'] = $this->addLabel;
+        }
+
+        if ($this->minItems !== null) {
+            $out['min_items'] = $this->minItems;
+        }
+
+        if ($this->maxItems !== null) {
+            $out['max_items'] = $this->maxItems;
+        }
+
+        if ($this->dynamicSource !== null) {
+            $out['dynamic_source'] = $this->dynamicSource;
         }
 
         return $out;

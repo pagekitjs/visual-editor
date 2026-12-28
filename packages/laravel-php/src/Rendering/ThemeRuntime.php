@@ -48,6 +48,7 @@ final class ThemeRuntime
         private readonly LiquidExtensionRegistry $liquidExtensions = new LiquidExtensionRegistry,
         private readonly FontCatalog $fontCatalog = new FontCatalog,
         private readonly TemplateCache $templateCache = new TemplateCache,
+        private readonly DynamicSourceRegistry $dynamicSourceRegistry = new DynamicSourceRegistry,
     ) {}
 
     public function open(RenderRequest $request, ?ResourceLimits $resourceLimits = null): RenderRun
@@ -87,6 +88,7 @@ final class ThemeRuntime
             request: $request,
             richTextSanitizer: $this->richTextSanitizer,
             menuResolver: $this->menuResolver,
+            dynamicSources: $this->dynamicSourceRegistry,
         );
 
         $baseRegisters = [

@@ -48,7 +48,7 @@
             "settings": { "sticky": true, "surface_style": "transparent" },
             "blocks": [
                 { "type": "logo", "settings": { "variant": "adaptive" } },
-                { "type": "menu", "settings": { "menu": "main-menu", "layout": "pill-glass" } },
+                { "type": "menu", "settings": { "layout": "pill-glass" } },
                 { "type": "button", "settings": { "label": "Let's Talk!", "url": "/contact", "variant": "header-cta", "show_arrow": false } }
             ]
         }

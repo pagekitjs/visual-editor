@@ -4,6 +4,7 @@ namespace PagekitStudio\Pages;
 
 use PagekitStudio\Data\ValidationIssue;
 use PagekitStudio\Settings\Types\ColorSettingType;
+use PagekitStudio\Settings\Types\ListSettingType;
 
 /**
  * Non-blocking sanitizer & structural normalizer for `ValidationMode::Sanitize`.
@@ -50,11 +51,11 @@ final class PageSanitizer
 
             $sectionType = is_string($section['type'] ?? null) ? $section['type'] : '';
             $sectionSchema = $sectionType !== '' ? ($sectionSchemas[$sectionType] ?? null) : null;
-            $settingTypes = $this->indexSettingTypes(is_array($sectionSchema['settings'] ?? null) ? $sectionSchema['settings'] : []);
+            $settingDefs = $this->indexSettingDefinitions(is_array($sectionSchema['settings'] ?? null) ? $sectionSchema['settings'] : []);
 
             $section['settings'] = $this->sanitizeSettings(
                 is_array($section['settings'] ?? null) ? $section['settings'] : [],
-                $settingTypes,
+                $settingDefs,
                 "/sections/{$sectionId}/settings",
                 $warnings,
             );
@@ -125,12 +126,12 @@ final class PageSanitizer
 
             $blockType = is_string($block['type'] ?? null) ? $block['type'] : '';
             $blockSchema = $blockType !== '' ? ($blockSchemaMap[$blockType] ?? null) : null;
-            $settingTypes = $this->indexSettingTypes(is_array($blockSchema['settings'] ?? null) ? $blockSchema['settings'] : []);
+            $settingDefs = $this->indexSettingDefinitions(is_array($blockSchema['settings'] ?? null) ? $blockSchema['settings'] : []);
 
             $blockPath = "{$containerPath}/blocks/{$blockId}";
             $block['settings'] = $this->sanitizeSettings(
                 is_array($block['settings'] ?? null) ? $block['settings'] : [],
-                $settingTypes,
+                $settingDefs,
                 "{$blockPath}/settings",
                 $warnings,
             );
@@ -157,23 +158,30 @@ final class PageSanitizer
 
     /**
      * @param  array<string, mixed>  $settings
-     * @param  array<string, string>  $settingTypes
+     * @param  array<string, array<string, mixed>>  $settingDefs
      * @param  list<ValidationIssue>  $warnings
      * @return array<string, mixed>
      */
     private function sanitizeSettings(
         array $settings,
-        array $settingTypes,
+        array $settingDefs,
         string $basePath,
         array &$warnings,
     ): array {
         foreach ($settings as $key => $value) {
-            if (! is_string($value) || $value === '') {
+            $path = "{$basePath}/{$key}";
+            $def = $settingDefs[$key] ?? null;
+            $type = is_string($def['type'] ?? null) ? $def['type'] : '';
+
+            if ($type === 'list' && is_array($value)) {
+                $settings[$key] = $this->sanitizeListSetting($value, $def, $path, $warnings);
+
                 continue;
             }
 
-            $path = "{$basePath}/{$key}";
-            $type = $settingTypes[$key] ?? '';
+            if (! is_string($value) || $value === '') {
+                continue;
+            }
 
             if (in_array($type, ['url', 'image', 'video'], true)) {
                 if (! $this->urlValidator->isValid($value)) {
@@ -215,6 +223,57 @@ final class PageSanitizer
     }
 
     /**
+     * @param  array<mixed, mixed>  $value
+     * @param  array<string, mixed>  $def
+     * @param  list<ValidationIssue>  $warnings
+     * @return array<mixed, mixed>
+     */
+    private function sanitizeListSetting(
+        array $value,
+        array $def,
+        string $path,
+        array &$warnings,
+    ): array {
+        if (ListSettingType::isDynamicSourceRef($value)) {
+            $source = is_string($value['$source'] ?? null) ? trim($value['$source']) : '';
+
+            if (preg_match(ListSettingType::SOURCE_REF_PATTERN, $source) !== 1) {
+                $warnings[] = new ValidationIssue(
+                    path: "{$path}/\$source",
+                    rule: 'sanitized_dynamic_source',
+                    message: 'Cleared invalid dynamic source reference.',
+                );
+
+                return [];
+            }
+
+            if (isset($value['label']) && is_string($value['label']) && $this->richTextSanitizer->containsDisallowedMarkup($value['label'])) {
+                $value['label'] = $this->richTextSanitizer->sanitize($value['label']);
+                $warnings[] = new ValidationIssue(
+                    path: "{$path}/label",
+                    rule: 'sanitized_markup',
+                    message: 'Stripped disallowed HTML/script markup from dynamic source label.',
+                );
+            }
+
+            return $value;
+        }
+
+        $subDefs = $this->indexSettingDefinitions(is_array($def['item_schema'] ?? null) ? $def['item_schema'] : []);
+        $sanitized = [];
+
+        foreach (array_values($value) as $index => $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+
+            $sanitized[] = $this->sanitizeSettings($item, $subDefs, "{$path}/{$index}", $warnings);
+        }
+
+        return $sanitized;
+    }
+
+    /**
      * @param  array<string, mixed>  $map
      * @param  array<int, mixed>  $rawOrder
      * @return list<string>
@@ -243,15 +302,15 @@ final class PageSanitizer
 
     /**
      * @param  array<int, mixed>  $settingSchemas
-     * @return array<string, string>
+     * @return array<string, array<string, mixed>>
      */
-    private function indexSettingTypes(array $settingSchemas): array
+    private function indexSettingDefinitions(array $settingSchemas): array
     {
         $map = [];
 
         foreach ($settingSchemas as $def) {
             if (is_array($def) && is_string($def['id'] ?? null) && is_string($def['type'] ?? null)) {
-                $map[$def['id']] = $def['type'];
+                $map[$def['id']] = $def;
             }
         }
 

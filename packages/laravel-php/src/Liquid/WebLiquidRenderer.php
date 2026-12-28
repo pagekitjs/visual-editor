@@ -14,6 +14,7 @@ use PagekitStudio\Pages\RichTextSanitizer;
 use PagekitStudio\Rendering\BlockTreeBuilder;
 use PagekitStudio\Rendering\ComponentAssetLoader;
 use PagekitStudio\Rendering\ComponentRenderer;
+use PagekitStudio\Rendering\DynamicSourceRegistry;
 use PagekitStudio\Rendering\FontCatalog;
 use PagekitStudio\Rendering\LayoutRenderer;
 use PagekitStudio\Rendering\RegionRenderer;
@@ -59,6 +60,7 @@ class WebLiquidRenderer implements Renderer
         ?RenderPipeline $pipeline = null,
         string $tokensStyleId = 'studio-theme-tokens',
         string $defaultTitle = 'Site',
+        DynamicSourceRegistry $dynamicSourceRegistry = new DynamicSourceRegistry,
     ) {
         if ($pipeline !== null) {
             $this->pipeline = $pipeline;
@@ -84,6 +86,7 @@ class WebLiquidRenderer implements Renderer
                 liquidExtensions: $liquidExtensions,
                 fontCatalog: $fontCatalog,
                 templateCache: new TemplateCache,
+                dynamicSourceRegistry: $dynamicSourceRegistry,
             ),
             components: $components,
             regions: new RegionRenderer($components),

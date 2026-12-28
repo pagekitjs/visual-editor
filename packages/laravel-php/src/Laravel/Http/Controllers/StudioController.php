@@ -8,11 +8,17 @@ use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use PagekitStudio\Blocks\BlockRegistry;
 use PagekitStudio\Contracts\TenantContext;
+use PagekitStudio\Contracts\TenantLinkProvider;
 use PagekitStudio\Contracts\ThemeSettingsStore;
+use PagekitStudio\Data\DynamicSourceCategory;
+use PagekitStudio\Data\DynamicSourceItem;
+use PagekitStudio\Data\LinkCategory;
+use PagekitStudio\Data\LinkItem;
 use PagekitStudio\Data\ValidationIssue;
 use PagekitStudio\Exceptions\PageValidationException;
 use PagekitStudio\Laravel\Http\PreviewFrameResponseBuilder;
 use PagekitStudio\Laravel\Http\SectionEffectsResponseBuilder;
+use PagekitStudio\Rendering\DynamicSourceRegistry;
 use PagekitStudio\Services\PageService;
 use PagekitStudio\Services\PreviewService;
 
@@ -166,6 +172,84 @@ class StudioController extends Controller
 
         return response()->json([
             'settings' => $themeSettings->put($tenant, $validated['settings']),
+        ]);
+    }
+
+    /**
+     * Return link categories or refreshed items for a specific category, scoped to `$tenant`.
+     */
+    public function links(
+        Request $request,
+        TenantContext $tenant,
+        TenantLinkProvider $linkProvider,
+    ): JsonResponse {
+        $validated = $request->validate([
+            'category' => ['sometimes', 'nullable', 'string', 'max:64', 'regex:/^[a-zA-Z0-9_-]+$/'],
+            'q' => ['sometimes', 'nullable', 'string', 'max:120'],
+        ]);
+
+        $category = is_string($validated['category'] ?? null) ? trim($validated['category']) : '';
+        $query = is_string($validated['q'] ?? null) ? trim($validated['q']) : '';
+
+        if ($category !== '') {
+            $items = array_map(
+                static fn (LinkItem $item): array => $item->toArray(),
+                $linkProvider->links($tenant, $category, $query),
+            );
+
+            return response()->json([
+                'category' => $category,
+                'items' => $items,
+            ]);
+        }
+
+        $categories = array_map(
+            static fn (LinkCategory $cat): array => $cat->toArray(),
+            $linkProvider->categories($tenant),
+        );
+
+        return response()->json([
+            'categories' => $categories,
+        ]);
+    }
+
+    /**
+     * Return registered dynamic backend data source categories or items for `list` fields.
+     */
+    public function dynamicSources(
+        Request $request,
+        TenantContext $tenant,
+        DynamicSourceRegistry $dynamicSources,
+    ): JsonResponse {
+        $validated = $request->validate([
+            'category' => ['sometimes', 'nullable', 'string', 'max:64', 'regex:/^[a-zA-Z0-9_-]+$/'],
+            'kind' => ['sometimes', 'nullable', 'string', 'max:64', 'regex:/^[a-zA-Z0-9_-]+$/'],
+            'q' => ['sometimes', 'nullable', 'string', 'max:120'],
+        ]);
+
+        $category = is_string($validated['category'] ?? null) ? trim($validated['category']) : '';
+        $kind = is_string($validated['kind'] ?? null) && trim($validated['kind']) !== '' ? trim($validated['kind']) : null;
+        $query = is_string($validated['q'] ?? null) ? trim($validated['q']) : '';
+
+        if ($category !== '' || $query !== '') {
+            $items = array_map(
+                static fn (DynamicSourceItem $item): array => $item->toArray(),
+                $dynamicSources->list($tenant, $category, $kind, $query),
+            );
+
+            return response()->json([
+                'category' => $category !== '' ? $category : null,
+                'items' => $items,
+            ]);
+        }
+
+        $categories = array_map(
+            static fn (DynamicSourceCategory $cat): array => $cat->toArray(),
+            $dynamicSources->categories($kind),
+        );
+
+        return response()->json([
+            'categories' => $categories,
         ]);
     }
 }
