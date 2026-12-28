@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { mapSettingToPropertyField } from '../adapter/schemas';
 import { createHttpBridge } from '../bridge/createHttpBridge';
+import { createRegionSync } from '../core/regionSync';
 import {
     buildLinkCategories,
     BUILTIN_LINK_ICONS,
@@ -51,8 +52,57 @@ describe('Link picker utilities & SVG icon safety', () => {
             ),
         ).toBeNull();
         expect(
+            sanitizeSvgIcon(
+                '<svg><a href="&#106;avascript:alert(1)"><rect width="24" height="24"/></a></svg>',
+            ),
+        ).toBeNull();
+        expect(
+            sanitizeSvgIcon(
+                '<svg><a href="java&#9;script:alert(1)"><rect width="24" height="24"/></a></svg>',
+            ),
+        ).toBeNull();
+        expect(
+            sanitizeSvgIcon(
+                '<svg><a href="java\tscript:alert(1)"><rect width="24" height="24"/></a></svg>',
+            ),
+        ).toBeNull();
+        expect(
+            sanitizeSvgIcon(
+                '<svg><a xlink:href="data:text/html,<script>alert(1)</script>"></a></svg>',
+            ),
+        ).toBeNull();
+        expect(
             resolveLinkIconSvg('<svg><script>x</script></svg>', 'pages'),
         ).toBe(BUILTIN_LINK_ICONS.page);
+        expect(resolveLinkIconSvg('constructor', 'pages')).toBe(
+            BUILTIN_LINK_ICONS.page,
+        );
+    });
+
+    test('handles arbitrary category IDs like constructor and __proto__ safely with cache', () => {
+        const categories = buildLinkCategories(
+            [
+                {
+                    id: 'constructor',
+                    label: 'Custom Constructor',
+                    items: [{ id: '1', label: 'Item', url: '/item' }],
+                },
+                {
+                    id: '__proto__',
+                    label: 'Custom Proto',
+                    items: [{ id: '2', label: 'Proto', url: '/proto' }],
+                },
+            ],
+            {},
+            {},
+        );
+
+        expect(categories.map((c) => c.id)).toEqual([
+            'constructor',
+            '__proto__',
+        ]);
+        expect(categories[0]?.items[0]?.url).toBe('/item');
+        expect(categories[1]?.items[0]?.url).toBe('/proto');
     });
 
     test('merges explicit linkCategories and legacy pickers without duplicates', () => {
@@ -178,10 +228,21 @@ describe('List field schema mapping & dynamic source utilities', () => {
         ]);
     });
 
-    test('creates default items, resolves card titles, and filters dynamic source categories', () => {
+    test('creates default items without invalid empty strings for optional select/spacing subfields', () => {
         const schema = [
             { id: 'label', type: 'text', default: 'Link' },
             { id: 'url', type: 'link', default: '#' },
+            {
+                id: 'style',
+                type: 'select',
+                options: [
+                    { label: 'Primary', value: 'primary' },
+                    { label: 'Ghost', value: 'ghost' },
+                ],
+            },
+            { id: 'spacing', type: 'spacing' },
+            { id: 'note', type: 'textarea' },
+            { id: 'featured', type: 'boolean' },
         ];
         expect(createDefaultListItem([
             { id: 'size', type: 'select', options: [{ label: 'Small', value: 'small' }] },
@@ -189,7 +250,14 @@ describe('List field schema mapping & dynamic source utilities', () => {
         ])).toEqual({});
 
         const created = createDefaultListItem(schema);
-        expect(created).toEqual({ label: 'Link', url: '#' });
+        expect(created).toEqual({
+            label: 'Link',
+            url: '#',
+            note: '',
+            featured: false,
+        });
+        expect('style' in created).toBe(false);
+        expect('spacing' in created).toBe(false);
         expect(
             resolveListItemTitle({ label: 'About', url: '#' }, 'label', schema, 0),
         ).toBe('About');
@@ -314,5 +382,80 @@ describe('HTTP bridge listLinks & listDynamicSources', () => {
             '/studio/dynamic-sources?category=menu&kind=menu',
             '/studio/links?category=missing',
         ]);
+    });
+
+    test('preserves existing query params on endpoint overrides and forwards page_id', async () => {
+        const seenUrls: string[] = [];
+        const fetchImpl = (async (input: RequestInfo | URL) => {
+            seenUrls.push(String(input));
+
+            return new Response(JSON.stringify({ items: [] }), { status: 200 });
+        }) as unknown as typeof fetch;
+
+        const bridge = createHttpBridge({
+            endpoints: {
+                links: '/catalog/links?tenant=abc',
+                dynamicSources: '/catalog/sources?tenant=abc',
+            },
+            fetchImpl,
+        });
+
+        await bridge.listLinks?.({
+            category: 'pages',
+            query: 'home',
+            pageId: 'page-b',
+        });
+        await bridge.listDynamicSources?.({
+            category: 'menu',
+            kind: 'menu',
+        });
+
+        expect(seenUrls).toEqual([
+            '/catalog/links?tenant=abc&category=pages&q=home&page_id=page-b',
+            '/catalog/sources?tenant=abc&category=menu&kind=menu',
+        ]);
+    });
+
+    test('createRegionSync retains dirty state when onPersist resolves to false', async () => {
+        let shouldFail = true;
+        const regionSync = createRegionSync({
+            onPersist: async () => !shouldFail,
+        });
+
+        const basePage = {
+            regions: [{ id: 'header', name: 'Header', blocks: ['s1'] }],
+            blocks: {
+                s1: {
+                    id: 's1',
+                    type: 'section:header',
+                    properties: { sticky: true },
+                    children: [],
+                },
+            },
+        } as unknown as Parameters<typeof regionSync.syncIfChanged>[0];
+
+        const editedPage = {
+            regions: [{ id: 'header', name: 'Header', blocks: ['s1'] }],
+            blocks: {
+                s1: {
+                    id: 's1',
+                    type: 'section:header',
+                    properties: { sticky: false },
+                    children: [],
+                },
+            },
+        } as unknown as Parameters<typeof regionSync.syncIfChanged>[1];
+
+        regionSync.syncIfChanged(basePage, editedPage);
+        expect(regionSync.isDirty.value).toBe(true);
+
+        // Refused save must keep pending edits dirty for retry
+        expect(await regionSync.flush()).toBe(false);
+        expect(regionSync.isDirty.value).toBe(true);
+
+        // Subsequent successful save clears dirty flag
+        shouldFail = false;
+        expect(await regionSync.flush()).toBe(true);
+        expect(regionSync.isDirty.value).toBe(false);
     });
 });

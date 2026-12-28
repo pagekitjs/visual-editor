@@ -175,8 +175,10 @@ function removeItem(index: number): void {
 }
 
 function handleConnectSource(sourceRef: DynamicSourceRef): void {
-    if (Array.isArray(props.modelValue)) {
-        lastManualItems.value = items.value;
+    // Save the current manual array (even when empty) when leaving manual mode;
+    // preserve the existing snapshot when switching from one dynamic source to another.
+    if (!connectedSource.value) {
+        lastManualItems.value = [...items.value];
     }
 
     dynamicPopoverOpen.value = false;

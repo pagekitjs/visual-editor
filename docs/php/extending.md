@@ -56,7 +56,17 @@ Studio::dynamicSource(
             ->all();
     },
     resolve: function (string $id, HydrationContext $context): array {
-        $group = FaqGroup::query()->where('slug', $id)->with('items')->first();
+        // Always scope render-time queries to the rendering tenant (`$context->tenant`)
+        // so overlapping slugs can never leak records across tenants.
+        if ($context->tenant === null) {
+            return [];
+        }
+
+        $group = FaqGroup::query()
+            ->where('tenant_id', $context->tenant->id())
+            ->where('slug', $id)
+            ->with('items')
+            ->first();
 
         return $group?->items->map(fn ($item) => [
             'question' => $item->question,

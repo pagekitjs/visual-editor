@@ -143,6 +143,7 @@ final class PreviewService
             settings: $mergedSettings,
             context: array_merge($baseContext, $this->contextProvider->context($tenant, $page)),
             cspNonce: $cspNonce,
+            tenant: $tenant,
         );
     }
 

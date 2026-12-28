@@ -1,11 +1,11 @@
 <nav
   class="bn-menu bn-menu--{{ block.settings.layout | default: 'pill-glass' }}"
-  aria-label="{{ block.settings.heading | default: 'Primary navigation' }}"
+  aria-label="{{ block.settings.heading | default: 'Primary navigation' | escape }}"
   {{ block.editor_attributes }}
   style="{% render 'spacing-style', spacing: block.settings.spacing %}"
 >
   {%- if block.settings.heading != blank -%}
-    <h3 class="bn-menu__heading">{{ block.settings.heading }}</h3>
+    <h3 class="bn-menu__heading">{{ block.settings.heading | escape }}</h3>
   {%- endif -%}
   {%- if block.settings.menu_handle != nil -%}
     {% render 'menu-items', items: block.settings.menu_handle %}

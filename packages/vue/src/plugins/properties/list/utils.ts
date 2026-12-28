@@ -74,17 +74,17 @@ export function createDefaultListItem(
 
         if (sub.default !== undefined) {
             item[id] = JSON.parse(JSON.stringify(sub.default));
-        } else if (!sub.required) {
-            continue;
         } else if (sub.type === 'boolean') {
             item[id] = false;
         } else if (sub.type === 'number' || sub.type === 'range') {
             item[id] = typeof sub.min === 'number' ? sub.min : 0;
         } else if (sub.type === 'link') {
             item[id] = '#';
-        } else {
+        } else if (sub.type === 'text' || sub.type === 'textarea') {
             item[id] = '';
         }
+        // Omit other optional subfields (e.g. `select`, `spacing`, `align`, `media`)
+        // without defaults so we never emit enum- or type-invalid empty strings.
     }
 
     return item;
@@ -130,14 +130,15 @@ export function buildDynamicSourceCategories(
 ): NormalizedDynamicSourceCategory[] {
     const map = new Map<string, NormalizedDynamicSourceCategory>();
 
+    const hasOwn = (key: string): boolean =>
+        Object.prototype.hasOwnProperty.call(cachedItemsByCategory, key);
+
     for (const cat of explicitCategories ?? []) {
         if (!cat?.id) {
             continue;
         }
 
-        const cached = Object.prototype.hasOwnProperty.call(cachedItemsByCategory, cat.id)
-            ? cachedItemsByCategory[cat.id]
-            : undefined;
+        const cached = hasOwn(cat.id) ? cachedItemsByCategory[cat.id] : undefined;
         const items = cached ?? cat.items ?? [];
 
         map.set(cat.id, {
@@ -165,7 +166,7 @@ export function buildDynamicSourceCategories(
         }));
 
         if (existing) {
-            if (existing.items.length === 0 && !cachedItemsByCategory.menu) {
+            if (existing.items.length === 0 && !hasOwn('menu')) {
                 existing.items = mappedMenus;
             }
         } else {
@@ -174,7 +175,7 @@ export function buildDynamicSourceCategories(
                 label: 'Menus',
                 kind: 'menu',
                 icon: 'menu',
-                items: cachedItemsByCategory.menu ?? mappedMenus,
+                items: hasOwn('menu') ? cachedItemsByCategory.menu! : mappedMenus,
             });
         }
     }

@@ -49,6 +49,7 @@ final class ThemeRuntime
         private readonly FontCatalog $fontCatalog = new FontCatalog,
         private readonly TemplateCache $templateCache = new TemplateCache,
         private readonly DynamicSourceRegistry $dynamicSourceRegistry = new DynamicSourceRegistry,
+        private readonly SettingsHydrator $settingsHydrator = new SettingsHydrator,
     ) {}
 
     public function open(RenderRequest $request, ?ResourceLimits $resourceLimits = null): RenderRun
@@ -63,39 +64,49 @@ final class ThemeRuntime
         $tokenNamespace = $package->tokens();
         $tokens = $this->tokenResolver->resolve($settingsSchema, $request->settings, $tokenNamespace);
 
-        $requestPath = is_string($request->context['request_path'] ?? null)
-            ? $request->context['request_path']
-            : '/';
-        $hydrationContext = null;
-        /** @param array<string, string> $palette */
-        $makeHydrationContext = function (array $palette) use (&$hydrationContext, $request, $requestPath, $tokenNamespace): HydrationContext {
-            return $hydrationContext ??= new HydrationContext(
-                palette: $palette,
-                tokens: $tokenNamespace,
-                requestPath: $requestPath,
-                request: $request,
-                richTextSanitizer: $this->richTextSanitizer,
-                menuResolver: $this->menuResolver,
-                dynamicSources: $this->dynamicSourceRegistry,
-            );
-        };
-
-        $themeDrop = new ThemeDrop(
+        $initialThemeDrop = new ThemeDrop(
             id: $request->themeId,
             version: $request->themeVersion,
             digest: $request->themeDigest,
             settings: $tokens['values'],
             settingsSchema: $settingsSchema,
             tokens: $tokenNamespace,
-            resolveListSource: fn (string $source, array $palette): array => $makeHydrationContext($palette)->resolveDynamicSource($source),
         );
+
+        $requestPath = is_string($request->context['request_path'] ?? null)
+            ? $request->context['request_path']
+            : '/';
+
+        $hydrationContext = new HydrationContext(
+            palette: $initialThemeDrop->rawPalette(),
+            tokens: $tokenNamespace,
+            requestPath: $requestPath,
+            request: $request,
+            richTextSanitizer: $this->richTextSanitizer,
+            menuResolver: $this->menuResolver,
+            dynamicSources: $this->dynamicSourceRegistry,
+        );
+
+        $hydratedThemeSettings = $this->settingsHydrator->hydrateThemeSettings(
+            $tokens['values'],
+            $settingsSchema,
+            $hydrationContext,
+        );
+        $themeDrop = $hydratedThemeSettings !== $tokens['values']
+            ? new ThemeDrop(
+                id: $request->themeId,
+                version: $request->themeVersion,
+                digest: $request->themeDigest,
+                settings: $hydratedThemeSettings,
+                settingsSchema: $settingsSchema,
+                tokens: $tokenNamespace,
+            )
+            : $initialThemeDrop;
 
         $sharedDrops = array_merge(
             $this->dropRegistry->resolveForRequest($request),
             ['theme' => $themeDrop],
         );
-
-        $hydrationContext = $makeHydrationContext($themeDrop->rawPalette());
 
         $baseRegisters = [
             'theme_id' => $request->themeId,

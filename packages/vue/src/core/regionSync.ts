@@ -48,7 +48,12 @@ export function createRegionSync(options: RegionSyncOptions) {
         const regions = pendingRegions;
 
         try {
-            await options.onPersist({ regions });
+            const result = await options.onPersist({ regions });
+
+            if (result === false) {
+                return false;
+            }
+
             pendingRegions = null;
             isDirty.value = false;
 

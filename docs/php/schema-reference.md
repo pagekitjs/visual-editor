@@ -128,8 +128,8 @@ At render time, `ListSettingType::hydrate()` resolves both shapes into a normali
 <ul>
   {% for item in block.settings.menu_handle %}
     <li>
-      <a href="{{ item.url | default: '#' }}"{% if item.new_tab %} target="_blank" rel="noopener noreferrer"{% endif %}>
-        {{ item.label | default: item.title }}
+      <a href="{{ item.url | default: '#' | escape }}"{% if item.new_tab %} target="_blank" rel="noopener noreferrer"{% endif %}>
+        {{ item.label | default: item.title | escape }}
       </a>
     </li>
   {% endfor %}

@@ -3,6 +3,7 @@
 namespace PagekitStudio\Rendering;
 
 use PagekitStudio\Contracts\MenuResolver;
+use PagekitStudio\Contracts\TenantContext;
 use PagekitStudio\Data\RenderRequest;
 use PagekitStudio\Liquid\Drops\MenuDrop;
 use PagekitStudio\Pages\RichTextSanitizer;
@@ -19,6 +20,11 @@ final class HydrationContext
     private array $menuCache = [];
 
     /**
+     * Tenant owning the page being rendered (propagated from `RenderRequest::$tenant` when omitted).
+     */
+    public readonly ?TenantContext $tenant;
+
+    /**
      * @param  array<string, string>  $palette
      */
     public function __construct(
@@ -29,7 +35,10 @@ final class HydrationContext
         public readonly RichTextSanitizer $richTextSanitizer,
         private readonly ?MenuResolver $menuResolver = null,
         private readonly DynamicSourceRegistry $dynamicSources = new DynamicSourceRegistry,
-    ) {}
+        ?TenantContext $tenant = null,
+    ) {
+        $this->tenant = $tenant ?? $request->tenant;
+    }
 
     public function resolveMenu(string $handle): MenuDrop
     {

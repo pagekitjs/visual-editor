@@ -6,24 +6,31 @@ Standalone Vue 3.5+ visual theme & page studio package for Pagekit Studio, built
 
 ```vue
 <script setup lang="ts">
-import { PagekitStudio, createHttpBridge } from '@pagekitjs/visual-studio';
+import {
+    PagekitStudio,
+    createHttpBridge,
+    type PageListItem,
+} from '@pagekitjs/visual-studio';
 import '@pagekitjs/visual-studio/style.css';
 import { computed } from 'vue';
 
-const props = defineProps<{
-    studio: Record<string, any>;
-    backUrl: string; // The host application's page list URL.
-}>();
-
-function navigate(url: string): void {
-    window.location.assign(url);
-}
+const props = defineProps<{ studio: Record<string, any> }>();
 
 const bridge = computed(() =>
     createHttpBridge({
         baseUrl: props.studio.endpoints?.baseUrl ?? '/studio',
     }),
 );
+
+function handleNavigatePage(page: PageListItem): void {
+    if (page.edit_url) {
+        window.location.assign(page.edit_url);
+    }
+}
+
+function handleBack(): void {
+    window.location.assign('/dashboard');
+}
 </script>
 
 <template>
@@ -33,14 +40,15 @@ const bridge = computed(() =>
         :page="studio.page"
         :theme="studio.theme"
         :manifest="studio.manifest ?? null"
+        :theme-presets="studio.themePresets ?? []"
         :regions="studio.regions ?? {}"
         :pages="studio.pages ?? []"
         :pickers="studio.pickers ?? {}"
         :link-categories="studio.linkCategories ?? []"
         :dynamic-source-categories="studio.dynamicSourceCategories ?? []"
         :config="studio.config ?? {}"
-        @navigate-page="navigate"
-        @back="navigate(backUrl)"
+        @navigate-page="handleNavigatePage"
+        @back="handleBack"
     />
 </template>
 ```

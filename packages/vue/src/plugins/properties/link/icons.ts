@@ -110,6 +110,11 @@ export function sanitizeSvgIcon(raw: string): string | null {
         return null;
     }
 
+    // Reject href/xlink:href attributes so entity-encoded or whitespace-split schemes cannot execute on click.
+    if (/\b(?:xlink:)?href\s*=/i.test(trimmed)) {
+        return null;
+    }
+
     return trimmed;
 }
 
@@ -123,7 +128,7 @@ export function resolveLinkIconSvg(
     if (typeof icon === 'string' && icon.trim() !== '') {
         const trimmed = icon.trim();
 
-        if (trimmed in BUILTIN_LINK_ICONS) {
+        if (Object.prototype.hasOwnProperty.call(BUILTIN_LINK_ICONS, trimmed)) {
             return BUILTIN_LINK_ICONS[
                 trimmed as keyof typeof BUILTIN_LINK_ICONS
             ];

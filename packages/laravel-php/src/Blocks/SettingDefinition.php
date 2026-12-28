@@ -188,7 +188,10 @@ final readonly class SettingDefinition
         }
 
         if ($this->dynamicSource !== null) {
-            $out['dynamic_source'] = $this->dynamicSource === [] ? ['allow' => true] : $this->dynamicSource;
+            // Empty PHP array (`[]`) came from JSON `{}`; canonicalize to an enabled object so JSON re-encodes as an object, never `[]`.
+            $out['dynamic_source'] = $this->dynamicSource === []
+                ? ['allow' => true]
+                : $this->dynamicSource;
         }
 
         return $out;

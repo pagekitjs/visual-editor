@@ -104,14 +104,15 @@ export function buildLinkCategories(
 ): NormalizedLinkCategory[] {
     const map = new Map<string, NormalizedLinkCategory>();
 
+    const hasOwn = (key: string): boolean =>
+        Object.prototype.hasOwnProperty.call(cachedItemsByCategory, key);
+
     for (const cat of explicitCategories ?? []) {
         if (!cat?.id) {
             continue;
         }
 
-        const cached = Object.prototype.hasOwnProperty.call(cachedItemsByCategory, cat.id)
-            ? cachedItemsByCategory[cat.id]
-            : undefined;
+        const cached = hasOwn(cat.id) ? cachedItemsByCategory[cat.id] : undefined;
         const items = cached ?? cat.items ?? [];
 
         map.set(cat.id, {
@@ -159,12 +160,9 @@ export function buildLinkCategories(
               : normalizedKind;
 
         const existing = map.get(targetId);
-        const cached = Object.prototype.hasOwnProperty.call(cachedItemsByCategory, targetId)
-            ? cachedItemsByCategory[targetId]
-            : undefined;
 
         if (existing) {
-            if (existing.items.length === 0 && !cached) {
+            if (existing.items.length === 0 && !hasOwn(targetId)) {
                 existing.items = mappedItems;
             }
         } else {
@@ -172,7 +170,9 @@ export function buildLinkCategories(
                 id: targetId,
                 label: humanizeCategoryLabel(targetId),
                 icon: defaultIconForCategory(targetId),
-                items: cached ?? mappedItems,
+                items: hasOwn(targetId)
+                    ? cachedItemsByCategory[targetId]!
+                    : mappedItems,
             });
         }
     }

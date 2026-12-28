@@ -3,6 +3,7 @@
 namespace PagekitStudio\Settings\Types;
 
 use PagekitStudio\Data\ValidationIssue;
+use PagekitStudio\Pages\UrlSettingValidator;
 use PagekitStudio\Rendering\HydrationContext;
 use PagekitStudio\Settings\AbstractSettingType;
 use PagekitStudio\Settings\SettingContext;
@@ -21,6 +22,7 @@ final class ListSettingType extends AbstractSettingType
 
     public function __construct(
         private readonly SettingTypeRegistry $registry,
+        private readonly UrlSettingValidator $urlValidator = new UrlSettingValidator,
     ) {}
 
     public function name(): string
@@ -126,20 +128,22 @@ final class ListSettingType extends AbstractSettingType
 
             foreach ($subDefs as $subId => $subDef) {
                 $subPath = "{$itemPath}/{$subId}";
-
                 $exists = array_key_exists($subId, $item);
                 $subValue = $item[$subId] ?? null;
-                $default = $subDef['default'] ?? null;
-                $missingWithoutDefault = ! $exists && ($default === null || $default === '');
-                $explicitlyBlank = $exists && ($subValue === null || $subValue === '');
+                $hasDefault = array_key_exists('default', $subDef) && $subDef['default'] !== null && $subDef['default'] !== '';
 
-                if (($subDef['required'] ?? false) === true && ($missingWithoutDefault || $explicitlyBlank)) {
-                    $issues[] = new ValidationIssue($subPath, 'required', "List item field '{$subId}' is required.");
+                if (($subDef['required'] ?? false) === true) {
+                    $isMissingWithoutDefault = ! $exists && ! $hasDefault;
+                    $isExplicitlyBlank = $exists && ($subValue === null || $subValue === '');
 
-                    continue;
+                    if ($isMissingWithoutDefault || $isExplicitlyBlank) {
+                        $issues[] = new ValidationIssue($subPath, 'required', "List item field '{$subId}' is required.");
+
+                        continue;
+                    }
                 }
 
-                if ($subValue === null) {
+                if (! $exists || $subValue === null) {
                     continue;
                 }
 
@@ -175,29 +179,111 @@ final class ListSettingType extends AbstractSettingType
         if (self::isDynamicSourceRef($value)) {
             $source = is_string($value['$source'] ?? null) ? trim($value['$source']) : '';
 
-            return $source !== '' ? $context->resolveDynamicSource($source) : [];
+            if ($source === '') {
+                return [];
+            }
+
+            $resolved = $context->resolveDynamicSource($source);
+
+            return $this->hydrateItems($resolved, $definition, $context, sanitizeUntrusted: true);
         }
 
+        return $this->hydrateItems($value, $definition, $context, sanitizeUntrusted: false);
+    }
+
+    /**
+     * Hydrate list rows through `item_schema` and, for dynamic provider rows, enforce
+     * `max_items`, URL allowlisting, and markup sanitization before exposing them to Liquid.
+     *
+     * @param  array<mixed, mixed>  $rows
+     * @param  array<string, mixed>  $definition
+     * @return list<array<string, mixed>>
+     */
+    private function hydrateItems(
+        array $rows,
+        array $definition,
+        HydrationContext $context,
+        bool $sanitizeUntrusted,
+    ): array {
         $subDefs = $this->indexItemSchema($definition);
+        $maxItems = isset($definition['max_items']) && is_int($definition['max_items'])
+            ? min(self::MAX_ITEMS_HARD_CAP, max(1, $definition['max_items']))
+            : self::MAX_ITEMS_HARD_CAP;
         $hydrated = [];
 
-        foreach ($value as $item) {
+        foreach ($rows as $item) {
             if (! is_array($item)) {
                 continue;
+            }
+
+            if ($sanitizeUntrusted && count($hydrated) >= $maxItems) {
+                break;
             }
 
             $hydratedItem = $item;
 
             foreach ($subDefs as $subId => $subDef) {
-                if (array_key_exists($subId, $hydratedItem)) {
-                    $hydratedItem[$subId] = $this->registry->hydrate($hydratedItem[$subId], $subDef, $context);
+                if (! array_key_exists($subId, $hydratedItem)) {
+                    continue;
                 }
+
+                $subVal = $hydratedItem[$subId];
+                $subType = is_string($subDef['type'] ?? null) ? $subDef['type'] : '';
+
+                if ($sanitizeUntrusted && is_string($subVal) && $subVal !== '') {
+                    if (in_array($subType, ['url', 'image', 'video'], true) && ! $this->urlValidator->isValid($subVal)) {
+                        $subVal = '';
+                    } elseif ($context->richTextSanitizer->containsDisallowedMarkup($subVal)) {
+                        $subVal = $context->richTextSanitizer->sanitize($subVal);
+                    }
+                }
+
+                $hydratedItem[$subId] = $this->registry->hydrate($subVal, $subDef, $context);
+            }
+
+            if ($sanitizeUntrusted) {
+                $hydratedItem = $this->sanitizeDynamicRowExtras($hydratedItem, $subDefs, $context);
             }
 
             $hydrated[] = $hydratedItem;
         }
 
         return $hydrated;
+    }
+
+    /**
+     * Sanitize extra string fields (such as `url`, `title`, or nested `links`) supplied by dynamic providers
+     * that are not declared in `item_schema`.
+     *
+     * @param  array<string, mixed>  $row
+     * @param  array<string, array<string, mixed>>  $subDefs
+     * @return array<string, mixed>
+     */
+    private function sanitizeDynamicRowExtras(array $row, array $subDefs, HydrationContext $context): array
+    {
+        foreach ($row as $key => $val) {
+            if (array_key_exists($key, $subDefs)) {
+                continue;
+            }
+
+            if ($key === 'url' && is_string($val) && $val !== '' && ! $this->urlValidator->isValid($val)) {
+                $row[$key] = '';
+            } elseif (is_string($val) && $val !== '' && $context->richTextSanitizer->containsDisallowedMarkup($val)) {
+                $row[$key] = $context->richTextSanitizer->sanitize($val);
+            } elseif ($key === 'links' && is_array($val)) {
+                $nested = [];
+
+                foreach ($val as $child) {
+                    if (is_array($child)) {
+                        $nested[] = $this->sanitizeDynamicRowExtras($child, [], $context);
+                    }
+                }
+
+                $row[$key] = $nested;
+            }
+        }
+
+        return $row;
     }
 
     public function validationRules(array $definition): array

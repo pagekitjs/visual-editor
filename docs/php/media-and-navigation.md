@@ -13,10 +13,11 @@ use PagekitStudio\Contracts\TenantContext;
 use PagekitStudio\Contracts\TenantLinkProvider;
 use PagekitStudio\Data\LinkCategory;
 use PagekitStudio\Data\LinkItem;
+use PagekitStudio\Data\StoredPage;
 
 final class AppTenantLinkProvider implements TenantLinkProvider
 {
-    public function categories(TenantContext $tenant): array
+    public function categories(TenantContext $tenant, ?StoredPage $page = null): array
     {
         return [
             new LinkCategory(id: 'collections', label: 'Collections', icon: 'collection'),
@@ -28,7 +29,7 @@ final class AppTenantLinkProvider implements TenantLinkProvider
         ];
     }
 
-    public function links(TenantContext $tenant, string $category, string $query = ''): array
+    public function links(TenantContext $tenant, string $category, string $query = '', ?StoredPage $page = null): array
     {
         return match ($category) {
             'pages' => Page::query()
@@ -65,7 +66,7 @@ Implement `PagekitStudio\Contracts\MenuResolver` to resolve menu handles into `M
 ```liquid
 {% for item in block.settings.menu_handle %}
   <a
-    href="{{ item.url | default: '#' }}"
+    href="{{ item.url | default: '#' | escape }}"
     {% if item.current %}aria-current="page"{% endif %}
     {% if item.new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
   >

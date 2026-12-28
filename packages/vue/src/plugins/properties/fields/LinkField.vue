@@ -5,6 +5,7 @@ import { usePropertiesContext } from '../context';
 import {
     buildLinkCategories,
     isExternalUrl,
+    isLikelyCustomUrl,
     LinkIcon,
     LinkPickerPopover,
     normalizeCustomUrl,
@@ -23,7 +24,7 @@ const emit = defineEmits<{
     'update:modelValue': [value: string];
 }>();
 
-const { bridge, getPickers, getLinkCategories, linkItemsCache } =
+const { bridge, getPickers, getLinkCategories, getPageId, linkItemsCache } =
     usePropertiesContext();
 
 const rootRef = ref<HTMLDivElement | null>(null);
@@ -136,6 +137,7 @@ async function fetchCategoryLinks(
         const response = await bridge.listLinks({
             category: categoryId,
             query: query.trim() || undefined,
+            pageId: getPageId?.(),
             signal: controller.signal,
         });
 
@@ -177,8 +179,20 @@ function openPopover(): void {
     open.value = true;
 }
 
+function shouldCommitDraftAsCustomUrl(raw: string): boolean {
+    const trimmed = raw.trim();
+
+    return trimmed === '' || isLikelyCustomUrl(trimmed);
+}
+
 function closePopover(commitIfNeeded = false): void {
-    if (commitIfNeeded && isTyping.value && view.value === 'categories') {
+    // Only commit custom URL drafts from the root view; never commit category filter search text as a link.
+    if (
+        commitIfNeeded &&
+        view.value === 'categories' &&
+        isTyping.value &&
+        shouldCommitDraftAsCustomUrl(draftText.value)
+    ) {
         commitTypedValue(draftText.value);
     }
 
@@ -283,7 +297,12 @@ function handleKeydown(event: KeyboardEvent): void {
         event.preventDefault();
         const handled = popoverRef.value?.confirmHighlighted();
 
-        if (!handled && isTyping.value && view.value === 'categories') {
+        if (
+            !handled &&
+            view.value === 'categories' &&
+            isTyping.value &&
+            shouldCommitDraftAsCustomUrl(draftText.value)
+        ) {
             commitTypedValue(draftText.value);
             closePopover(false);
         }
@@ -298,6 +317,16 @@ function handleKeydown(event: KeyboardEvent): void {
             }
         }
     }
+}
+
+function handleInputFocusOut(event: FocusEvent): void {
+    const next = event.relatedTarget as Node | null;
+
+    if (next && rootRef.value?.contains(next)) {
+        return;
+    }
+
+    closePopover(true);
 }
 
 function handleClickOutside(event: MouseEvent): void {
@@ -375,6 +404,7 @@ onBeforeUnmount(() => {
                         "
                         class="pk-link-field__input"
                         @focus="handleFocus"
+                        @focusout="handleInputFocusOut"
                         @input="handleInput"
                         @keydown="handleKeydown"
                     />

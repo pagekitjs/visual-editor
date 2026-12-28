@@ -7,7 +7,7 @@
       {%- assign item_label = item.label | default: item.title -%}
       {%- if item_label != blank -%}
         <li class="bn-menu__item">
-          <a href="{{ item.url | default: '#' }}" class="bn-menu__link{% if item.active or item.current %} is-active{% endif %}"{% if item.current or item.active %} aria-current="page"{% endif %}{% if item.new_tab %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item_label }}</a>
+          <a href="{{ item.url | default: '#' | escape }}" class="bn-menu__link{% if item.active or item.current %} is-active{% endif %}"{% if item.current or item.active %} aria-current="page"{% endif %}{% if item.new_tab %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item_label | escape }}</a>
         </li>
       {%- endif -%}
     {%- endfor -%}

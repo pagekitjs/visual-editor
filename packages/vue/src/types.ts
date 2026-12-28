@@ -538,6 +538,7 @@ export interface StudioBridge {
     listLinks?(params?: {
         category?: string;
         query?: string;
+        pageId?: string;
         signal?: AbortSignal;
     }): Promise<
         | {

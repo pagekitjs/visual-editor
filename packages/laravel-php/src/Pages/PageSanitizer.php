@@ -179,6 +179,12 @@ final class PageSanitizer
                 continue;
             }
 
+            if (is_array($value)) {
+                $settings[$key] = $this->sanitizeUnknownArray($value, $path, $warnings);
+
+                continue;
+            }
+
             if (! is_string($value) || $value === '') {
                 continue;
             }
@@ -271,6 +277,56 @@ final class PageSanitizer
         }
 
         return $sanitized;
+    }
+
+    /**
+     * Defense-in-depth recursive sanitization for array settings when schema definitions are absent.
+     *
+     * @param  array<mixed, mixed>  $value
+     * @param  list<ValidationIssue>  $warnings
+     * @return array<mixed, mixed>
+     */
+    private function sanitizeUnknownArray(array $value, string $basePath, array &$warnings): array
+    {
+        if (ListSettingType::isDynamicSourceRef($value)) {
+            return $this->sanitizeListSetting($value, [], $basePath, $warnings);
+        }
+
+        foreach ($value as $k => $v) {
+            $path = "{$basePath}/{$k}";
+
+            if (is_array($v)) {
+                $value[$k] = $this->sanitizeUnknownArray($v, $path, $warnings);
+
+                continue;
+            }
+
+            if (! is_string($v) || $v === '') {
+                continue;
+            }
+
+            if (in_array(strtolower((string) $k), ['url', 'href', 'src'], true) && ! $this->urlValidator->isValid($v)) {
+                $value[$k] = '';
+                $warnings[] = new ValidationIssue(
+                    path: $path,
+                    rule: 'sanitized_url',
+                    message: 'Removed unsafe URL scheme from setting.',
+                );
+
+                continue;
+            }
+
+            if ($this->richTextSanitizer->containsDisallowedMarkup($v)) {
+                $value[$k] = $this->richTextSanitizer->sanitize($v);
+                $warnings[] = new ValidationIssue(
+                    path: $path,
+                    rule: 'sanitized_markup',
+                    message: 'Stripped disallowed HTML/script markup from setting.',
+                );
+            }
+        }
+
+        return $value;
     }
 
     /**

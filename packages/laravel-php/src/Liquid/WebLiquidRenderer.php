@@ -87,6 +87,7 @@ class WebLiquidRenderer implements Renderer
                 fontCatalog: $fontCatalog,
                 templateCache: new TemplateCache,
                 dynamicSourceRegistry: $dynamicSourceRegistry,
+                settingsHydrator: $hydrator,
             ),
             components: $components,
             regions: new RegionRenderer($components),

@@ -38,6 +38,7 @@ export interface PropertiesPluginOptions {
     getPickers?: () => PickerRegistry;
     getLinkCategories?: () => LinkCategory[];
     getDynamicSourceCategories?: () => DynamicSourceCategory[];
+    getPageId?: () => string | undefined;
     getPalette?: () => Record<string, string>;
     fonts?: FontOption[];
     /** Typed configuration options for the built-in Media Library modal and cropper. */
@@ -106,6 +107,7 @@ export function createPropertiesPlugin(
             getPickers,
             getLinkCategories,
             getDynamicSourceCategories,
+            getPageId: options.getPageId,
             linkItemsCache,
             dynamicSourcesCache,
             getPalette: options.getPalette,

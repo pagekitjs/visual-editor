@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import type { LinkItem } from '../../../types';
 import LinkIcon from './LinkIcon.vue';
 import type { LinkPickerView, NormalizedLinkCategory } from './types';
@@ -28,15 +28,7 @@ const emit = defineEmits<{
 }>();
 
 const highlightedIndex = ref(-1);
-const listRef = ref<HTMLElement | null>(null);
-
-watch(highlightedIndex, (index) => {
-    if (index >= 0) {
-        listRef.value
-            ?.querySelector('.pk-link-popover__row--highlighted')
-            ?.scrollIntoView({ block: 'nearest' });
-    }
-}, { flush: 'post' });
+const listRef = ref<HTMLDivElement | null>(null);
 
 const trimmedQuery = computed(() => props.query.trim());
 
@@ -128,8 +120,20 @@ function moveHighlight(delta: number): void {
         return;
     }
 
-    highlightedIndex.value =
-        (highlightedIndex.value + delta + total) % total;
+    if (highlightedIndex.value < 0) {
+        highlightedIndex.value = delta > 0 ? 0 : total - 1;
+    } else {
+        highlightedIndex.value =
+            (highlightedIndex.value + delta + total) % total;
+    }
+
+    void nextTick(() => {
+        const rows =
+            listRef.value?.querySelectorAll<HTMLElement>('[role="option"]');
+        rows?.[highlightedIndex.value]?.scrollIntoView?.({
+            block: 'nearest',
+        });
+    });
 }
 
 function confirmHighlighted(): boolean {

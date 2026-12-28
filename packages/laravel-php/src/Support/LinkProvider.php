@@ -61,7 +61,7 @@ final class LinkProvider implements TenantLinkProvider
         private readonly RenderContextProvider $contextProvider = new NullRenderContextProvider,
     ) {}
 
-    public function categories(TenantContext $tenant): array
+    public function categories(TenantContext $tenant, ?StoredPage $page = null): array
     {
         $categories = [];
 
@@ -75,7 +75,7 @@ final class LinkProvider implements TenantLinkProvider
             );
         }
 
-        foreach ($this->pickerLinkCategories($tenant) as $category) {
+        foreach ($this->pickerLinkCategories($tenant, $page) as $category) {
             if (! isset($categories[$category->id])) {
                 $categories[$category->id] = $category;
             }
@@ -84,7 +84,7 @@ final class LinkProvider implements TenantLinkProvider
         return array_values($categories);
     }
 
-    public function links(TenantContext $tenant, string $category, string $query = ''): array
+    public function links(TenantContext $tenant, string $category, string $query = '', ?StoredPage $page = null): array
     {
         $normalized = strtolower(trim($category));
         $needle = strtolower(trim($query));
@@ -92,10 +92,15 @@ final class LinkProvider implements TenantLinkProvider
         if ($normalized === 'pages' && $this->pages !== null) {
             $items = $this->pageLinks($tenant);
         } else {
-            $items = $this->findPickerCategoryItems($tenant, $normalized);
+            // Prefer an exact picker category (e.g. host-supplied `pickers['page']`) before falling back to the `page` alias.
+            $exactPickerItems = $this->findPickerCategoryItems($tenant, $normalized, $page);
 
-            if ($items === [] && $normalized === 'page' && $this->pages !== null) {
+            if ($exactPickerItems !== null) {
+                $items = $exactPickerItems;
+            } elseif ($normalized === 'page' && $this->pages !== null) {
                 $items = $this->pageLinks($tenant);
+            } else {
+                $items = [];
             }
         }
 
@@ -155,10 +160,14 @@ final class LinkProvider implements TenantLinkProvider
     /**
      * @return list<LinkCategory>
      */
-    private function pickerLinkCategories(TenantContext $tenant): array
+    private function pickerLinkCategories(TenantContext $tenant, ?StoredPage $page = null): array
     {
-        $pages = $this->pages?->list($tenant) ?? [];
-        $referencePage = $pages[0] ?? null;
+        $referencePage = $page;
+
+        if ($referencePage === null) {
+            $pages = $this->pages?->list($tenant) ?? [];
+            $referencePage = $pages[0] ?? null;
+        }
 
         if ($referencePage === null) {
             return [];
@@ -211,16 +220,16 @@ final class LinkProvider implements TenantLinkProvider
     }
 
     /**
-     * @return list<LinkItem>
+     * @return list<LinkItem>|null
      */
-    private function findPickerCategoryItems(TenantContext $tenant, string $category): array
+    private function findPickerCategoryItems(TenantContext $tenant, string $category, ?StoredPage $page = null): ?array
     {
-        foreach ($this->pickerLinkCategories($tenant) as $cat) {
+        foreach ($this->pickerLinkCategories($tenant, $page) as $cat) {
             if ($cat->id === $category) {
                 return $cat->items;
             }
         }
 
-        return [];
+        return null;
     }
 }

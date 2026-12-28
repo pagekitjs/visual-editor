@@ -47,6 +47,31 @@ export interface CreateHttpBridgeOptions {
     fetchImpl?: typeof fetch;
 }
 
+function appendQueryParams(
+    endpoint: string,
+    params: Record<string, string | undefined>,
+): string {
+    const hashIndex = endpoint.indexOf('#');
+    const hash = hashIndex >= 0 ? endpoint.slice(hashIndex) : '';
+    const withoutHash = hashIndex >= 0 ? endpoint.slice(0, hashIndex) : endpoint;
+    const queryIndex = withoutHash.indexOf('?');
+    const basePath =
+        queryIndex >= 0 ? withoutHash.slice(0, queryIndex) : withoutHash;
+    const search = new URLSearchParams(
+        queryIndex >= 0 ? withoutHash.slice(queryIndex + 1) : '',
+    );
+
+    for (const [key, value] of Object.entries(params)) {
+        if (value !== undefined && value !== '') {
+            search.set(key, value);
+        }
+    }
+
+    const qs = search.toString();
+
+    return `${basePath}${qs ? `?${qs}` : ''}${hash}`;
+}
+
 function defaultCsrfToken(): string {
     if (typeof document === 'undefined') {
         return '';
@@ -56,29 +81,6 @@ function defaultCsrfToken(): string {
         document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')
             ?.content ?? ''
     );
-}
-
-function withQueryFilters(url: string, filters: Record<string, string | undefined>): string {
-    const entries = Object.entries(filters).filter(([, value]) => Boolean(value));
-
-    if (entries.length === 0) {
-        return url;
-    }
-
-    const fragmentIndex = url.indexOf('#');
-    const fragment = fragmentIndex === -1 ? '' : url.slice(fragmentIndex);
-    const base = fragmentIndex === -1 ? url : url.slice(0, fragmentIndex);
-    const queryIndex = base.indexOf('?');
-    const path = queryIndex === -1 ? base : base.slice(0, queryIndex);
-    const search = new URLSearchParams(queryIndex === -1 ? '' : base.slice(queryIndex + 1));
-
-    for (const [key, value] of entries) {
-        if (value) {
-            search.set(key, value);
-        }
-    }
-
-    return `${path}?${search}${fragment}`;
 }
 
 /**
@@ -573,11 +575,13 @@ export function createHttpBridge(
         bridge.listLinks = async (params?: {
             category?: string;
             query?: string;
+            pageId?: string;
             signal?: AbortSignal;
         }) => {
-            const url = withQueryFilters(linksUrl, {
+            const url = appendQueryParams(linksUrl, {
                 category: params?.category,
                 q: params?.query,
+                page_id: params?.pageId,
             });
 
             try {
@@ -636,7 +640,7 @@ export function createHttpBridge(
             query?: string;
             signal?: AbortSignal;
         }) => {
-            const url = withQueryFilters(dynamicSourcesUrl, {
+            const url = appendQueryParams(dynamicSourcesUrl, {
                 category: params?.category,
                 kind: params?.kind,
                 q: params?.query,

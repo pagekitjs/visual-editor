@@ -411,6 +411,7 @@ export function useStudioSession(options: UseStudioSessionOptions) {
                 getLinkCategories: () => options.linkCategories ?? [],
                 getDynamicSourceCategories: () =>
                     options.dynamicSourceCategories ?? [],
+                getPageId: () => options.page.id,
                 getPalette: () => {
                     const p = themeSettings.values.value.color_palette;
 

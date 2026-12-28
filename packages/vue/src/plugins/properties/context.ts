@@ -36,6 +36,7 @@ export interface PropertiesContext {
     getPickers: () => PickerRegistry;
     getLinkCategories: () => LinkCategory[];
     getDynamicSourceCategories: () => DynamicSourceCategory[];
+    getPageId?: () => string | undefined;
     linkItemsCache: Ref<Record<string, LinkItem[]>>;
     dynamicSourcesCache: Ref<Record<string, DynamicSourceItem[]>>;
     getPalette?: () => Record<string, string>;
