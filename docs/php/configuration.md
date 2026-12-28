@@ -43,6 +43,8 @@ After publishing `config/pagekit-studio.php`, you can tailor Pagekit Studio's ro
 | `blocks` | `[]` | Declarative static block definitions |
 | `drop_providers` | `[]` | List of host `DropProvider` classes for custom Liquid drops |
 | `liquid.limits` | sandbox defaults | Sandboxed Liquid execution limits (render bytes, score, time limit) |
+| `validation.draft_mode` | `'sanitize'` | Draft save validation mode: `'sanitize'` (auto-repair & sanitize without 422), `'draft'`, `'strict'`, or `'off'`/`false` |
+| `validation.publish_mode` | `'off'` | Optional publish-time validation gate (`'off'`, `'draft'`, or `'strict'`) |
 | `csp` | `frame_ancestors: "'self'"` | Content Security Policy directives for preview iframes |
 | `throttle` | `'120,1'` | Default rate limit for preview, manifest, and section render routes |
 

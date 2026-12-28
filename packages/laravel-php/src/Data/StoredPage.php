@@ -35,11 +35,13 @@ final readonly class StoredPage
     {
         return [
             'id' => $this->id,
+            'name' => $this->title,
             'title' => $this->title,
             'slug' => $this->slug,
             'status' => $this->status,
             'version' => $this->version,
             'draft_version' => $this->version,
+            'version_number' => $this->version,
             'content' => $this->draftContent,
             'draft_content' => $this->draftContent,
             'published_content' => $this->publishedContent,

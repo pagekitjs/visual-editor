@@ -111,6 +111,25 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Page Save & Publish Validation Modes
+    |--------------------------------------------------------------------------
+    |
+    | Controls how `PageService` handles validation during visual editor saves
+    | and publishing. Supported values:
+    | - 'sanitize' (default for drafts): auto-repairs minor structural drift and
+    |   sanitizes unsafe HTML/URLs/CSS in-place without blocking saves (422).
+    | - 'draft': blocks structural & security errors (422); schema rules warn.
+    | - 'strict': enforces full theme schema compliance (422 on any violation).
+    | - 'off' (or false): skips PageValidator/PageSanitizer (Liquid still escapes).
+    |
+    */
+    'validation' => [
+        'draft_mode' => env('STUDIO_VALIDATION_DRAFT_MODE', 'sanitize'),
+        'publish_mode' => env('STUDIO_VALIDATION_PUBLISH_MODE', 'off'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Content Security Policy for Preview Iframes
     |--------------------------------------------------------------------------
     */

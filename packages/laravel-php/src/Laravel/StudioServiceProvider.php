@@ -34,6 +34,7 @@ use PagekitStudio\Liquid\HostBlockRegistry;
 use PagekitStudio\Liquid\LiquidExtensionRegistry;
 use PagekitStudio\Liquid\ThemeLiquidEnvironmentFactory;
 use PagekitStudio\Liquid\WebLiquidRenderer;
+use PagekitStudio\Pages\PageSanitizer;
 use PagekitStudio\Pages\PageValidator;
 use PagekitStudio\Pages\PatchEngine;
 use PagekitStudio\Pages\RichTextSanitizer;
@@ -93,6 +94,7 @@ class StudioServiceProvider extends ServiceProvider
         // Pure-PHP Page Engine
         $this->app->singleton(UrlSettingValidator::class);
         $this->app->singleton(RichTextSanitizer::class);
+        $this->app->singleton(PageSanitizer::class);
         $this->app->singleton(PageValidator::class);
         $this->app->singleton(PatchEngine::class);
 

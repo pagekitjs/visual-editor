@@ -2,6 +2,8 @@
 
 namespace PagekitStudio\Support;
 
+use PagekitStudio\Enums\ValidationMode;
+
 /**
  * Immutable typed configuration mapped ONCE from host config in the framework adapter
  * and injected into core and adapter services (P1 & P7: zero runtime config reads).
@@ -32,6 +34,8 @@ final readonly class StudioOptions
         public string $apiBaseUrl = '/studio',
         public array $liquidLimits = [],
         public array $assetMimeTypes = [],
+        public ValidationMode $draftValidationMode = ValidationMode::Sanitize,
+        public ValidationMode $publishValidationMode = ValidationMode::Off,
     ) {}
 
     /**
@@ -73,6 +77,10 @@ final readonly class StudioOptions
             ? $raw['default_title']
             : $appName;
 
+        $validation = is_array($raw['validation'] ?? null) ? $raw['validation'] : [];
+        $draftValidationMode = ValidationMode::fromConfig($validation['draft_mode'] ?? null, ValidationMode::Sanitize);
+        $publishValidationMode = ValidationMode::fromConfig($validation['publish_mode'] ?? null, ValidationMode::Off);
+
         return new self(
             previewScriptPath: is_string($raw['preview_script_path'] ?? null) ? $raw['preview_script_path'] : 'vendor/pagekit-studio/preview-client.js',
             hashPrefix: is_string($raw['hash_prefix'] ?? null) ? $raw['hash_prefix'] : 'studio',
@@ -92,6 +100,8 @@ final readonly class StudioOptions
             apiBaseUrl: is_string($raw['api_base_url'] ?? null) ? $raw['api_base_url'] : '/studio',
             liquidLimits: $limits,
             assetMimeTypes: $mimeTypes,
+            draftValidationMode: $draftValidationMode,
+            publishValidationMode: $publishValidationMode,
         );
     }
 }

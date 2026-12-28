@@ -79,12 +79,14 @@ class StudioPageController extends Controller
 | `MenuResolver` | Optional | `null` | Resolves `link_list` handles into `MenuDrop` trees |
 | `ThemeStorage` | Optional | `FilesystemThemeStorage` | Reads/writes theme packages from local directories, Laravel disks, database, or composite layers |
 
-## Draft vs. Strict Validation
+## Configurable Validation Modes
 
-`PageService` uses two validation modes via `PageValidator`:
+`PageService` supports four configurable modes via `config('pagekit-studio.validation.draft_mode')` and `publish_mode`:
 
-- **Draft saves (`POST {pageId}/ops`):** `ValidationMode::Draft` blocks only structural or security hazards (unsafe `javascript:`/`data:` URLs, missing `sections`, unknown section types, nesting depth > 8). Soft content issues (e.g., an empty required field on a newly duplicated block) are returned as non-blocking `warnings` so editing never stalls.
-- **Publishing (`POST {pageId}/publish`):** `ValidationMode::Strict` enforces full schema completeness before promoting draft content to published content.
+- **`sanitize` *(default for draft saves)*:** Never blocks visual editing saves with HTTP 422 on authoring quirks — repairs minor structural drift (`order` mismatches, missing `settings` maps), sanitizes unsafe HTML/URLs/CSS in-place via `PageSanitizer`, and returns non-blocking `warnings`.
+- **`draft`:** Blocks structural corruption and security hazards (422); schema authoring rules emit non-blocking `warnings`.
+- **`strict`:** Enforces full theme schema completeness (useful for CI, AI/API writes, or `publish_mode => 'strict'`).
+- **`off` (or `false`):** Skips `PageValidator`/`PageSanitizer` on saves (Liquid still sandboxes and escapes output at render time).
 
 ::: warning Row Locking & Concurrency
 Your `PageStore::transaction()` implementation must acquire a write lock on the page row (e.g. `lockForUpdate()`) before invoking the callback. `PageService` checks `base_version` inside that lock and returns HTTP `409 Conflict` on concurrent edits so the Vue studio can rebase cleanly.

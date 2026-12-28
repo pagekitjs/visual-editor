@@ -212,8 +212,16 @@ class PatchEngine
         for ($i = 0; $i < $lastIndex; $i++) {
             $segment = $segments[$i];
 
-            if (! is_array($cursor) || ! array_key_exists($segment, $cursor)) {
+            if (! is_array($cursor)) {
                 throw new PagePatchException("Path '{$path}' does not resolve at segment '{$segment}'.");
+            }
+
+            if (! array_key_exists($segment, $cursor)) {
+                if ($segment === 'settings' && $i === $lastIndex - 1) {
+                    $cursor['settings'] = [];
+                } else {
+                    throw new PagePatchException("Path '{$path}' does not resolve at segment '{$segment}'.");
+                }
             }
 
             $cursor = &$cursor[$segment];

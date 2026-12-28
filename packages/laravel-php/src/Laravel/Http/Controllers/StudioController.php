@@ -9,6 +9,8 @@ use Illuminate\Routing\Controller;
 use PagekitStudio\Blocks\BlockRegistry;
 use PagekitStudio\Contracts\TenantContext;
 use PagekitStudio\Contracts\ThemeSettingsStore;
+use PagekitStudio\Data\ValidationIssue;
+use PagekitStudio\Exceptions\PageValidationException;
 use PagekitStudio\Laravel\Http\PreviewFrameResponseBuilder;
 use PagekitStudio\Laravel\Http\SectionEffectsResponseBuilder;
 use PagekitStudio\Services\PageService;
@@ -140,7 +142,17 @@ class StudioController extends Controller
         PageService $pages,
         string $pageId,
     ): JsonResponse {
-        return response()->json($pages->publish($tenant, $pageId));
+        try {
+            return response()->json($pages->publish($tenant, $pageId));
+        } catch (PageValidationException $e) {
+            return response()->json([
+                'message' => 'Page validation failed before publish.',
+                'issues' => array_map(
+                    static fn (ValidationIssue $issue): array => $issue->toArray(),
+                    $e->issues,
+                ),
+            ], 422);
+        }
     }
 
     public function updateThemeSettings(

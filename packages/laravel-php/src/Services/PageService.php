@@ -7,10 +7,14 @@ use PagekitStudio\Contracts\PageStore;
 use PagekitStudio\Contracts\TenantContext;
 use PagekitStudio\Contracts\ThemeResolver;
 use PagekitStudio\Data\StoredPage;
+use PagekitStudio\Enums\ValidationMode;
 use PagekitStudio\Exceptions\PagePatchException;
+use PagekitStudio\Exceptions\PageValidationException;
+use PagekitStudio\Pages\PageSanitizer;
 use PagekitStudio\Pages\PageValidator;
 use PagekitStudio\Pages\PatchEngine;
 use PagekitStudio\Storage\Contracts\ThemeStorage;
+use PagekitStudio\Support\StudioOptions;
 use PagekitStudio\Themes\Compiler\ThemeCompiler;
 use PagekitStudio\Themes\ThemePackageLoader;
 use RuntimeException;
@@ -31,6 +35,8 @@ final class PageService
         private readonly ThemePackageLoader $packageLoader,
         private readonly ThemeCompiler $compiler,
         private readonly ThemeStorage $storage,
+        private readonly ?PageSanitizer $sanitizer = null,
+        private readonly StudioOptions $options = new StudioOptions,
     ) {}
 
     public function resolveBlockContext(TenantContext $tenant, string $pageId): BlockContext
@@ -109,25 +115,45 @@ final class PageService
                 ];
             }
 
-            [$sectionSchemas, $blockSchemas] = $this->compiledSchemasFor($tenant, $pageId);
+            $contentToSave = $outcome->content;
+            $warnings = [];
+            $mode = $this->options->draftValidationMode;
 
-            $validation = $this->validator->forDraft()->check(
-                $outcome->content,
-                $sectionSchemas,
-                $blockSchemas,
-            );
+            if ($mode === ValidationMode::Sanitize) {
+                [$sectionSchemas, $blockSchemas] = $this->compiledSchemasFor($tenant, $pageId);
 
-            if ($validation->fails()) {
-                return [
-                    'status' => 422,
-                    'body' => [
-                        'message' => 'Document validation failed.',
-                        'issues' => $validation->errorsToArray(),
-                    ],
-                ];
+                if ($this->sanitizer !== null) {
+                    $sanitized = $this->sanitizer->sanitize($contentToSave, $sectionSchemas, $blockSchemas);
+                    $contentToSave = $sanitized['content'];
+                    $warnings = array_map(
+                        static fn ($issue): array => $issue->toArray(),
+                        $sanitized['warnings'],
+                    );
+                }
+            } elseif ($mode === ValidationMode::Draft || $mode === ValidationMode::Strict) {
+                [$sectionSchemas, $blockSchemas] = $this->compiledSchemasFor($tenant, $pageId);
+
+                $validation = $this->validator->check(
+                    $contentToSave,
+                    $sectionSchemas,
+                    $blockSchemas,
+                    $mode,
+                );
+
+                if ($validation->fails()) {
+                    return [
+                        'status' => 422,
+                        'body' => [
+                            'message' => 'Document validation failed.',
+                            'issues' => $validation->errorsToArray(),
+                        ],
+                    ];
+                }
+
+                $warnings = $validation->warningsToArray();
             }
 
-            $saved = $this->pages->saveDraft($tenant, $pageId, $outcome->content, $baseVersion);
+            $saved = $this->pages->saveDraft($tenant, $pageId, $contentToSave, $baseVersion);
 
             return [
                 'status' => 200,
@@ -138,7 +164,7 @@ final class PageService
                     'content' => $saved->draftContent,
                     'applied_ops' => $outcome->appliedOps,
                     'inverse_ops' => $outcome->inverseOps,
-                    'warnings' => $validation->warningsToArray(),
+                    'warnings' => $warnings,
                 ],
             ];
         });
@@ -149,6 +175,23 @@ final class PageService
      */
     public function publish(TenantContext $tenant, string $pageId): array
     {
+        $publishMode = $this->options->publishValidationMode;
+
+        if ($publishMode === ValidationMode::Draft || $publishMode === ValidationMode::Strict) {
+            $page = $this->pages->find($tenant, $pageId);
+
+            if ($page === null) {
+                throw new RuntimeException("Page '{$pageId}' not found.");
+            }
+
+            [$sectionSchemas, $blockSchemas] = $this->compiledSchemasFor($tenant, $pageId);
+            $validation = $this->validator->check($page->draftContent, $sectionSchemas, $blockSchemas, $publishMode);
+
+            if ($validation->fails()) {
+                throw new PageValidationException($validation->errors);
+            }
+        }
+
         $published = $this->pages->publish($tenant, $pageId);
 
         return [
