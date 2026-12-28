@@ -12,7 +12,7 @@ use PagekitStudio\Themes\Compiler\ThemeCompiler;
 use PagekitStudio\Themes\ThemePackageLoader;
 
 /**
- * Enforces Phase 4 performance budgets on the full default Bricknet theme:
+ * Enforces Phase 4 performance budgets on the full default Astra theme:
  *
  * Phase 0 recorded baselines:
  * - Section schemas JSON payload: ~649.5 KB (16 sections x 30 expanded blocks)

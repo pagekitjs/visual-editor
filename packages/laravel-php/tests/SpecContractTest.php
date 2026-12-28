@@ -78,7 +78,7 @@ final class SpecContractTest extends TestCase
         $this->assertSame([], ThemeManifest::validate($valid));
 
         $manifest = ThemeManifest::fromArray($valid);
-        $this->assertSame('Bricknet', $manifest->name);
+        $this->assertSame('Astra', $manifest->name);
         $this->assertSame('--theme-', $manifest->tokens->prefix());
         $this->assertSame('snippets/theme-styles', $manifest->tokensDerive);
         $this->assertSame('link', $manifest->assetDelivery);
