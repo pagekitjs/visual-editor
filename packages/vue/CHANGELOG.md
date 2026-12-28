@@ -1,5 +1,11 @@
 # @pagekitjs/visual-studio
 
+## 0.1.3
+
+### Patch Changes
+
+- 36169f8: Rename default theme references from Bricknet to Astra, add editor UI showcase imagery to docs and README, and auto-sync the docs header version from `packages/vue/package.json`.
+
 ## 0.1.2
 
 ### Patch Changes
