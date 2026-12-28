@@ -2,6 +2,8 @@
 
 Multi-framework monorepo for **Pagekit Studio** — a reusable, section-based visual theme Editor for the **Laravel ecosystem**: **Laravel PHP**, **Laravel Go**, and **Laravel Rust**, paired with a shared **Vue 3** studio UI and language-agnostic JSON Schema contract.
 
+![Pagekit Studio Visual Theme Editor](docs/assets/editor-ui.png)
+
 ## Structure
 
 ```text

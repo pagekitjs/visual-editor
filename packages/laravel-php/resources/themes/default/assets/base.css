@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Pagekit Studio — Default (Bricknet) Theme Stylesheet
+   Pagekit Studio — Default (Astra) Theme Stylesheet
    Uses --theme-* CSS custom properties exclusively (zero hardcoded hex).
    ========================================================================== */
 
@@ -220,7 +220,7 @@ textarea {
 }
 
 /* --------------------------------------------------------------------------
-   Bricknet Badges / Labels
+   Astra Badges / Labels
    -------------------------------------------------------------------------- */
 .bn-label {
     display: inline-flex;
@@ -297,7 +297,7 @@ textarea {
 }
 
 /* --------------------------------------------------------------------------
-   Bricknet Buttons
+   Astra Buttons
    -------------------------------------------------------------------------- */
 .bn-btn {
     display: inline-flex;
@@ -1339,7 +1339,7 @@ textarea {
     border-bottom: 0;
 }
 
-.bn-faq-item > summary {
+.bn-faq-item>summary {
     list-style: none;
     cursor: pointer;
     display: flex;
@@ -1348,7 +1348,7 @@ textarea {
     gap: 24px;
 }
 
-.bn-faq-item > summary::-webkit-details-marker {
+.bn-faq-item>summary::-webkit-details-marker {
     display: none;
 }
 
@@ -1876,6 +1876,7 @@ textarea {
    Responsive Breakpoints
    -------------------------------------------------------------------------- */
 @media (max-width: 1024px) {
+
     .bn-header .bn-menu--pill-glass,
     .bn-header .bn-menu--inline,
     .bn-header .bn-btn--header-cta {

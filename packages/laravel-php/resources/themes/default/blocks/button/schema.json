@@ -1,7 +1,7 @@
 {
     "type": "button",
     "name": "Button",
-    "description": "Bricknet CTA button with solid, outline, link, and header CTA variants.",
+    "description": "Astra CTA button with solid, outline, link, and header CTA variants.",
     "category": "Content",
     "settings": [
         {

@@ -17,7 +17,7 @@
             "type": "text",
             "label": "Accessible title",
             "group": "Content",
-            "default": "Bricknet Construction Introduction Video"
+            "default": "Astra Construction Introduction Video"
         },
         {
             "id": "aspect_ratio",

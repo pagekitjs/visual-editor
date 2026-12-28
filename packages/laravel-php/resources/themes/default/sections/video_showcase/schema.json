@@ -1,7 +1,7 @@
 {
     "type": "video_showcase",
     "name": "Video Showcase",
-    "description": "Bricknet dark navy (or customizable) centered header paired with a full-width video embed block.",
+    "description": "Astra dark navy (or customizable) centered header paired with a full-width video embed block.",
     "category": "Sections",
     "ai": {
         "purpose": "Feature introduction or walkthrough video with centered heading and badge",

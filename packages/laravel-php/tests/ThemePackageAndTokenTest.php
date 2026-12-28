@@ -41,7 +41,7 @@ class ThemePackageAndTokenTest extends TestCase
             ],
         ], JSON_THROW_ON_ERROR));
 
-        file_put_contents($dir.'/settings.schema.json', json_encode([
+        file_put_contents($dir.'/settings.json', json_encode([
             'groups' => [
                 [
                     'name' => 'Colors',
@@ -247,7 +247,7 @@ class ThemePackageAndTokenTest extends TestCase
             'tokens' => ['prefix' => '--alpha-'],
         ], JSON_THROW_ON_ERROR));
 
-        file_put_contents($alphaDir.'/settings.schema.json', json_encode([
+        file_put_contents($alphaDir.'/settings.json', json_encode([
             'groups' => [
                 [
                     'id' => 'brand',
@@ -296,7 +296,7 @@ class ThemePackageAndTokenTest extends TestCase
             'tokens' => ['prefix' => '--beta-'],
         ], JSON_THROW_ON_ERROR));
 
-        file_put_contents($betaDir.'/settings.schema.json', json_encode([
+        file_put_contents($betaDir.'/settings.json', json_encode([
             'groups' => [
                 [
                     'id' => 'colors',

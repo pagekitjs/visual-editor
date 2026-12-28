@@ -66,7 +66,7 @@
                             },
                             "block_order": ["hl1", "hl2", "hl3", "hl4"]
                         },
-                        "ed_quote": { "type": "quote", "settings": { "headline": "", "body": "Working with Bricknet was an outstanding experience. From design to final handover, they delivered everything we imagined, if not more. The smart features are seamless, and the finishes are top-notch. It truly feels like home.", "author": "Kevin Lake", "role": "Homeowner", "show_icon": false } }
+                        "ed_quote": { "type": "quote", "settings": { "headline": "", "body": "Working with Astra was an outstanding experience. From design to final handover, they delivered everything we imagined, if not more. The smart features are seamless, and the finishes are top-notch. It truly feels like home.", "author": "Kevin Lake", "role": "Homeowner", "show_icon": false } }
                     },
                     "block_order": ["ed_about", "ed_fig", "ed_wp_h", "ed_wp_list", "ed_hl_h", "ed_hl_grid", "ed_quote"]
                 }
@@ -94,7 +94,7 @@
             "settings": {
                 "layout": "centered",
                 "heading": "Let's Build What's Next",
-                "subtitle": "Ready to start your own project or curious about what else we've built? Explore more of our work or connect with the Bricknet team.",
+                "subtitle": "Ready to start your own project or curious about what else we've built? Explore more of our work or connect with the Astra team.",
                 "section_background_color": { "palette": "color2" }
             },
             "blocks": {

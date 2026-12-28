@@ -7,7 +7,7 @@ A theme is a self-contained directory (or archive) compiled by `ThemeCompiler`.
 ```text
 my-theme/
   theme.json                 # Theme metadata (slug, name, version)
-  settings.schema.json       # Global theme settings (grouped accordions)
+  settings.json              # Global theme settings (grouped accordions)
   layouts/
     page.liquid              # Outer HTML shell
   templates/

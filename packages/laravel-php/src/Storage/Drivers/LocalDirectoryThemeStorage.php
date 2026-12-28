@@ -16,7 +16,7 @@ use SplFileInfo;
  * local directory such as `resources/themes/`.
  *
  * Expects each child directory `{root}/{slug}/` to contain `theme.json`,
- * `settings.schema.json`, `layouts/`, `sections/{type}/schema.json`, etc.
+ * `settings.json`, `layouts/`, `sections/{type}/schema.json`, etc.
  */
 final class LocalDirectoryThemeStorage implements ThemeStorage
 {
@@ -138,7 +138,7 @@ final class LocalDirectoryThemeStorage implements ThemeStorage
             return [];
         }
 
-        return $this->readJson("{$dir}/settings.schema.json") ?? [];
+        return $this->readJson("{$dir}/settings.json") ?? [];
     }
 
     public function getTemplate(string|int|null $tenantId, string $themeId, string $version, string $relativePath): ?string

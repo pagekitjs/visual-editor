@@ -103,7 +103,7 @@ final class DefaultThemeTest extends TestCase
         $this->assertArrayNotHasKey('channels', $package->manifest);
         $this->assertCount(16, $package->sections);
         $this->assertCount(5, $package->templates);
-        $this->assertArrayHasKey('bricknet-website', $package->bundles);
+        $this->assertArrayHasKey('astra-website', $package->bundles);
 
         $compiler = new ThemeCompiler(new SettingTypeRegistry);
         $compiled = $compiler->compile($package);
@@ -150,7 +150,7 @@ final class DefaultThemeTest extends TestCase
         }
     }
 
-    public function test_default_theme_validates_and_renders_all_five_bricknet_templates(): void
+    public function test_default_theme_validates_and_renders_all_five_astra_templates(): void
     {
         $loader = new ThemePackageLoader;
         $package = $loader->loadFromDirectory($this->themeDirectory());

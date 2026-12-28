@@ -1,7 +1,7 @@
 {
     "type": "process_step",
     "name": "Process Step",
-    "description": "Bricknet work-process step with numbered ratio (01/(03)), arrow, staggered alignment, and orange hover border.",
+    "description": "Astra work-process step with numbered ratio (01/(03)), arrow, staggered alignment, and orange hover border.",
     "category": "Cards",
     "settings": [
         {

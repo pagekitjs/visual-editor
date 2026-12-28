@@ -79,7 +79,7 @@
                     "settings": { "direction": "column", "align": "flex-start", "justify": "space-between", "gap": 32 },
                     "blocks": {
                         "vl_badge": { "type": "badge", "settings": { "text": "Our Great Values", "variant": "solid-orange" } },
-                        "vl_head": { "type": "heading", "settings": { "text": "Why Bricknet?", "heading_tag": "h2", "typography_preset": "h2" } },
+                        "vl_head": { "type": "heading", "settings": { "text": "Why Astra?", "heading_tag": "h2", "typography_preset": "h2" } },
                         "vl_btn": { "type": "button", "settings": { "label": "Get to Know Us", "url": "/about", "variant": "outline-dark" } }
                     },
                     "block_order": ["vl_badge", "vl_head", "vl_btn"]
@@ -162,8 +162,8 @@
                 "section_background_color": { "palette": "background" }
             },
             "blocks": {
-                "t1": { "type": "quote", "settings": { "headline": "\"Bricknet exceeded all expectations. Our home turned out better than we dreamed!\"", "body": "Their team was professional, skilled, and attentive, providing excellent support throughout. Highly recommended for building your forever home.", "author": "Emily Santos", "role": "Residential Client" } },
-                "t2": { "type": "quote", "settings": { "headline": "\"From consultation to handover, their team was responsive, professional, and reliable.\"", "body": "Bricknet expertly managed our office complex construction, meeting deadlines and maintaining high craftsmanship.", "author": "Mark Li", "role": "Commercial Developer" } },
+                "t1": { "type": "quote", "settings": { "headline": "\"Astra exceeded all expectations. Our home turned out better than we dreamed!\"", "body": "Their team was professional, skilled, and attentive, providing excellent support throughout. Highly recommended for building your forever home.", "author": "Emily Santos", "role": "Residential Client" } },
+                "t2": { "type": "quote", "settings": { "headline": "\"From consultation to handover, their team was responsive, professional, and reliable.\"", "body": "Astra expertly managed our office complex construction, meeting deadlines and maintaining high craftsmanship.", "author": "Mark Li", "role": "Commercial Developer" } },
                 "t3": { "type": "quote", "settings": { "headline": "\"Transparent communication and remarkable precision from blueprint to handover.\"", "body": "Every milestone was delivered on schedule with zero surprises. Their site supervision gave us total peace of mind.", "author": "Kevin Lake", "role": "Homeowner" } }
             },
             "block_order": ["t1", "t2", "t3"]

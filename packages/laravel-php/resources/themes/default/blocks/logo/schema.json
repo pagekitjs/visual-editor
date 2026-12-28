@@ -11,7 +11,7 @@
             "group": "Appearance",
             "default": "adaptive",
             "options": [
-                { "label": "Adaptive (White over hero, Color when scrolled)", "value": "adaptive" },
+                { "label": "Adaptive", "value": "adaptive" },
                 { "label": "Color", "value": "color" },
                 { "label": "White", "value": "white" },
                 { "label": "Footer Multi-Color", "value": "footer" }
@@ -29,7 +29,7 @@
             "type": "text",
             "label": "Alt text",
             "group": "Content",
-            "default": "Bricknet"
+            "default": "Astra"
         },
         { "$include": "fragments/block-spacing" }
     ]

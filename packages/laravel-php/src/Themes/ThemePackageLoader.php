@@ -137,7 +137,7 @@ class ThemePackageLoader
         $digest = 'sha256:'.hash_final($digestContext);
 
         $manifest = $this->decodeJsonFile($files, 'theme.json', required: true);
-        $settingsSchema = $this->decodeJsonFile($files, 'settings.schema.json', required: false);
+        $settingsSchema = $this->decodeJsonFile($files, 'settings.json', required: false);
 
         $layouts = [];
         $sections = [];

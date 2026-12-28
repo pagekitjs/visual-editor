@@ -1,7 +1,7 @@
 {
     "type": "faq_item",
     "name": "FAQ Item",
-    "description": "Bricknet numbered collapsible FAQ accordion item with rotating caret icon.",
+    "description": "Astra numbered collapsible FAQ accordion item with rotating caret icon.",
     "category": "Content",
     "settings": [
         {

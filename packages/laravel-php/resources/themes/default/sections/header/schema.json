@@ -1,7 +1,7 @@
 {
     "type": "header",
     "name": "Header",
-    "description": "Bricknet sticky transparent or solid-white site header with mobile navigation drawer.",
+    "description": "Astra sticky transparent or solid-white site header with mobile navigation drawer.",
     "category": "Chrome",
     "ai": {
         "purpose": "Top site navigation bar with logo, glassmorphic pill menu, CTA button, and mobile drawer",
@@ -44,7 +44,7 @@
     "blocks": [{ "type": "@theme" }],
     "presets": [
         {
-            "name": "Bricknet Header",
+            "name": "Astra Header",
             "settings": { "sticky": true, "surface_style": "transparent" },
             "blocks": [
                 { "type": "logo", "settings": { "variant": "adaptive" } },

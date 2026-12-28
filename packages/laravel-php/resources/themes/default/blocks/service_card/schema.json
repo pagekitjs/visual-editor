@@ -1,7 +1,7 @@
 {
     "type": "service_card",
     "name": "Service Card",
-    "description": "Numbered Bricknet service card with index, title, summary, and bottom photography.",
+    "description": "Numbered Astra service card with index, title, summary, and bottom photography.",
     "category": "Cards",
     "settings": [
         {

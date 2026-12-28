@@ -13,7 +13,7 @@
             "blocks": {
                 "logo_1": {
                     "type": "logo",
-                    "settings": { "variant": "adaptive", "url": "/", "alt": "Bricknet" }
+                    "settings": { "variant": "adaptive", "url": "/", "alt": "Astra" }
                 },
                 "nav_1": {
                     "type": "menu",

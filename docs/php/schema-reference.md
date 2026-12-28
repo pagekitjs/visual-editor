@@ -44,8 +44,8 @@ Every setting is declared **once** in `schema.json` (or a fragment). `ThemeCompi
 | `entity` | Entity picker | Set `entity_kind` (e.g. `page`, `product`, `form`, `space`, `menu`) |
 | `font` | Font picker | Optional Bunny Fonts / host `FontCatalog` |
 | `spacing` | Box-model spacing inspector | Margin/padding + unit (`px`/`rem`/`em`/`%`) |
-| `header` | Section sub-heading | Layout-only entry in `settings.schema.json` |
-| `paragraph` | Explanatory note | Layout-only entry in `settings.schema.json` |
+| `header` | Section sub-heading | Layout-only entry in `settings.json` |
+| `paragraph` | Explanatory note | Layout-only entry in `settings.json` |
 
 ## The `list` Setting Type
 

@@ -1,7 +1,7 @@
 {
     "type": "value_card",
     "name": "Value / Feature Card",
-    "description": "Icon + title + copy card in Bricknet boxed-vertical (Why Bricknet) or horizontal-divided (Our Story) style.",
+    "description": "Icon + title + copy card in Astra boxed-vertical (Why Astra) or horizontal-divided (Our Story) style.",
     "category": "Cards",
     "settings": [
         {
